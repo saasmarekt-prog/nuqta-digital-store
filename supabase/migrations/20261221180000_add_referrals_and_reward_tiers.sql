@@ -153,8 +153,9 @@ begin
   if not found then return new; end if;
   select count(*)::integer into v_completed_count from public.orders where user_id=new.user_id and status='fulfilled';
   if v_completed_count<>1 then return new; end if;
-  select inviter_points,invitee_points,active into v_settings from public.reward_referral_settings where id=true;
-  if not found or v_settings.active is not true then return new; end if;
+  -- active controls new claims only; already-claimed referrals remain eligible.
+  select inviter_points,invitee_points into v_settings from public.reward_referral_settings where id=true;
+  if not found then return new; end if;
   update public.reward_referrals set status='qualified',qualified_order_id=new.id,qualified_at=now() where id=v_referral.id;
   insert into public.rewards_ledger(user_id,event_type,source_type,source_id,idempotency_key,points,currency,description)
   values (v_referral.referrer_user_id,'award','referral_inviter',new.id,'referral-inviter:'||v_referral.id::text,v_settings.inviter_points,new.currency,'مكافأة إحالة عميل جديد')
