@@ -54,10 +54,11 @@ export async function POST(request: NextRequest) {
       if (message.includes('invalid_card_code')) return json({ ok: false, error: 'invalid_card_code' }, 404)
       if (message.includes('card_not_eligible')) return json({ ok: false, error: 'card_not_active' }, 409)
       if (message.includes('card_expired')) return json({ ok: false, error: 'card_expired' }, 410)
+      if (message.includes('test_card_wrong_account')) return json({ ok: false, error: 'test_card_wrong_account' }, 403)
       if (message.includes('redemption_request_already_processed')) return json({ ok: false, error: 'request_already_processed' }, 409)
       return json({ ok: false, error: 'redemption_failed' }, 400)
     }
-    return json({ ok: true, amount: data.amount, currency: data.currency, status: data.status })
+    return json({ ok: true, amount: data.amount, currency: data.currency, status: data.status, testMode: data.test_mode === true })
   } catch {
     return json({ ok: false, error: 'redemption_failed' }, 500)
   }
