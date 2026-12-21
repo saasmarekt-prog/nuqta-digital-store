@@ -1,0 +1,102 @@
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { createClient } from '@/lib/supabase/server'
+
+export const dynamic = 'force-dynamic'
+
+const bucketLabels: Record<string, string> = {
+  purchased: 'الرصيد المشترى',
+  refund: 'رصيد المستردات',
+  promotional: 'الرصيد الترويجي',
+  reserved: 'الرصيد المحجوز',
+}
+const transactionLabels: Record<string, string> = {
+  wallet_funding: 'شحن المحفظة',
+  purchase: 'شراء',
+  refund: 'استرداد',
+  redemption: 'استبدال بطاقة',
+  adjustment: 'تسوية',
+  supplier_settlement: 'تسوية مورد',
+  fee: 'رسوم',
+}
+
+export default async function WalletPage() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/login?next=/wallet')
+
+  const { data: accounts, error: accountsError } = await supabase
+    .from('ledger_accounts')
+    .select('id,wallet_bucket,currency,account_type,created_at')
+    .eq('owner_user_id', user.id)
+    .order('created_at', { ascending: true })
+
+  const accountIds = (accounts ?? []).map(account => account.id)
+  const { data: entries, error: entriesError } = accountIds.length
+    ? await supabase.from('ledger_entries')
+        .select('id,transaction_id,ledger_account_id,amount,currency,created_at')
+        .in('ledger_account_id', accountIds)
+        .order('created_at', { ascending: false })
+        .limit(50)
+    : { data: [], error: null }
+
+  const transactionIds = [...new Set((entries ?? []).map(entry => entry.transaction_id))]
+  const { data: transactions } = transactionIds.length
+    ? await supabase.from('ledger_transactions')
+        .select('id,reference,transaction_type,status')
+        .in('id', transactionIds)
+    : { data: [], error: null }
+
+  const transactionById = new Map((transactions ?? []).map(tx => [tx.id, tx]))
+  const accountById = new Map((accounts ?? []).map(account => [account.id, account]))
+
+  return <main className="store-page" dir="rtl">
+    <nav className="store-nav">
+      <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
+      <div><Link href="/">المتجر</Link><Link href="/account">حسابي</Link></div>
+    </nav>
+    <section className="store-section">
+      <div className="section-head">
+        <div><span className="eyebrow">CUSTOMER WALLET</span><h1>محفظتي</h1></div>
+        <span className="muted">{user.email}</span>
+      </div>
+      <section className="panel warning-panel">
+        <span className="eyebrow">READ ONLY · FINANCIAL OPERATIONS DISABLED</span>
+        <h2>المحفظة في وضع العرض فقط</h2>
+        <p>لن تتمكن حالياً من شحن الرصيد أو الدفع منه أو تحويله. لن يظهر رصيد قابل للاستخدام حتى اعتماد طريقة احتساب الأرصدة واختبارها واعتماد مزودي الدفع.</p>
+      </section>
+      {accountsError ? <p className="error-text">تعذر تحميل حسابات المحفظة.</p> : (
+        <section className="panel">
+          <div className="section-head"><div><span className="eyebrow">WALLET ACCOUNTS</span><h2>حسابات الرصيد</h2></div></div>
+          {!accounts?.length ? <div className="empty-state"><span>✦</span><h3>لم تُنشأ حسابات رصيد بعد</h3><p>سيظهر كل نوع رصيد وعملته هنا بعد إنشاء حساب المحفظة ضمن إجراء تهيئة آمن.</p></div> :
+            <div className="product-grid">{accounts.map(account => <article className="product-tile" key={account.id}>
+              <div className="product-symbol">◈</div>
+              <small>{account.currency}</small>
+              <h3>{bucketLabels[account.wallet_bucket ?? ''] || 'حساب محفظة'}</h3>
+              <span className="muted">نوع الحساب: {account.account_type}</span>
+              <span className="block-muted">الرصيد غير معروض قبل اعتماد قاعدة الاحتساب.</span>
+            </article>)}</div>}
+        </section>
+      )}
+      <section className="panel">
+        <div className="section-head"><div><span className="eyebrow">LEDGER ACTIVITY</span><h2>سجل القيود</h2></div><span className="muted">آخر 50 قيداً</span></div>
+        {entriesError ? <p className="error-text">تعذر تحميل سجل المحفظة.</p> : !entries?.length ? <div className="empty-state"><span>✦</span><h3>لا توجد حركات مسجلة</h3><p>ستظهر الحركات المعتمدة هنا بعد بدء العمليات المالية رسمياً.</p></div> :
+          <div className="table-wrap"><table><thead><tr><th>العملية</th><th>نوع الرصيد</th><th>قيمة القيد</th><th>المرجع</th><th>التاريخ</th></tr></thead><tbody>
+            {entries.map(entry => {
+              const tx = transactionById.get(entry.transaction_id)
+              const account = accountById.get(entry.ledger_account_id)
+              return <tr key={entry.id}>
+                <td>{tx ? transactionLabels[tx.transaction_type] || tx.transaction_type : 'قيد محاسبي'}</td>
+                <td>{bucketLabels[account?.wallet_bucket ?? ''] || '—'}</td>
+                <td>{Number(entry.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })} {entry.currency}</td>
+                <td>{tx?.reference || '—'}</td>
+                <td>{new Date(entry.created_at).toLocaleDateString('ar-SA')}</td>
+              </tr>
+            })}
+          </tbody></table></div>}
+      </section>
+      <Link href="/account" className="text-link">العودة إلى حسابي ←</Link>
+    </section>
+    <footer className="store-footer">© {new Date().getFullYear()} نقطة — منصة تجارة رقمية</footer>
+  </main>
+}
