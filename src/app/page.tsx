@@ -40,7 +40,7 @@ export default async function Home() {
         {products?.length ? (
           <div className="product-grid">
             {products.map((p: any) => (
-              <article className="product-tile" key={p.variant_id}>
+              <Link href={`/products/${p.product_slug}`} className="product-tile" key={p.variant_id}>
                 <div className="product-symbol">✦</div>
                 <small>{typeLabels[p.product_type] ?? 'منتج رقمي'} · {localized(p.category_name, 'متجر نقطة')}</small>
                 <h3>{localized(p.product_name)}</h3>
