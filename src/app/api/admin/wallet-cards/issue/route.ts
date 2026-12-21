@@ -22,7 +22,7 @@ function json(data: unknown, status = 200) {
 }
 
 function makeCardCode() {
-  const raw = randomBytes(10).toString('hex').toUpperCase()
+  const raw = randomBytes(16).toString('hex').toUpperCase()
   const groups = raw.match(/.{1,4}/g) ?? []
   return `NQ-${groups.join('-')}`
 }
