@@ -34,7 +34,7 @@ export default async function AccountPage() {
       <section className="panel" style={{marginTop:24}}>
         <div className="section-head"><div><span className="eyebrow">ORDER HISTORY</span><h2>طلباتي</h2></div><span className="muted">آخر 20 طلباً</span></div>
         {error ? <p className="error-text">تعذر تحميل الطلبات حالياً. حاول مرة أخرى لاحقاً.</p> : !orders?.length ? <div className="empty-state"><span>✦</span><h3>لا توجد طلبات بعد</h3><p>ستظهر طلباتك هنا بعد إتمام عمليات الشراء.</p><Link className="primary-btn" href="/">العودة إلى المتجر</Link></div> :
-          <div className="table-wrap"><table><thead><tr><th>رقم الطلب</th><th>الحالة</th><th>الإجمالي</th><th>التاريخ</th></tr></thead><tbody>{orders.map(order=><tr key={order.id}><td>{order.order_number}</td><td>{statusLabels[order.status] || order.status}</td><td>{Number(order.total).toFixed(2)} {order.currency}</td><td>{new Date(order.created_at).toLocaleDateString('ar-SA')}</td></tr>)}</tbody></table></div>}
+          <div className="table-wrap"><table><thead><tr><th>رقم الطلب</th><th>الحالة</th><th>الإجمالي</th><th>التاريخ</th></tr></thead><tbody>{orders.map(order=><tr key={order.id}><td><Link className="text-link" href={`/account/orders/${order.id}`}>{order.order_number}</Link></td><td>{statusLabels[order.status] || order.status}</td><td>{Number(order.total).toFixed(2)} {order.currency}</td><td>{new Date(order.created_at).toLocaleDateString('ar-SA')}</td></tr>)}</tbody></table></div>}
       </section>
     </section>
     <footer className="store-footer">© {new Date().getFullYear()} نقطة — منصة تجارة رقمية</footer>
