@@ -47,7 +47,7 @@ export default async function Home() {
                 <p>{localized(p.variant_name, 'الفئة المتاحة')}{p.denomination ? ` · ${Number(p.denomination).toLocaleString('ar-SA')} ${p.denomination_currency ?? ''}` : ''}</p>
                 <div className="catalog-price">{Number(p.sale_price).toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {p.sale_currency}</div>
                 <span className="muted">متاح: {Number(p.available_quantity)} فقط</span>
-              </article>
+              </Link>
             ))}
           </div>
         ) : (
