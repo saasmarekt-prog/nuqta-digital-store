@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { localized } from '@/lib/admin'
+import { BrandMark } from '@/components/BrandMark'
 
 export const dynamic = 'force-dynamic'
 
@@ -45,7 +46,7 @@ export default async function Home() {
   return (
     <main className="store-page" dir="rtl">
       <nav className="store-nav">
-        <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
+        <Link href="/" className="brand"><span className="brand-mark"><BrandMark className="nuqta-brand-symbol" /></span><b>نقطة</b></Link>
         <div><Link href="/nuqta-cards">بطاقات نقطة</Link><Link href="/cart">السلة</Link>{user ? <><Link href="/wallet">المحفظة</Link><Link href="/account">حسابي</Link><Link href="/settings">الإعدادات</Link>{isAdmin ? <Link href="/admin">الإدارة</Link> : null}</> : <><Link href="/login">دخول</Link><Link href="/signup" className="nav-cta">إنشاء حساب</Link></>}</div>
       </nav>
       <section className="hero">
@@ -56,7 +57,7 @@ export default async function Home() {
           <Link className="primary-btn" href="#catalog">اكتشف المتجر <span>←</span></Link>
           <Link className="hero-secondary-link" href="/nuqta-cards">اكتشف بطاقات نقطة</Link>
         </div>
-        <div className="hero-orbit">ن</div>
+        <div className="hero-orbit"><BrandMark className="nuqta-brand-symbol" /></div>
         <div className="hero-signature"><span className="hero-signature-dot"/> تجربة رقمية بهوية نقطة <i>✦</i></div>
       </section>
       <section className="nuqta-trust-strip" aria-label="مميزات نقطة">
@@ -78,7 +79,7 @@ export default async function Home() {
       {user ? (
         <section className="wallet-entry-wrap" aria-label="المحفظة">
           <div className="wallet-entry-card">
-            <div className="wallet-entry-art" aria-hidden="true"><span>◈</span><i>ن</i></div>
+            <div className="wallet-entry-art" aria-hidden="true"><span>◈</span><BrandMark className="nuqta-brand-symbol" /></div>
             <div className="wallet-entry-copy">
               <span className="eyebrow">NUQTA DIGITAL WALLET</span>
               <h2>محفظتك الرقمية، أقرب إليك</h2>
@@ -118,7 +119,7 @@ export default async function Home() {
           </div>
         ) : (
           <div className="empty-state nuqta-catalog-empty">
-            <div className="nuqta-empty-orbit"><span>ن</span><i>✦</i></div>
+            <div className="nuqta-empty-orbit"><BrandMark className="nuqta-brand-symbol" /><i>✦</i></div>
             <span className="eyebrow">THE COLLECTION IS IN PREPARATION</span>
             <h3>نجهّز لك تجربة تسوق تليق بك</h3>
             <p>لا توجد حالياً منتجات تجمع بين سعر بيع معتمد ومخزون متاح. ستظهر المنتجات هنا تلقائياً بعد اعتماد الأسعار وتوفر المخزون.</p>
