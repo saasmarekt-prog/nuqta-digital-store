@@ -3,7 +3,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 
 export const dynamic = 'force-dynamic'
 
-type SaleCard = { amount: number | string; currency: string; expires_at: string | null; status: string }
+type SaleCard = { amount: number | string; currency: string; expires_at: string | null; status: string; metadata?: Record<string, unknown> | null }
 
 export default async function NuqtaCardsPage() {
   let cards: SaleCard[] = []
@@ -11,12 +11,12 @@ export default async function NuqtaCardsPage() {
   try {
     const service = createServiceClient()
     const { data, error } = await service.from('wallet_topup_cards')
-      .select('amount,currency,expires_at,status')
+      .select('amount,currency,expires_at,status,metadata')
       .in('status', ['sold', 'draft'])
       .or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
       .order('amount', { ascending: true })
     if (error) unavailable = true
-    else cards = (data ?? []) as SaleCard[]
+    else cards = ((data ?? []) as SaleCard[]).filter((card) => card.metadata?.test_mode !== true)
   } catch { unavailable = true }
 
   const groups = new Map<string, { amount: number; currency: string; quantity: number; available: number }>()
@@ -56,7 +56,7 @@ export default async function NuqtaCardsPage() {
 
     <section className="store-section nuqta-card-catalog">
       <div className="section-head">
-        <div><span className="eyebrow">THE NUQTA COLLECTION</span><h2>اختر بطاقة نقطة</h2><p className="muted">تظهر هنا الفئات التي لديها بطاقات مفعّلة ومخزون صالح فقط.</p></div>
+        <div><span className="eyebrow">THE NUQTA COLLECTION</span><h2>اختر بطاقة نقطة</h2><p className="muted">تظهر هنا الفئات المتاحة أو التي يجري تجهيزها، بعد استبعاد بطاقات الاختبار.</p></div>
         <span className="nuqta-card-count">{availableCount} بطاقة جاهزة للبيع</span>
       </div>
       <div className="nuqta-card-categories">
