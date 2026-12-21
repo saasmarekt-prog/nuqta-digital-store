@@ -24,13 +24,13 @@ export default async function AccountPage() {
   return <main className="store-page" dir="rtl">
     <nav className="store-nav">
       <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
-      <div><Link href="/">المتجر</Link><Link href="/admin">الإدارة</Link></div>
+      <div><Link href="/">المتجر</Link><Link href="/wallet">المحفظة</Link><Link href="/admin">الإدارة</Link></div>
     </nav>
     <section className="store-section">
       <div className="section-head"><div><span className="eyebrow">CUSTOMER ACCOUNT</span><h1>حسابي</h1></div><span className="muted">{user.email}</span></div>
       <div className="panel-grid">
         <section className="panel"><span className="eyebrow">PROFILE</span><h2>{profile?.display_name || 'مرحباً بك في نقطة'}</h2><p>حالة الحساب: {profile?.account_status === 'active' ? 'نشط' : (profile?.account_status || 'غير محدد')}</p><p>اللغة المفضلة: {profile?.locale === 'en' ? 'English' : 'العربية'}</p></section>
-        <section className="panel"><span className="eyebrow">WALLET</span><h2>المحفظة</h2><p>سيظهر رصيدك وحركاتك هنا بعد استكمال محرك المحفظة وتفعيل العمليات المالية.</p><span className="muted">عمليات الشحن والخصم غير مفعّلة حالياً.</span></section>
+        <section className="panel"><span className="eyebrow">WALLET</span><h2>المحفظة</h2><p>تابع أنواع الرصيد وسجل القيود المحاسبية من صفحة المحفظة.</p><Link className="text-link" href="/wallet">عرض المحفظة ←</Link><span className="block-muted">عمليات الشحن والخصم غير مفعّلة حالياً.</span></section>
       </div>
       <section className="panel" style={{marginTop:24}}>
         <div className="section-head"><div><span className="eyebrow">ORDER HISTORY</span><h2>طلباتي</h2></div><span className="muted">آخر 20 طلباً</span></div>
