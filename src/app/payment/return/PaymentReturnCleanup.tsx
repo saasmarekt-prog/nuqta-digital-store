@@ -2,9 +2,10 @@
 
 import { useEffect } from 'react'
 
-export default function PaymentReturnCleanup({ paid }: { paid: boolean }) {
+export default function PaymentReturnCleanup({ paid, completed }: { paid: boolean; completed: boolean }) {
   useEffect(() => {
     if (paid) sessionStorage.removeItem('nuqta_checkout_order_key')
-  }, [paid])
+    if (completed) sessionStorage.removeItem('nuqta_tap_attempt_key')
+  }, [paid, completed])
   return null
 }
