@@ -133,8 +133,8 @@ export async function saveVariantPrice(form: FormData) {
   const compareAtPrice = compareInput ? Number(compareInput) : null
   if (!/^[A-Z0-9_-]{2,12}$/.test(marketCode)) throw new Error('رمز السوق غير صالح')
   if (!/^[A-Z]{3}$/.test(currency)) throw new Error('رمز العملة غير صالح')
-  if (!Number.isFinite(salePrice) || salePrice <= 0 || salePrice > 100000000 || !/^\\d+(?:\\.\\d{1,2})?$/.test(saleInput)) throw new Error('سعر البيع يجب أن يكون موجباً وبحد أقصى منزلتين عشريتين')
-  if (compareAtPrice !== null && (!Number.isFinite(compareAtPrice) || compareAtPrice < salePrice || !/^\\d+(?:\\.\\d{1,2})?$/.test(compareInput))) throw new Error('السعر السابق يجب أن يساوي سعر البيع أو يزيد عليه')
+  if (!Number.isFinite(salePrice) || salePrice <= 0 || salePrice > 100000000 || !/^\d+(?:\\.\d{1,2})?$/.test(saleInput)) throw new Error('سعر البيع يجب أن يكون موجباً وبحد أقصى منزلتين عشريتين')
+  if (compareAtPrice !== null && (!Number.isFinite(compareAtPrice) || compareAtPrice < salePrice || !/^\d+(?:\\.\d{1,2})?$/.test(compareInput))) throw new Error('السعر السابق يجب أن يساوي سعر البيع أو يزيد عليه')
   const status = oneOf(value(form, 'price_status') || 'draft', ['draft', 'active', 'paused', 'archived'] as const, 'حالة السعر')
   const { error } = await supabase.from('product_variant_prices').upsert({
     variant_id: variantId, market_code: marketCode, currency, sale_price: salePrice,
