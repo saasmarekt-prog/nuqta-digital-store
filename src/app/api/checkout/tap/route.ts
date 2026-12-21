@@ -67,20 +67,19 @@ export async function POST(request: NextRequest) {
     return json({ ok: false, error: 'order_reservation_missing' }, 409)
   }
 
-  const { data: intent, error: intentError } = await service.from('payment_intents')
-    .insert({
-      user_id: user.id,
-      order_id: order.order_id,
-      provider_code: 'tap',
-      amount: Number(order.total),
-      currency: order.currency,
-      status: 'processing',
-      idempotency_key: paymentKey,
-    })
-    .select('id')
-    .single()
+  const { data: intent, error: intentError } = await service.rpc('create_tap_payment_intent', {
+    p_user_id: user.id,
+    p_order_id: order.order_id,
+    p_amount: Number(order.total),
+    p_currency: order.currency,
+    p_idempotency_key: paymentKey,
+  })
 
-  if (intentError || !intent) {
+  if (intentError || !intent?.id) {
+    const message = intentError?.message ?? ''
+    if (message.includes('order_already_paid_from_wallet') || message.includes('order_not_payable')) {
+      return json({ ok: false, error: 'order_already_paid_or_payment_in_progress' }, 409)
+    }
     return json({ ok: false, error: 'payment_intent_creation_failed' }, 500)
   }
 
