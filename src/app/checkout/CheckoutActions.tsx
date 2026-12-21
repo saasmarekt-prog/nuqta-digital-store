@@ -17,6 +17,15 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
     return key
   }
 
+  function getTapAttemptKey() {
+    let key = sessionStorage.getItem('nuqta_tap_attempt_key')
+    if (!key) {
+      key = crypto.randomUUID()
+      sessionStorage.setItem('nuqta_tap_attempt_key', key)
+    }
+    return key
+  }
+
   async function startTapPayment() {
     if (!tapEnabled || busy) return
     setBusy('tap')
@@ -25,10 +34,11 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
       const response = await fetch('/api/checkout/tap', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Idempotency-Key': getOrderKey() },
-        body: JSON.stringify({}),
+        body: JSON.stringify({ attemptKey: getTapAttemptKey() }),
       })
       const result = await response.json()
       if (!response.ok || !result.ok || !result.paymentUrl) {
+        if (result.error === 'tap_charge_creation_failed') sessionStorage.removeItem('nuqta_tap_attempt_key')
         setMessage(result.error === 'tap_checkout_not_configured'
           ? 'الدفع الإلكتروني لم يُفعّل بعد.'
           : result.error === 'payment_attempt_requires_reconciliation' || result.error === 'tap_request_uncertain_reconcile_before_retry'
