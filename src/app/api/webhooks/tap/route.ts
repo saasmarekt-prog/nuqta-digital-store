@@ -41,6 +41,8 @@ export async function POST(request: NextRequest) {
   const secret = process.env.TAP_SECRET_KEY
   if (!secret) return json({ ok: false, error: 'webhook_not_configured' }, 503)
 
+  const contentLength = Number(request.headers.get('content-length') || 0)
+  if (contentLength > 65536) return json({ ok: false, error: 'webhook_payload_too_large' }, 413)
   const providedHash = request.headers.get('hashstring') || ''
   const payload = await request.json().catch(() => null) as TapCharge | null
   if (!payload?.id || !verifyHash(payload, providedHash, secret)) {
