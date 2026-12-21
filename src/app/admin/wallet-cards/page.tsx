@@ -1,4 +1,5 @@
 import { requireAdmin } from '@/lib/admin'
+import WalletCardIssuer from './WalletCardIssuer'
 
 const statusLabels: Record<string,string> = {
   draft: 'مسودة', available: 'متاحة', sold: 'مباعة',
@@ -31,13 +32,14 @@ export default async function WalletCardsPage() {
     </div>
     <div className="stats-grid">
       <div className="stat-card"><span>البطاقات المعروضة</span><strong>{counts.total}</strong><small>آخر 100 بطاقة</small></div>
-      <div className="stat-card"><span>متاحة</span><strong>{counts.available}</strong><small>جاهزة للبيع بعد التفعيل</small></div>
+      <div className="stat-card"><span>متاحة</span><strong>{counts.available}</strong><small>غير مفعّلة للبيع حالياً</small></div>
       <div className="stat-card"><span>مباعة</span><strong>{counts.sold}</strong><small>بانتظار الاسترداد</small></div>
       <div className="stat-card"><span>مستردة</span><strong>{counts.redeemed}</strong><small>تمت معالجتها</small></div>
     </div>
+    <WalletCardIssuer />
     <section className="panel warning-panel" style={{marginTop:16}}>
-      <span className="eyebrow">SAFE MODE</span><h2>إصدار البطاقات والاسترداد غير مفعّلين</h2>
-      <p>هذه الصفحة للمتابعة فقط. لا يمكن إنشاء أكواد أو عرضها أو تفعيل بطاقة أو إضافة رصيد حالياً. يلزم أولاً إعداد مفاتيح HMAC والتشفير على الخادم، وإضافة مسار بيع موثّق، ثم اختبار قيد دفتر الأستاذ قبل فتح العمليات المالية.</p>
+      <span className="eyebrow">SAFE MODE</span><h2>البيع والاسترداد وإضافة الرصيد ما زالت مغلقة</h2>
+      <p>الإصدار الحالي ينشئ بطاقات مسودة فقط. لا تُباع ولا يمكن استردادها أو تحويل قيمتها إلى المحفظة حتى اكتمال مسار البيع والاسترداد الذري واختبارات دفتر الأستاذ.</p>
     </section>
     <section className="panel table-panel">
       <h2>سجل البطاقات <small>({rows.length})</small></h2>
