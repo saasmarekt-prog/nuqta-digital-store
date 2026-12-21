@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function AdminRewardsPage() {
   const { supabase } = await requireAdmin()
-  const [{ data: rules }, { count: ledgerCount }, { data: referralSettings }, { count: referralCount }, { data: tiers }] = await Promise.all([
+  const [{ data: rules, error: rulesError }, { count: ledgerCount, error: ledgerError }, { data: referralSettings, error: referralSettingsError }, { count: referralCount, error: referralCountError }, { data: tiers, error: tiersError }] = await Promise.all([
     supabase.from('reward_earning_rules').select('*').order('currency'),
     supabase.from('rewards_ledger').select('id', { count: 'exact', head: true }),
     supabase.from('reward_referral_settings').select('*').eq('id', true).maybeSingle(),
@@ -13,8 +13,10 @@ export default async function AdminRewardsPage() {
     supabase.from('reward_tiers').select('tier_code,tier_name,min_completed_orders,active').order('sort_order'),
   ])
   const sar = rules?.find((rule) => rule.currency === 'SAR')
+  const queryErrors = [rulesError, ledgerError, referralSettingsError, referralCountError, tiersError].filter(Boolean)
   return <div dir="rtl">
     <div className="page-heading"><div><span className="eyebrow">LOYALTY / REWARDS</span><h1>نظام المكافآت</h1><p>قواعد كسب النقاط وسجل الحركات. لا يتم تفعيل أي قاعدة قبل اعتمادها.</p></div></div>
+    {queryErrors.length > 0 ? <section className="panel warning-panel" role="alert" style={{marginTop:16}}><h2>بعض بيانات المكافآت لم تُحمّل</h2><p>تعذر قراءة {queryErrors.length} من مصادر البيانات. الأرقام أو القوائم الظاهرة قد تكون جزئية؛ لا تعتمد إعدادات المكافآت قبل معالجة الاتصال أو الصلاحيات وإعادة تحميل الصفحة.</p></section> : null}
     <div className="stats-grid">
       <div className="stat-card"><span>قواعد العملات</span><strong>{rules?.length ?? 0}</strong></div>
       <div className="stat-card"><span>حركات المكافآت</span><strong>{ledgerCount ?? 0}</strong></div>
