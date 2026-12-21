@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import RedeemWalletCard from './RedeemWalletCard'
 
 export const dynamic = 'force-dynamic'
 
@@ -72,11 +73,7 @@ export default async function WalletPage() {
         <div><span className="eyebrow">CUSTOMER WALLET</span><h1>محفظتي</h1></div>
         <span className="muted">{user.email}</span>
       </div>
-      <section className="panel warning-panel">
-        <span className="eyebrow">READ ONLY · FINANCIAL OPERATIONS DISABLED</span>
-        <h2>المحفظة في وضع العرض فقط</h2>
-        <p>الأرصدة المعروضة محسوبة من القيود المحاسبية المرحلة فقط. الشحن والدفع والتحويل غير مفعّلة حالياً.</p>
-      </section>
+      <RedeemWalletCard />
       {accountsError || balancesError ? <p className="error-text">تعذر تحميل بيانات المحفظة حالياً.</p> : (
         <section className="panel">
           <div className="section-head"><div><span className="eyebrow">WALLET BALANCES</span><h2>أرصدة المحفظة</h2></div></div>
@@ -88,7 +85,7 @@ export default async function WalletPage() {
                 <small>{account.currency}</small>
                 <h3>{bucketLabels[account.wallet_bucket ?? ''] || 'حساب محفظة'}</h3>
                 <strong>{Number(balance?.balance ?? 0).toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 6 })} {account.currency}</strong>
-                <span className="block-muted">رصيد محاسبي مرحّل — ليس وسيلة دفع مفعّلة حالياً.</span>
+                <span className="block-muted">رصيد محفظة محسوب من القيود المحاسبية المرحّلة.</span>
               </article>
             })}</div>}
         </section>
