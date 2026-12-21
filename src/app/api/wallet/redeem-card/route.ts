@@ -1,0 +1,54 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
+import { hashWalletCardCode } from '@/lib/security/wallet-card-crypto'
+
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
+
+function json(data: unknown, status = 200) {
+  return NextResponse.json(data, { status, headers: { 'Cache-Control': 'no-store, max-age=0' } })
+}
+
+export async function POST(request: NextRequest) {
+  const origin = request.headers.get('origin')
+  if (origin && origin !== request.nextUrl.origin) return json({ ok: false, error: 'invalid_origin' }, 403)
+  if (request.headers.get('sec-fetch-site') === 'cross-site') return json({ ok: false, error: 'invalid_origin' }, 403)
+
+  const session = await createClient()
+  const { data: { user }, error: authError } = await session.auth.getUser()
+  if (authError || !user) return json({ ok: false, error: 'unauthorized' }, 401)
+
+  let body: { code?: unknown; idempotencyKey?: unknown }
+  try { body = await request.json() as typeof body } catch { return json({ ok: false, error: 'invalid_request' }, 400) }
+
+  if (typeof body.code !== 'string' || body.code.trim().length < 8 || body.code.length > 128 ||
+      typeof body.idempotencyKey !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.idempotencyKey)) {
+    return json({ ok: false, error: 'invalid_card_request' }, 400)
+  }
+
+  let codeHmac: string
+  try { codeHmac = hashWalletCardCode(body.code) } catch {
+    return json({ ok: false, error: 'wallet_card_security_not_configured' }, 503)
+  }
+
+  try {
+    const service = createServiceClient()
+    const { data, error } = await service.rpc('redeem_wallet_topup_card', {
+      p_user_id: user.id,
+      p_code_hmac: codeHmac,
+      p_idempotency_key: body.idempotencyKey,
+    })
+    if (error || !data?.ok) {
+      const message = error?.message ?? ''
+      if (message.includes('invalid_card_code')) return json({ ok: false, error: 'invalid_card_code' }, 404)
+      if (message.includes('card_not_eligible')) return json({ ok: false, error: 'card_not_active' }, 409)
+      if (message.includes('card_expired')) return json({ ok: false, error: 'card_expired' }, 410)
+      if (message.includes('redemption_request_already_processed')) return json({ ok: false, error: 'request_already_processed' }, 409)
+      return json({ ok: false, error: 'redemption_failed' }, 400)
+    }
+    return json({ ok: true, amount: data.amount, currency: data.currency, status: data.status })
+  } catch {
+    return json({ ok: false, error: 'redemption_failed' }, 500)
+  }
+}
