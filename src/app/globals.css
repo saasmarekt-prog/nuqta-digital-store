@@ -222,3 +222,191 @@ td{color:#34445a}
 .nuqta-stock-soon{background:#b99a5b12;color:#92733e;border-color:#b99a5b55}
 .nuqta-buy-disabled{width:100%;margin-top:13px;padding:11px 14px;border:1px solid #b99a5b55;border-radius:10px;background:#b99a5b14;color:#9a804c;font-size:11px;font-weight:700;cursor:not-allowed;opacity:.9}
 .nuqta-card-sales-note{margin:20px 0 0;padding:14px 16px;border:1px solid #b99a5b22;border-radius:12px;color:var(--muted);font-size:11px;line-height:1.9;background:#b99a5b08}
+
+
+/* =========================================================
+   NUQTA SIGNATURE EXPERIENCE — global premium visual system
+   Ivory / midnight / champagne gold / emerald success
+   ========================================================= */
+:root{
+  --nuqta-ink:#14243a;
+  --nuqta-ink-2:#203650;
+  --nuqta-gold:#b78b42;
+  --nuqta-gold-soft:#ead8b2;
+  --nuqta-emerald:#13845d;
+  --nuqta-emerald-soft:#e8f7ef;
+  --nuqta-shadow:0 18px 50px rgba(24,42,66,.075);
+  --nuqta-shadow-hover:0 24px 60px rgba(24,42,66,.13);
+}
+html{scroll-padding-top:90px}
+body{
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(215,190,139,.13),transparent 31%),
+    radial-gradient(ellipse at 0% 48%,rgba(185,204,224,.13),transparent 34%),
+    #f5f7fb;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:#dfc58f66;color:#14243a}
+a,button,input,select{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid rgba(183,139,66,.32);outline-offset:3px
+}
+.store-nav{
+  position:relative;z-index:10;backdrop-filter:blur(18px);
+  box-shadow:0 5px 25px rgba(20,36,58,.025)
+}
+.store-nav .brand-mark{
+  box-shadow:inset 0 1px 0 #fff9,0 7px 20px rgba(164,125,55,.22);
+  transition:transform .25s ease
+}
+.store-nav .brand:hover .brand-mark{transform:rotate(-7deg) scale(1.04)}
+.store-nav>div a{transition:color .2s ease,background .2s ease}
+.store-nav>div a:hover{color:#98712e}
+.nav-cta{box-shadow:0 5px 15px rgba(183,139,66,.08)}
+.hero{
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 82% 22%,rgba(224,203,160,.24),transparent 33%),
+    radial-gradient(ellipse at 13% 80%,rgba(211,224,239,.35),transparent 40%);
+}
+.hero:after{
+  content:"";position:absolute;z-index:-1;inset:auto -10% -220px 38%;height:390px;
+  background:radial-gradient(ellipse,rgba(198,169,111,.12),transparent 68%);
+  pointer-events:none
+}
+.hero h1{font-weight:800;letter-spacing:-1.9px}
+.hero p{font-size:15px;line-height:2.15}
+.hero .primary-btn{min-height:48px;padding-inline:24px}
+.hero-orbit{filter:drop-shadow(0 15px 30px rgba(183,139,66,.08))}
+.store-section{padding-top:58px}
+.section-head h1,.section-head h2,.page-heading h1{letter-spacing:-.6px}
+.section-head h2{font-weight:800}
+.category-chip{transition:all .2s ease;box-shadow:0 3px 10px rgba(20,36,58,.025)}
+.category-chip:hover{border-color:#d3b77e;background:#fffaf0;color:#8e682b;transform:translateY(-2px)}
+.product-tile,.stat-card,.panel,.auth-card,.cart-line,.cart-summary{
+  border-radius:20px;box-shadow:var(--nuqta-shadow);
+  transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease
+}
+.product-tile:hover,.stat-card:hover{
+  transform:translateY(-5px);box-shadow:var(--nuqta-shadow-hover)
+}
+.product-symbol{box-shadow:inset 0 1px 0 #fff,0 5px 14px rgba(183,139,66,.09)}
+.catalog-price{letter-spacing:-.4px}
+.panel{padding:25px}
+.panel h2{font-weight:800;letter-spacing:-.3px}
+.primary-btn,.wallet-entry-button,.nuqta-home-promo-link{
+  position:relative;overflow:hidden;isolation:isolate;
+  box-shadow:0 9px 22px rgba(183,139,66,.17);
+  transition:transform .22s ease,box-shadow .22s ease,filter .22s ease
+}
+.primary-btn:before,.wallet-entry-button:before,.nuqta-home-promo-link:before{
+  content:"";position:absolute;z-index:-1;inset:0;
+  background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.35) 48%,transparent 75%);
+  transform:translateX(-130%);transition:transform .65s ease
+}
+.primary-btn:hover:before,.wallet-entry-button:hover:before,.nuqta-home-promo-link:hover:before{transform:translateX(130%)}
+.primary-btn:hover,.wallet-entry-button:hover,.nuqta-home-promo-link:hover{
+  transform:translateY(-2px);box-shadow:0 14px 28px rgba(183,139,66,.23)
+}
+.form-grid input,.form-grid select,.auth-card input{
+  min-height:46px;border-radius:12px;transition:border-color .2s,box-shadow .2s,background .2s
+}
+.form-grid input:hover,.form-grid select:hover,.auth-card input:hover{border-color:#c8d2df}
+table tbody tr{transition:background .18s ease}
+table tbody tr:hover{background:#f8fafc}
+th{font-weight:700;letter-spacing:.1px}
+.tag,.status-pill{font-weight:700}
+.sidebar{background:linear-gradient(180deg,#14243a,#101d30)}
+.sidebar .brand-mark{box-shadow:inset 0 1px 0 #fff8,0 7px 18px #0002}
+.nav-link{transition:background .2s,color .2s,transform .2s}
+.nav-link:hover{transform:translateX(-2px)}
+.topbar{backdrop-filter:blur(14px)}
+.admin-content{animation:nuqta-page-in .45s ease both}
+.store-section{animation:nuqta-page-in .45s ease both}
+@keyframes nuqta-page-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.empty-state{background:linear-gradient(145deg,#fff,#f8f9fc)}
+.store-footer{margin-top:25px}
+.nuqta-home-promo{
+  position:relative;isolation:isolate;
+  box-shadow:0 22px 55px rgba(15,31,50,.13);
+  border-color:rgba(210,180,117,.48)
+}
+.nuqta-home-promo:after{
+  content:"";position:absolute;z-index:-1;width:300px;height:300px;right:-150px;top:-190px;
+  border:1px solid rgba(235,213,168,.2);border-radius:50%;
+  box-shadow:0 0 0 25px rgba(235,213,168,.035),0 0 0 55px rgba(235,213,168,.025)
+}
+.nuqta-home-mini-card{transition:transform .35s ease}
+.nuqta-home-promo:hover .nuqta-home-mini-card{transform:rotate(-3deg) translateY(-4px)}
+.wallet-entry-card{transition:transform .25s ease,box-shadow .25s ease}
+.wallet-entry-card:hover{transform:translateY(-3px);box-shadow:0 25px 60px rgba(38,59,87,.13)}
+.auth-wrap{background:radial-gradient(ellipse at 50% 8%,rgba(220,199,158,.25),transparent 45%),#f4f6fa}
+.auth-card{box-shadow:0 28px 80px rgba(25,42,65,.12);border-radius:24px}
+.auth-card .brand-mark{box-shadow:0 10px 24px rgba(183,139,66,.2)}
+@media(max-width:680px){
+  .panel{padding:19px;border-radius:17px}
+  .store-nav{position:sticky;top:0}
+  .hero p{font-size:13px}
+  .store-section{padding-top:38px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* Wallet redemption celebration */
+.wallet-redeem-panel{position:relative;overflow:hidden;padding:clamp(22px,4vw,34px);border:1px solid #e5eaf1;background:linear-gradient(145deg,#fff 0%,#fbfcfe 62%,#f8f5ed 100%)}
+.wallet-redeem-panel:before{content:"";position:absolute;width:240px;height:240px;left:-120px;top:-145px;border-radius:50%;background:radial-gradient(circle,#e8d6ad55,transparent 68%);pointer-events:none}
+.wallet-redeem-heading{position:relative;display:flex;align-items:center;gap:13px;margin-bottom:8px}
+.wallet-redeem-icon{width:48px;height:48px;display:grid;place-items:center;flex:0 0 48px;border-radius:15px;color:#98712e;background:linear-gradient(145deg,#fff8e9,#f0e2c3);border:1px solid #ead9b7;box-shadow:0 7px 18px #b78b4214;font-size:22px}
+.wallet-redeem-heading h2{margin:0!important;font-size:clamp(18px,2.5vw,23px)!important}
+.wallet-redeem-panel>p{max-width:650px;line-height:1.95}
+.wallet-redeem-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;max-width:720px;margin-top:22px}
+.wallet-redeem-form label{display:grid;gap:8px;color:#43536a;font-size:12px;font-weight:700}
+.wallet-redeem-form input{width:100%;height:50px;padding:0 15px;border:1px solid #dce3ed;border-radius:13px;background:#fff;color:#17263b;font:600 13px ui-monospace,monospace;letter-spacing:.5px;outline:none;transition:border-color .2s,box-shadow .2s}
+.wallet-redeem-form input:focus{border-color:#c69a4c;box-shadow:0 0 0 4px #c69a4c20}
+.wallet-redeem-form .primary-btn{height:50px;min-width:170px;border-radius:13px}
+.wallet-redeem-hint{display:flex;align-items:center;gap:8px;margin-top:17px;color:#7a8798;font-size:10px;line-height:1.8}
+.wallet-success-overlay{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:20px;background:rgba(12,25,42,.58);backdrop-filter:blur(12px);animation:wallet-fade-in .22s ease both}
+.wallet-success-dialog{position:relative;width:min(100%,470px);overflow:hidden;padding:36px 30px 28px;border:1px solid rgba(255,255,255,.8);border-radius:28px;background:linear-gradient(155deg,#fff 0%,#fbfdfb 62%,#f1f8f3 100%);box-shadow:0 35px 100px rgba(0,0,0,.25);text-align:center;animation:wallet-pop-in .42s cubic-bezier(.2,.8,.2,1) both}
+.wallet-success-dialog:before,.wallet-success-dialog:after{content:"";position:absolute;pointer-events:none;border:1px solid #d5eadc;border-radius:50%;width:260px;height:260px;top:-195px;left:calc(50% - 130px)}
+.wallet-success-dialog:after{width:310px;height:310px;top:-220px;left:calc(50% - 155px);border-color:#e8d9b6}
+.wallet-success-close{position:absolute;z-index:2;top:14px;left:14px;width:34px;height:34px;border:1px solid #e8edf0;border-radius:50%;background:#fff;color:#617084;font-size:20px;cursor:pointer}
+.wallet-success-check{position:relative;z-index:1;width:82px;height:82px;display:grid;place-items:center;margin:2px auto 18px;border-radius:50%;background:linear-gradient(145deg,#e7f8ee,#c9efd9);border:1px solid #b8e5c9;color:#13845d;box-shadow:0 12px 28px rgba(19,132,93,.14),inset 0 2px 0 #fff;animation:wallet-check-in .5s .12s cubic-bezier(.2,.8,.2,1) both}
+.wallet-success-kicker{position:relative;z-index:1;color:#16845b;font-size:10px;font-weight:800;letter-spacing:2px}
+.wallet-success-dialog h2{position:relative;z-index:1;margin:9px 0 7px;color:#173a2d;font-size:26px;font-weight:800}
+.wallet-success-subtitle{position:relative;z-index:1;margin:0;color:#66758a;font-size:12px;line-height:1.9}
+.wallet-success-amount{position:relative;z-index:1;display:grid;gap:5px;margin:24px 0 18px;padding:19px 15px;border:1px solid #cfe9d8;border-radius:18px;background:linear-gradient(145deg,#f0fbf4,#e5f6eb);box-shadow:inset 0 1px 0 #fff}
+.wallet-success-amount small{color:#4e8066;font-size:11px}
+.wallet-success-amount strong{color:#118052;font-size:clamp(32px,8vw,43px);font-weight:900;letter-spacing:-1px;direction:ltr}
+.wallet-success-amount em{font-style:normal;font-size:15px;letter-spacing:0}
+.wallet-success-note{position:relative;z-index:1;color:#688073;font-size:11px;line-height:1.8;margin:0 0 20px}
+.wallet-success-actions{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wallet-success-actions button,.wallet-success-actions a{min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:12px;font-weight:800;cursor:pointer}
+.wallet-success-primary{border:0;background:linear-gradient(120deg,#1a966b,#11784f);color:white;box-shadow:0 9px 20px #13845d2a}
+.wallet-success-secondary{border:1px solid #dce5e1;background:#fff;color:#405b4e}
+.wallet-test-label{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;margin:0 auto 14px;padding:6px 11px;border:1px solid #ead9b7;border-radius:50px;background:#fff8e9;color:#8a672d;font-size:10px;font-weight:800}
+.wallet-error-alert{display:flex;align-items:flex-start;gap:10px;margin-top:16px;padding:13px 15px;border:1px solid #f0d0d0;border-radius:13px;background:#fff6f6;color:#a83d3d;font-size:12px;line-height:1.8}
+.wallet-error-alert span{font-size:17px;line-height:1.2}
+.wallet-inline-success{display:flex;align-items:center;gap:9px;margin-top:16px;padding:12px 14px;border:1px solid #cde9d7;border-radius:12px;background:#effaf3;color:#16845b;font-size:12px;font-weight:700}
+.wallet-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.wallet-confetti i{position:absolute;top:-12px;width:7px;height:13px;border-radius:2px;background:#c6a15b;animation:wallet-confetti-fall 2.1s ease-in-out infinite}
+.wallet-confetti i:nth-child(1){left:12%;animation-delay:.1s;transform:rotate(24deg)}
+.wallet-confetti i:nth-child(2){left:24%;background:#43aa7c;animation-delay:.55s}
+.wallet-confetti i:nth-child(3){left:76%;background:#d7b56f;animation-delay:.25s}
+.wallet-confetti i:nth-child(4){left:88%;background:#43aa7c;animation-delay:.8s}
+.wallet-confetti i:nth-child(5){left:7%;animation-delay:1s}
+.wallet-confetti i:nth-child(6){left:93%;animation-delay:.4s}
+@keyframes wallet-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes wallet-pop-in{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes wallet-check-in{from{opacity:0;transform:scale(.55) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes wallet-confetti-fall{0%{opacity:0;transform:translateY(-10px) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translateY(310px) rotate(220deg)}}
+@media(max-width:560px){
+  .wallet-redeem-form{grid-template-columns:1fr}
+  .wallet-redeem-form .primary-btn{width:100%}
+  .wallet-success-dialog{padding:33px 20px 22px;border-radius:23px}
+  .wallet-success-dialog h2{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){
+  .wallet-success-overlay,.wallet-success-dialog,.wallet-success-check,.wallet-confetti i{animation:none!important}
+}
