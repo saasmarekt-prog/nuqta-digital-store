@@ -410,3 +410,85 @@ th{font-weight:700;letter-spacing:.1px}
 @media(prefers-reduced-motion:reduce){
   .wallet-success-overlay,.wallet-success-dialog,.wallet-success-check,.wallet-confetti i{animation:none!important}
 }
+
+
+/* NUQTA CREATIVE PHASE — coherent light premium system */
+:root{
+  --bg:#f5f7fb;--panel:#fff;--panel2:#f0f3f8;--line:rgba(20,36,58,.11);
+  --text:#14243a;--muted:#718096;--gold:#a77b32;--gold2:#a77b32;
+  --green:#13845d;--red:#b94b4b;
+}
+.store-page{color:#14243a}
+.store-nav{background:rgba(255,255,255,.88);border-bottom-color:#e7ebf1}
+.store-nav>div{color:#526176}
+.hero{color:#14243a}
+.hero h1 em{color:#a77b32}
+.hero-orbit{color:#c8ad78aa;border-color:#c8ad7855}
+.hero-orbit:before,.hero-orbit:after{border-color:#c8ad7840}
+.hero .eyebrow,.store-section .eyebrow{color:#a77b32}
+.hero-secondary-link{display:inline-flex;align-items:center;min-height:46px;margin-right:12px;padding:0 17px;border:1px solid #d9e0e9;border-radius:12px;color:#45566e;font-size:12px;font-weight:700;transition:.2s}
+.hero-secondary-link:hover{border-color:#c6a15b;color:#916b2e;background:#fffaf0}
+.hero-signature{position:absolute;right:24px;bottom:30px;display:flex;align-items:center;gap:9px;color:#7b8798;font-size:10px}
+.hero-signature-dot{width:7px;height:7px;border-radius:50%;background:#16845b;box-shadow:0 0 0 4px #16845b18}
+.hero-signature i{color:#b78b42;font-style:normal}
+.nuqta-trust-strip{max-width:1132px;margin:0 auto 28px;padding:17px 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border:1px solid #e5eaf1;border-radius:18px;background:#fff;box-shadow:0 12px 35px rgba(24,42,66,.045)}
+.nuqta-trust-strip article{display:flex;align-items:center;gap:13px;padding:5px 12px}
+.nuqta-trust-strip article+article{border-right:1px solid #edf0f4}
+.nuqta-trust-strip article>span{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#f7f1e5;color:#a77b32;font-size:22px}
+.nuqta-trust-strip b,.nuqta-trust-strip small{display:block}
+.nuqta-trust-strip b{font-size:12px;color:#20334b}
+.nuqta-trust-strip small{margin-top:4px;color:#7d8999;font-size:10px}
+.nuqta-how-section{max-width:1132px;margin:0 auto;padding:44px 0 22px}
+.nuqta-how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.nuqta-how-grid article{position:relative;min-height:170px;padding:25px;border:1px solid #e4e9f0;border-radius:19px;background:linear-gradient(145deg,#fff,#f8f9fc);box-shadow:0 12px 32px rgba(24,42,66,.045);overflow:hidden}
+.nuqta-how-grid article>i{display:grid;place-items:center;width:43px;height:43px;border-radius:14px;background:#f6f0e4;color:#a77b32;font-size:23px;font-style:normal}
+.nuqta-how-grid h3{margin:14px 0 5px;font-size:16px;color:#1b2d42}
+.nuqta-how-grid p{margin:0;color:#78869a;font-size:11px;line-height:1.9}
+.nuqta-how-number{position:absolute;top:18px;left:20px;color:#d7c39e;font-size:11px;font-weight:800;letter-spacing:1px}
+.nuqta-catalog-empty{max-width:740px;margin:0 auto;padding:48px 28px;border:1px solid #e4e9f0;background:linear-gradient(145deg,#fff,#f8fafc);box-shadow:0 18px 50px rgba(24,42,66,.05)}
+.nuqta-catalog-empty p{max-width:490px;margin:9px auto 17px;line-height:2;color:#718096}
+.nuqta-empty-orbit{position:relative;width:74px;height:74px;margin:0 auto 18px;border:1px solid #d9c69f;border-radius:50%;display:grid;place-items:center;color:#a77b32;font-size:34px;background:radial-gradient(circle,#fff,#f8f2e6)}
+.nuqta-empty-orbit i{position:absolute;top:-8px;right:-9px;font-style:normal;color:#b78b42;font-size:20px}
+.store-footer{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;color:#7d8999}
+.store-footer .brand{font-size:14px;color:#20334b}
+.store-footer .brand-mark{width:29px;height:29px;border-radius:9px;font-size:18px}
+.store-footer p{margin:0;font-size:11px}
+.store-footer>small{font-size:10px}
+.product-tile,.stat-card{background:linear-gradient(145deg,#fff,#f8fafc);border-color:#e5eaf1;color:#1b2d42}
+.product-tile h3,.stat-card strong{color:#1b2d42}
+.product-tile p,.product-tile .muted{color:#78869a}
+.catalog-price{color:#a77b32}
+.panel{background:#fff;border-color:#e5eaf1;color:#20334b}
+.panel p,.panel .block-muted{color:#718096}
+.panel h2{color:#1b2d42}
+.auth-wrap{color:#14243a}
+.auth-card{background:#fff;border-color:#e5eaf1;color:#14243a}
+.auth-card h1{color:#14243a}
+.auth-card input,.form-grid input,.form-grid select{background:#fbfcfe;border-color:#dfe5ed;color:#20334b}
+.topbar{background:rgba(255,255,255,.94);color:#20334b;border-bottom-color:#e5eaf1}
+.sidebar{color:#edf3fa}
+.stat-card span{color:#718096}
+.stat-card strong{color:#a77b32}
+.stat-card small{color:#8793a3}
+.cart-summary,.cart-line{background:#fff;color:#20334b;border-color:#e5eaf1}
+.nuqta-cards-page{color:#14243a}
+.nuqta-cards-hero{border-color:#e5eaf1}
+.nuqta-denomination{background:#fff;border-color:#e5eaf1;box-shadow:0 14px 38px rgba(24,42,66,.06)}
+.nuqta-denomination-card{box-shadow:0 15px 32px rgba(24,42,66,.13)}
+.nuqta-card-category{background:#fff;border-color:#e3e8ef;color:#65748a}
+.nuqta-card-category.active{background:#f8f2e6;border-color:#d7c096;color:#8f692e}
+.wallet-redeem-panel{color:#20334b}
+.wallet-redeem-panel h2{color:#1b2d42}
+.wallet-entry-card{border:1px solid #e5eaf1;box-shadow:0 18px 48px rgba(24,42,66,.07)}
+@media(max-width:1150px){.nuqta-trust-strip,.nuqta-how-section{margin-right:24px;margin-left:24px}}
+@media(max-width:680px){
+ .nuqta-trust-strip{grid-template-columns:1fr;margin:0 16px 22px;padding:10px}
+ .nuqta-trust-strip article{padding:9px}
+ .nuqta-trust-strip article+article{border-right:0;border-top:1px solid #edf0f4}
+ .nuqta-how-section{margin:0 16px;padding:32px 0 10px}
+ .nuqta-how-grid{grid-template-columns:1fr}
+ .nuqta-how-grid article{min-height:135px}
+ .hero-signature{right:20px;bottom:20px}
+ .hero-secondary-link{margin-right:0;margin-top:12px}
+ .store-footer{flex-direction:column;gap:8px}
+}
