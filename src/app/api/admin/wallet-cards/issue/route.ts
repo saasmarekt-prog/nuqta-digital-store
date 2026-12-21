@@ -2,10 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'node:crypto'
 import { createClient as createSessionClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
-import {
-  encryptWalletCardCode,
-  hashWalletCardCode,
-} from '@/lib/security/wallet-card-crypto'
+import { encryptWalletCardCode, hashWalletCardCode } from '@/lib/security/wallet-card-crypto'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -32,12 +29,8 @@ function makeCardCode() {
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get('origin')
-  if (origin && origin !== request.nextUrl.origin) {
-    return json({ ok: false, error: 'invalid_origin' }, 403)
-  }
-  if (request.headers.get('sec-fetch-site') === 'cross-site') {
-    return json({ ok: false, error: 'invalid_origin' }, 403)
-  }
+  if (origin && origin !== request.nextUrl.origin) return json({ ok: false, error: 'invalid_origin' }, 403)
+  if (request.headers.get('sec-fetch-site') === 'cross-site') return json({ ok: false, error: 'invalid_origin' }, 403)
 
   const sessionClient = await createSessionClient()
   const { data: { user }, error: authError } = await sessionClient.auth.getUser()
@@ -91,32 +84,37 @@ export async function POST(request: NextRequest) {
   const amount = Number(amountText).toFixed(2)
   const service = createServiceClient()
   const issued: Array<{ reference: string; code: string; amount: string; currency: string; expiresAt: string | null }> = []
+  const batch: Array<Record<string, string | null>> = []
+
+  for (let index = 0; index < quantity; index += 1) {
+    const code = makeCardCode()
+    const encrypted = encryptWalletCardCode(code)
+    const reference = `NQW-${randomBytes(8).toString('hex').toUpperCase()}`
+    const normalizedCode = code.replace(/[\s-]/g, '').toUpperCase()
+    batch.push({
+      reference,
+      code_hmac: hashWalletCardCode(code),
+      code_last4: normalizedCode.slice(-4),
+      amount,
+      currency,
+      expires_at: expiresAt,
+      ciphertext: encrypted.ciphertext,
+      nonce: encrypted.nonce,
+      key_version: encrypted.keyVersion,
+    })
+    issued.push({ reference, code, amount, currency, expiresAt })
+  }
 
   try {
-    for (let index = 0; index < quantity; index += 1) {
-      const code = makeCardCode()
-      const encrypted = encryptWalletCardCode(code)
-      const reference = `NQW-${randomBytes(8).toString('hex').toUpperCase()}`
-      const normalizedCode = code.replace(/[\\s-]/g, '').toUpperCase()
-      const { error } = await service.rpc('create_wallet_topup_card', {
-        p_card_reference: reference,
-        p_code_hmac: hashWalletCardCode(code),
-        p_code_last4: normalizedCode.slice(-4),
-        p_amount: amount,
-        p_currency: currency,
-        p_created_by: user.id,
-        p_expires_at: expiresAt,
-        p_ciphertext: encrypted.ciphertext,
-        p_nonce: encrypted.nonce,
-        p_key_version: encrypted.keyVersion,
-      })
-      if (error) throw new Error('card_insert_failed')
-      issued.push({ reference, code, amount, currency, expiresAt })
+    const { data, error } = await service.rpc('create_wallet_topup_cards_batch', {
+      p_cards: batch,
+      p_created_by: user.id,
+    })
+    if (error || !Array.isArray(data) || data.length !== quantity) {
+      return json({ ok: false, error: 'issuance_failed' }, 500)
     }
   } catch {
-    // Codes already returned from successful inserts are intentionally not logged.
-    // The response identifies only the successfully committed cards in this batch.
-    return json({ ok: false, error: 'issuance_incomplete', issued }, 500)
+    return json({ ok: false, error: 'issuance_failed' }, 500)
   }
 
   return json({ ok: true, status: 'draft', issued }, 201)
