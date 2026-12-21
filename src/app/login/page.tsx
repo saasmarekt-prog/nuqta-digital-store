@@ -1,9 +1,62 @@
 'use client'
+
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
+
 export default function LoginPage() {
- const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [error,setError]=useState(''); const [busy,setBusy]=useState(false)
- async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError('');const supabase=createClient();const {error}=await supabase.auth.signInWithPassword({email,password});if(error){setError(error.message);setBusy(false);return}window.location.href='/admin'}
- return <main className="auth-wrap" dir="rtl"><form className="auth-card" onSubmit={submit}><Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link><span className="eyebrow">WELCOME BACK</span><h1>تسجيل الدخول</h1><p>ادخل إلى حسابك للمتابعة.</p><label>البريد الإلكتروني<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></label><label>كلمة المرور<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/></label>{error&&<p className="error-text">{error}</p>}<button className="primary-btn" disabled={busy}>{busy?'جارٍ الدخول…':'دخول'}</button><small>ليس لديك حساب؟ <Link href="/signup">إنشاء حساب</Link></small></form></main>
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [googleBusy, setGoogleBusy] = useState(false)
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    const supabase = createClient()
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    if (error) {
+      setError('تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور.')
+      setBusy(false)
+      return
+    }
+    window.location.href = '/account'
+  }
+
+  async function signInWithGoogle() {
+    setGoogleBusy(true)
+    setError('')
+    const supabase = createClient()
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=/account` },
+    })
+    if (error) {
+      setError('تعذر بدء تسجيل الدخول عبر Google. تحقق من تفعيل مزود Google في إعدادات المنصة.')
+      setGoogleBusy(false)
+    }
+  }
+
+  return (
+    <main className="auth-wrap" dir="rtl">
+      <form className="auth-card" onSubmit={submit}>
+        <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
+        <span className="eyebrow">WELCOME BACK</span>
+        <h1>تسجيل الدخول</h1>
+        <p>ادخل إلى حسابك للمتابعة.</p>
+        <label>البريد الإلكتروني<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
+        <label>كلمة المرور<input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required /></label>
+        <div className="auth-forgot"><Link href="/forgot-password">هل نسيت كلمة المرور؟</Link></div>
+        {error && <p className="error-text" role="alert">{error}</p>}
+        <button className="primary-btn" disabled={busy || googleBusy}>{busy ? 'جارٍ الدخول…' : 'دخول'}</button>
+        <div className="auth-divider"><span>أو</span></div>
+        <button type="button" className="google-btn" onClick={signInWithGoogle} disabled={busy || googleBusy}>
+          <span className="google-g" aria-hidden="true">G</span>{googleBusy ? 'جارٍ التحويل إلى Google…' : 'المتابعة باستخدام Google'}
+        </button>
+        <small>ليس لديك حساب؟ <Link href="/signup">إنشاء حساب</Link></small>
+      </form>
+    </main>
+  )
 }
