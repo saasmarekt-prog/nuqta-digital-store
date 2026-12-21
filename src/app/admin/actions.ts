@@ -143,3 +143,28 @@ export async function saveVariantPrice(form: FormData) {
   if (error) throw new Error('تعذر حفظ سعر البيع. تحقق من النسخة والسوق والعملة.')
   revalidatePath('/admin/products'); revalidatePath('/'); redirect('/admin/products?saved_price=1')
 }
+
+
+export async function saveRewardRule(form: FormData) {
+  const { supabase, user } = await requireAdmin()
+  const currency = value(form, 'currency').toUpperCase()
+  const spendUnitInput = value(form, 'spend_unit')
+  const pointsInput = value(form, 'points_awarded')
+  const minimumInput = value(form, 'min_order_amount') || '0'
+  const spendUnit = Number(spendUnitInput)
+  const pointsAwarded = Number(pointsInput)
+  const minOrderAmount = Number(minimumInput)
+  if (!/^[A-Z]{3}$/.test(currency)) throw new Error('رمز العملة يجب أن يتكون من ثلاثة أحرف')
+  if (!Number.isFinite(spendUnit) || spendUnit <= 0 || spendUnit > 100000000 || !/^\\d+(?:\\.\\d{1,2})?$/.test(spendUnitInput)) throw new Error('قيمة الإنفاق غير صالحة')
+  if (!Number.isSafeInteger(pointsAwarded) || pointsAwarded <= 0 || pointsAwarded > 1000000) throw new Error('عدد النقاط يجب أن يكون عدداً صحيحاً موجباً')
+  if (!Number.isFinite(minOrderAmount) || minOrderAmount < 0 || minOrderAmount > 100000000 || !/^\\d+(?:\\.\\d{1,2})?$/.test(minimumInput)) throw new Error('الحد الأدنى للطلب غير صالح')
+  const active = value(form, 'active') === 'on'
+  const { error } = await supabase.from('reward_earning_rules').upsert({
+    currency, spend_unit: spendUnit, points_awarded: pointsAwarded,
+    min_order_amount: minOrderAmount, active, created_by: user.id,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: 'currency' })
+  if (error) throw new Error('تعذر حفظ قاعدة المكافآت. تحقق من العملة والقيم.')
+  revalidatePath('/admin/rewards'); revalidatePath('/account')
+  redirect('/admin/rewards?saved=1')
+}
