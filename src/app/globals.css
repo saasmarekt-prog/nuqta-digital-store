@@ -217,3 +217,8 @@ td{color:#34445a}
 .nuqta-home-promo-link{display:inline-flex;align-items:center;gap:12px;padding:11px 17px;border-radius:10px;background:linear-gradient(120deg,var(--gold2),var(--gold));color:#142033;font-size:12px;font-weight:700}
 .nuqta-home-promo-art{display:flex;justify-content:center;perspective:900px}.nuqta-home-mini-card{position:relative;width:min(100%,310px);height:190px;padding:22px;border:1px solid #f5dfa477;border-radius:18px;background:radial-gradient(circle at 85% 20%,#fff5c344,transparent 34%),linear-gradient(135deg,#f5e6bd,#c39a50 58%,#8b682f);color:#2b2417;box-shadow:0 25px 55px #0006;transform:rotate(-7deg);display:flex;flex-direction:column;justify-content:space-between}.nuqta-home-mini-card>span{font-size:19px;font-weight:800}.nuqta-home-mini-card>span small{font-size:9px;letter-spacing:2px;margin-right:7px}.nuqta-home-mini-card i{position:absolute;left:22px;top:20px;font-size:24px;font-style:normal}.nuqta-home-mini-card>b{font-size:9px;letter-spacing:2px}.nuqta-home-mini-card>strong{font-size:23px}.nuqta-home-mini-card>small{font-size:8px;letter-spacing:2px}
 @media(max-width:680px){.nuqta-home-promo{margin:0 16px 25px;padding:24px 20px;grid-template-columns:1fr;gap:28px}.nuqta-home-promo-art{padding:8px 0 12px}.nuqta-home-mini-card{width:270px;height:165px}}
+
+
+.nuqta-stock-soon{background:#b99a5b12;color:#92733e;border-color:#b99a5b55}
+.nuqta-buy-disabled{width:100%;margin-top:13px;padding:11px 14px;border:1px solid #b99a5b55;border-radius:10px;background:#b99a5b14;color:#9a804c;font-size:11px;font-weight:700;cursor:not-allowed;opacity:.9}
+.nuqta-card-sales-note{margin:20px 0 0;padding:14px 16px;border:1px solid #b99a5b22;border-radius:12px;color:var(--muted);font-size:11px;line-height:1.9;background:#b99a5b08}
