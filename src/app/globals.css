@@ -151,3 +151,11 @@ td{color:#34445a}
 .checkout-actions{display:grid;gap:10px;margin-top:18px}
 .checkout-actions .primary-btn{display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%;min-height:48px}
 .cart-checkout{display:flex;align-items:center;justify-content:center;text-decoration:none}
+
+.secondary-btn{
+  border:1px solid #d9e0ea;background:#fff;color:#23344d;border-radius:12px;
+  padding:13px 18px;font-weight:700;cursor:pointer;transition:.2s;
+}
+.secondary-btn:hover:not(:disabled){border-color:#c69a4c;background:#fffaf0}
+.secondary-btn:disabled{opacity:.58;cursor:not-allowed}
+.primary-btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.15)}
