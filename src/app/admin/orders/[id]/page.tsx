@@ -12,7 +12,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
     .select('id,order_number,user_id,status,currency,subtotal,discount_total,tax_total,total,created_at,updated_at')
     .eq('id', id).maybeSingle()
   if (error || !order) notFound()
-  const [{ data: items }, { data: payments }] = await Promise.all([
+  const [{ data: items, error: itemsError }, { data: payments, error: paymentsError }] = await Promise.all([
     supabase.from('order_items').select('id,product_name_snapshot,sku_snapshot,quantity,unit_price,currency,line_total').eq('order_id', id).order('created_at'),
     supabase.from('payment_intents').select('id,provider_code,amount,currency,status,created_at').eq('order_id', id).order('created_at', { ascending: false }),
   ])
@@ -30,12 +30,12 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
       <div><span className="muted">تاريخ الإنشاء</span><p>{new Date(order.created_at).toLocaleString('ar')}</p></div>
       <div><span className="muted">آخر تحديث</span><p>{new Date(order.updated_at).toLocaleString('ar')}</p></div>
     </div></section>
-    <section className="panel table-panel"><div className="panel-heading"><h2>عناصر الطلب</h2></div><div className="table-scroll"><table><thead><tr><th>المنتج</th><th>SKU</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>
+    <section className="panel table-panel"><div className="panel-heading"><h2>عناصر الطلب</h2></div>{itemsError ? <p className="error-text" role="alert">تعذر تحميل عناصر الطلب. أعد المحاولة أو تحقق من صلاحيات قاعدة البيانات.</p> : null}<div className="table-scroll"><table><thead><tr><th>المنتج</th><th>SKU</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>
       {(items ?? []).map(item => <tr key={item.id}><td>{nameOf(item.product_name_snapshot)}</td><td dir="ltr">{item.sku_snapshot || '—'}</td><td>{item.quantity}</td><td>{money(item.unit_price, item.currency)}</td><td>{money(item.line_total, item.currency)}</td></tr>)}
-    </tbody></table>{(!items || !items.length) && <p className="muted pad">لا توجد عناصر مسجلة لهذا الطلب.</p>}</div></section>
-    <section className="panel table-panel"><div className="panel-heading"><h2>محاولات الدفع</h2></div><div className="table-scroll"><table><thead><tr><th>المزوّد</th><th>الحالة</th><th>المبلغ</th><th>تاريخ الإنشاء</th></tr></thead><tbody>
+    </tbody></table>{!itemsError&&(!items || !items.length) && <p className="muted pad">لا توجد عناصر مسجلة لهذا الطلب.</p>}</div></section>
+    <section className="panel table-panel"><div className="panel-heading"><h2>محاولات الدفع</h2></div>{paymentsError ? <p className="error-text" role="alert">تعذر تحميل محاولات الدفع. لا يمكن اعتبار غياب السجلات دليلاً على عدم وجود دفعات.</p> : null}<div className="table-scroll"><table><thead><tr><th>المزوّد</th><th>الحالة</th><th>المبلغ</th><th>تاريخ الإنشاء</th></tr></thead><tbody>
       {(payments ?? []).map(payment => <tr key={payment.id}><td dir="ltr">{payment.provider_code}</td><td><span className="tag">{payment.status}</span></td><td>{money(payment.amount, payment.currency)}</td><td>{new Date(payment.created_at).toLocaleString('ar')}</td></tr>)}
-    </tbody></table>{(!payments || !payments.length) && <p className="muted pad">لا توجد محاولات دفع مرتبطة.</p>}</div></section>
+    </tbody></table>{!paymentsError&&(!payments || !payments.length) && <p className="muted pad">لا توجد محاولات دفع مرتبطة.</p>}</div></section>
     <section className="panel pad"><h2>ملخص المبالغ</h2><div className="summary-list">
       <p>المجموع الفرعي: <strong>{money(order.subtotal, order.currency)}</strong></p><p>الخصم: <strong>{money(order.discount_total, order.currency)}</strong></p><p>الضريبة: <strong>{money(order.tax_total, order.currency)}</strong></p><p>الإجمالي: <strong>{money(order.total, order.currency)}</strong></p>
     </div></section>
