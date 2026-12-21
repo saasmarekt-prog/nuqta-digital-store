@@ -1,0 +1,32 @@
+
+name: Import Nuqta Source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          set -e
+          unzip -q nuqta-digital-store-source.zip -d /tmp/nuqta
+          PROJECT_DIR=$(dirname "$(find /tmp/nuqta -name package.json -type f | head -1)")
+          test -f "$PROJECT_DIR/package.json"
+          rsync -a --exclude='.git' "$PROJECT_DIR/" ./
+          rm -f nuqta-digital-store-source.zip
+
+      - name: Commit files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import Nuqta digital store source"
+          git push
