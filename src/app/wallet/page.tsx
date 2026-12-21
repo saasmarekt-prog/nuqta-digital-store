@@ -25,11 +25,15 @@ export default async function WalletPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login?next=/wallet')
 
-  const { data: accounts, error: accountsError } = await supabase
-    .from('ledger_accounts')
-    .select('id,wallet_bucket,currency,account_type,created_at')
-    .eq('owner_user_id', user.id)
-    .order('created_at', { ascending: true })
+  const [{ data: accounts, error: accountsError }, { data: balances, error: balancesError }] = await Promise.all([
+    supabase.from('ledger_accounts')
+      .select('id,wallet_bucket,currency,account_type,created_at')
+      .eq('owner_user_id', user.id)
+      .order('created_at', { ascending: true }),
+    supabase.from('wallet_balances')
+      .select('ledger_account_id,owner_user_id,wallet_bucket,currency,balance')
+      .eq('owner_user_id', user.id),
+  ])
 
   const accountIds = (accounts ?? []).map(account => account.id)
   const { data: entries, error: entriesError } = accountIds.length
@@ -49,6 +53,7 @@ export default async function WalletPage() {
 
   const transactionById = new Map((transactions ?? []).map(tx => [tx.id, tx]))
   const accountById = new Map((accounts ?? []).map(account => [account.id, account]))
+  const balanceByAccount = new Map((balances ?? []).map(item => [item.ledger_account_id, item]))
 
   return <main className="store-page" dir="rtl">
     <nav className="store-nav">
@@ -63,19 +68,22 @@ export default async function WalletPage() {
       <section className="panel warning-panel">
         <span className="eyebrow">READ ONLY · FINANCIAL OPERATIONS DISABLED</span>
         <h2>المحفظة في وضع العرض فقط</h2>
-        <p>لن تتمكن حالياً من شحن الرصيد أو الدفع منه أو تحويله. لن يظهر رصيد قابل للاستخدام حتى اعتماد طريقة احتساب الأرصدة واختبارها واعتماد مزودي الدفع.</p>
+        <p>الأرصدة المعروضة محسوبة من القيود المحاسبية المرحلة فقط. الشحن والدفع والتحويل غير مفعّلة حالياً.</p>
       </section>
-      {accountsError ? <p className="error-text">تعذر تحميل حسابات المحفظة.</p> : (
+      {accountsError || balancesError ? <p className="error-text">تعذر تحميل بيانات المحفظة حالياً.</p> : (
         <section className="panel">
-          <div className="section-head"><div><span className="eyebrow">WALLET ACCOUNTS</span><h2>حسابات الرصيد</h2></div></div>
-          {!accounts?.length ? <div className="empty-state"><span>✦</span><h3>لم تُنشأ حسابات رصيد بعد</h3><p>سيظهر كل نوع رصيد وعملته هنا بعد إنشاء حساب المحفظة ضمن إجراء تهيئة آمن.</p></div> :
-            <div className="product-grid">{accounts.map(account => <article className="product-tile" key={account.id}>
-              <div className="product-symbol">◈</div>
-              <small>{account.currency}</small>
-              <h3>{bucketLabels[account.wallet_bucket ?? ''] || 'حساب محفظة'}</h3>
-              <span className="muted">نوع الحساب: {account.account_type}</span>
-              <span className="block-muted">الرصيد غير معروض قبل اعتماد قاعدة الاحتساب.</span>
-            </article>)}</div>}
+          <div className="section-head"><div><span className="eyebrow">WALLET BALANCES</span><h2>أرصدة المحفظة</h2></div></div>
+          {!accounts?.length ? <div className="empty-state"><span>✦</span><h3>لم تُنشأ حسابات رصيد بعد</h3><p>ستظهر أنواع الرصيد هنا بعد تهيئة المحفظة.</p></div> :
+            <div className="product-grid">{accounts.map(account => {
+              const balance = balanceByAccount.get(account.id)
+              return <article className="product-tile" key={account.id}>
+                <div className="product-symbol">◈</div>
+                <small>{account.currency}</small>
+                <h3>{bucketLabels[account.wallet_bucket ?? ''] || 'حساب محفظة'}</h3>
+                <strong>{Number(balance?.balance ?? 0).toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 6 })} {account.currency}</strong>
+                <span className="block-muted">رصيد محاسبي مرحّل — ليس وسيلة دفع مفعّلة حالياً.</span>
+              </article>
+            })}</div>}
         </section>
       )}
       <section className="panel">
