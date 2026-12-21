@@ -4,6 +4,22 @@ import { localized } from '@/lib/admin'
 
 export const dynamic = 'force-dynamic'
 
+type JsonLocale = Record<string, unknown> | null
+type CatalogItem = {
+  product_slug: string
+  product_type: string
+  category_name: JsonLocale
+  product_name: JsonLocale
+  variant_id: string
+  variant_name: JsonLocale
+  denomination: number | null
+  denomination_currency: string | null
+  sale_price: number
+  sale_currency: string
+  available_quantity: number
+}
+type CategoryItem = { id: string; name: JsonLocale; slug: string }
+
 const typeLabels: Record<string, string> = {
   gift_card: 'بطاقة رقمية',
   mobile_topup: 'شحن رصيد',
@@ -13,7 +29,7 @@ const typeLabels: Record<string, string> = {
 
 export default async function Home() {
   const supabase = await createClient()
-  const [{ data: products }, { data: cats }] = await Promise.all([
+  const [{ data: rawProducts }, { data: rawCats }] = await Promise.all([
     supabase.rpc('get_public_store_catalog', { p_market_code: 'SA', p_currency: 'SAR' }),
     supabase.from('categories').select('id,name,slug').eq('status', 'active').order('sort_order'),
   ])
@@ -36,10 +52,10 @@ export default async function Home() {
           <div><span className="eyebrow">OUR CATALOG</span><h2>تصفح المنتجات</h2></div>
           <span className="muted">السوق السعودي · الريال السعودي</span>
         </div>
-        <div className="category-row">{(cats ?? []).map((c: any) => <span className="category-chip" key={c.id}>{localized(c.name)}</span>)}</div>
+        <div className="category-row">{cats.map((c) => <span className="category-chip" key={c.id}>{localized(c.name)}</span>)}</div>
         {products?.length ? (
           <div className="product-grid">
-            {products.map((p: any) => (
+            {products.map((p) => (
               <Link href={`/products/${p.product_slug}`} className="product-tile" key={p.variant_id}>
                 <div className="product-symbol">✦</div>
                 <small>{typeLabels[p.product_type] ?? 'منتج رقمي'} · {localized(p.category_name, 'متجر نقطة')}</small>
