@@ -43,7 +43,9 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
           ? 'الدفع الإلكتروني لم يُفعّل بعد.'
           : result.error === 'payment_attempt_requires_reconciliation' || result.error === 'tap_request_uncertain_reconcile_before_retry'
             ? 'عملية الدفع السابقة تحتاج إلى التحقق قبل إعادة المحاولة. تواصل مع الدعم ولا تنشئ طلباً جديداً.'
-            : 'تعذر بدء الدفع. لم يتم تأكيد خصم أي مبلغ.')
+            : result.error === 'tap_payment_in_progress'
+              ? 'هناك عملية دفع إلكتروني نشطة لهذا الطلب. أكملها أو انتظر تحديث حالتها.'
+              : 'تعذر بدء الدفع. لم يتم تأكيد خصم أي مبلغ.')
         setBusy(null)
         return
       }
