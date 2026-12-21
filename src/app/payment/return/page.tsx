@@ -16,7 +16,7 @@ export default async function PaymentReturnPage({ searchParams }: { searchParams
   const data = Array.isArray(statusRows) ? statusRows[0] : statusRows
   const paid = data?.status === 'succeeded'
   return <main className="store-page" dir="rtl">
-    <PaymentReturnCleanup paid={paid} />
+    <PaymentReturnCleanup paid={paid} completed={paid || data?.status === 'failed'} />
     <section className="store-section">
       <div className="panel">
         <span className="eyebrow">PAYMENT STATUS</span>
