@@ -53,7 +53,7 @@ export default function RedeemWalletCard() {
     <p className="muted">أدخل رمز البطاقة الموجود على الكرت، وسيُضاف الرصيد إلى محفظتك بعد التحقق منه.</p>
     <form onSubmit={submit} className="form-grid" style={{maxWidth:560}}>
       <label>رمز البطاقة
-        <input required autoComplete="off" dir="ltr" value={code} onChange={e=>{setCode(e.target.value.toUpperCase()); idempotencyKey.current = null}} placeholder="NQ-XXXX-XXXX-XXXX-XXXX" maxLength={40}/>
+        <input required autoComplete="off" dir="ltr" value={code} onChange={e=>{setCode(e.target.value.toUpperCase()); idempotencyKey.current = null}} placeholder="NQ-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" maxLength={48}/>
       </label>
       <button className="primary-btn" type="submit" disabled={busy || !code.trim()}>{busy ? 'جارٍ التحقق والشحن…' : 'شحن المحفظة الآن'}</button>
     </form>
