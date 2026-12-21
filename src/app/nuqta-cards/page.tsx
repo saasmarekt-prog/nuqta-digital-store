@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { createServiceClient } from '@/lib/supabase/service'
+import UnavailableAction from '@/components/UnavailableAction'
 
 export const dynamic = 'force-dynamic'
 
@@ -75,7 +76,7 @@ export default async function NuqtaCardsPage() {
           </div>
           <div className="nuqta-denomination-meta"><div><b>بطاقة شحن نقطة</b><small>{item.available > 0 ? `${item.available} بطاقة جاهزة` : "نعمل على تجهيز هذه الفئة"}</small></div><span className={item.available > 0 ? "nuqta-stock-pill" : "nuqta-stock-pill nuqta-stock-soon"}>{item.available > 0 ? "متوفر" : "قريباً"}</span></div>
           <p className="nuqta-denomination-note">تُضاف قيمة البطاقة إلى محفظة نقطة بعد استرداد الرمز.</p>
-          <button type="button" className="nuqta-buy-disabled" disabled>{item.available > 0 ? "الشراء غير مفعّل حالياً" : "ستتوفر قريباً"}</button>
+          <UnavailableAction className="nuqta-buy-disabled" label={item.available > 0 ? "اعرف حالة الشراء" : "أبلغني عند التوفر"} message={item.available > 0 ? "البطاقة موجودة، لكن الشراء والتسليم لم يُفعّلا بعد. لن يتم خصم أي مبلغ." : "هذه الفئة قيد التجهيز. لم يتم فتح البيع لها بعد."} />
         </article>
       )}</div><p className="nuqta-card-sales-note">نعرض الفئات الحقيقية التي أُنشئت في النظام. تفعيل الشراء سيتم بعد تشغيل الدفع وتسليم البطاقة الآمن.</p></> :
       <div className="nuqta-card-empty">
