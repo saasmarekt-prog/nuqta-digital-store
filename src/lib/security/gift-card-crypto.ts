@@ -25,7 +25,7 @@ function keyFromEnv(name: 'GIFT_CARD_ENCRYPTION_KEY' | 'GIFT_CARD_HMAC_SECRET'):
 function normalizeCode(value: string): string {
   if (typeof value !== 'string') throw new Error('Invalid gift-card code.')
   const normalized = value.normalize('NFKC').trim()
-  if (normalized.length < 4 || normalized.length > 256 || /[\\u0000-\\u001F\\u007F]/.test(normalized)) {
+  if (normalized.length < 4 || normalized.length > 256 || /[\u0000-\u001F\u007F]/.test(normalized)) {
     throw new Error('Invalid gift-card code format.')
   }
   return normalized
@@ -52,7 +52,7 @@ export function decryptGiftCardCode(payload: { ciphertext: Buffer | string; nonc
   const key = keyFromEnv('GIFT_CARD_ENCRYPTION_KEY')
   const toBuffer = (value: Buffer | string) => {
     if (Buffer.isBuffer(value)) return value
-    if (typeof value !== 'string' || !/^\\\\x(?:[0-9a-fA-F]{2})+$/.test(value)) throw new Error('Invalid encrypted gift-card payload.')
+    if (typeof value !== 'string' || !/^\\x(?:[0-9a-fA-F]{2})+$/.test(value)) throw new Error('Invalid encrypted gift-card payload.')
     return Buffer.from(value.slice(2), 'hex')
   }
   const ciphertext = toBuffer(payload.ciphertext)
