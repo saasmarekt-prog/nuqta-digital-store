@@ -9,16 +9,12 @@ export default async function SettingsPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login?next=/settings')
-  const [{ data: profile }, { data: adminResult }] = await Promise.all([
-    supabase.from('profiles').select('display_name,locale,account_status').eq('id', user.id).maybeSingle(),
-    supabase.rpc('current_user_is_admin'),
-  ])
-  const isAdmin = adminResult === true
+  const { data: profile } = await supabase.from('profiles').select('display_name,locale,account_status').eq('id', user.id).maybeSingle()
 
   return <main className="store-page" dir="rtl">
     <nav className="store-nav">
       <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
-      <div><Link href="/">المتجر</Link><Link href="/account">حسابي</Link><Link href="/wallet">المحفظة</Link>{isAdmin ? <Link href="/admin">الإدارة</Link> : null}</div>
+      <div><Link href="/">المتجر</Link><Link href="/account">حسابي</Link><Link href="/wallet">المحفظة</Link></div>
     </nav>
     <section className="store-section">
       <div className="section-head"><div><span className="eyebrow">ACCOUNT PREFERENCES</span><h1>الإعدادات</h1></div></div>
