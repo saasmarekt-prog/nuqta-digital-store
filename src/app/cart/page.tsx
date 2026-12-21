@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { localized } from '@/lib/admin'
-import CartLineActions from './CartLineActions'\nimport UnavailableAction from '@/components/UnavailableAction'
+import CartLineActions from './CartLineActions'
+import UnavailableAction from '@/components/UnavailableAction'
 
 export const dynamic = 'force-dynamic'
 
