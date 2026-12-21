@@ -21,7 +21,7 @@ export type EncryptedWalletCardCode = {
 function readHexKey(name: 'WALLET_CARD_HMAC_SECRET' | 'WALLET_CARD_ENCRYPTION_KEY'): Buffer {
   const value = process.env[name]?.trim()
   if (!value || !/^[0-9a-fA-F]{64}$/.test(value)) {
-    throw new Error(`${name} must be configured as exactly 64 hexadecimal characters (32 bytes).`)
+    throw new Error(\`\${name} must be configured as exactly 64 hexadecimal characters (32 bytes).\`)
   }
 
   return Buffer.from(value, 'hex')
@@ -43,8 +43,8 @@ function asByteaBuffer(value: string | Buffer, field: string): Buffer {
   if (Buffer.isBuffer(value)) return value
 
   // PostgreSQL bytea values returned by PostgREST are commonly represented as \\x-prefixed hex.
-  if (typeof value !== 'string' || !/^\\\\x(?:[0-9a-fA-F]{2})+$/.test(value)) {
-    throw new Error(`Invalid encrypted wallet card ${field} format.`)
+  if (typeof value !== 'string' || !/^\\x(?:[0-9a-fA-F]{2})+$/.test(value)) {
+    throw new Error(\`Invalid encrypted wallet card \${field} format.\`)
   }
   return Buffer.from(value.slice(2), 'hex')
 }
@@ -82,8 +82,8 @@ export function encryptWalletCardCode(code: string): EncryptedWalletCardCode {
   ])
 
   return {
-    ciphertext: '\\\\x' + encrypted.toString('hex'),
-    nonce: '\\\\x' + nonce.toString('hex'),
+    ciphertext: '\\x' + encrypted.toString('hex'),
+    nonce: '\\x' + nonce.toString('hex'),
     keyVersion: process.env.WALLET_CARD_ENCRYPTION_KEY_VERSION?.trim() || 'v1',
   }
 }
