@@ -1,12 +1,12 @@
 import Link from 'next/link'
-import { LayoutDashboard, Package, Tags, Truck, Boxes, ShoppingBag, Users, Store, LogOut, CreditCard, TrendingUp } from 'lucide-react'
+import { LayoutDashboard, Package, Tags, Truck, Boxes, ShoppingBag, Users, Store, LogOut, CreditCard, TrendingUp, Gift } from 'lucide-react'
 import { signOutAdmin } from '@/app/admin/actions'
 
 const links = [
   ['/admin','نظرة عامة',LayoutDashboard], ['/admin/products','المنتجات',Package],
   ['/admin/pricing','الأسعار وهوامش الربح',TrendingUp], ['/admin/categories','التصنيفات',Tags], ['/admin/suppliers','الموردون',Truck],
   ['/admin/inventory','مخزون البطاقات',Boxes], ['/admin/orders','الطلبات',ShoppingBag],
-  ['/admin/customers','العملاء',Users], ['/admin/wallet-cards','بطاقات شحن المحفظة',CreditCard],
+  ['/admin/customers','العملاء',Users], ['/admin/rewards','المكافآت',Gift], ['/admin/wallet-cards','بطاقات شحن المحفظة',CreditCard],
 ] as const
 export function AdminShell({ children, email }: { children: React.ReactNode; email: string }) {
   return <div className="admin-frame" dir="rtl">
