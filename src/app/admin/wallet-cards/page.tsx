@@ -1,5 +1,6 @@
 import { requireAdmin } from '@/lib/admin'
 import WalletCardIssuer from './WalletCardIssuer'
+import WalletTestCardIssuer from './WalletTestCardIssuer'
 
 const statusLabels: Record<string,string> = {
   draft: 'مسودة', available: 'متاحة', sold: 'مباعة',
@@ -8,13 +9,14 @@ const statusLabels: Record<string,string> = {
 
 export default async function WalletCardsPage() {
   const { supabase } = await requireAdmin()
-  const [{ data: cards, error }, { data: redemptions }] = await Promise.all([
+  const [{ data: cards, error }, { data: redemptions }, { data: testAccounts }] = await Promise.all([
     supabase.from('wallet_topup_cards')
-      .select('id,card_reference,code_last4,amount,currency,status,expires_at,created_at,sold_at,redeemed_at')
+      .select('id,card_reference,code_last4,amount,currency,status,expires_at,created_at,sold_at,redeemed_at,metadata')
       .order('created_at', { ascending: false }).limit(100),
     supabase.from('wallet_topup_card_redemptions')
       .select('id,card_id,user_id,status,amount,currency,created_at,redeemed_at')
       .order('created_at', { ascending: false }).limit(30),
+    supabase.from('profiles').select('id,display_name').eq('account_status','active').order('created_at',{ascending:false}).limit(100),
   ])
 
   const rows = cards ?? []
@@ -37,9 +39,10 @@ export default async function WalletCardsPage() {
       <div className="stat-card"><span>مستردة</span><strong>{counts.redeemed}</strong><small>تمت معالجتها</small></div>
     </div>
     <WalletCardIssuer />
+    <WalletTestCardIssuer accounts={testAccounts ?? []} />
     <section className="panel warning-panel" style={{marginTop:16}}>
-      <span className="eyebrow">SAFE MODE</span><h2>البيع والاسترداد وإضافة الرصيد ما زالت مغلقة</h2>
-      <p>الإصدار الحالي ينشئ بطاقات مسودة فقط. لا تُباع ولا يمكن استردادها أو تحويل قيمتها إلى المحفظة حتى اكتمال مسار البيع والاسترداد الذري واختبارات دفتر الأستاذ.</p>
+      <span className="eyebrow">LIVE SALES SAFE MODE</span><h2>البيع الحقيقي ما زال مغلقاً</h2>
+      <p>بطاقات الاختبار تعمل في بيئة معزولة: تُربط بحساب مستهدف وتضيف رصيداً ترويجياً تجريبياً فقط. أما البطاقات العادية فتبقى مسودات حتى تشغيل الدفع والتسليم الآمن.</p>
     </section>
     <section className="panel table-panel">
       <h2>سجل البطاقات <small>({rows.length})</small></h2>
@@ -48,7 +51,7 @@ export default async function WalletCardsPage() {
       <tbody>{rows.map((card) => <tr key={card.id}>
         <td dir="ltr">{card.card_reference}</td><td dir="ltr">•••• {card.code_last4}</td>
         <td>{Number(card.amount).toLocaleString('en-US')} {card.currency}</td>
-        <td><span className="tag">{statusLabels[card.status] ?? card.status}</span></td>
+        <td><span className="tag">{card.metadata?.test_mode === true ? 'اختبار · ' : ''}{statusLabels[card.status] ?? card.status}</span></td>
         <td>{card.expires_at ? new Date(card.expires_at).toLocaleDateString('ar') : '—'}</td>
         <td>{new Date(card.created_at).toLocaleDateString('ar')}</td>
       </tr>)}</tbody></table>{rows.length===0&&<p className="muted pad">لا توجد بطاقات شحن داخلية بعد.</p>}</div>}
