@@ -100,7 +100,7 @@ export default function WalletCardIssuer() {
         .nuqta-card-brand{font-weight:800;letter-spacing:3px;color:#073f3b;font-size:19px}
         .nuqta-card-type{font-size:9px;letter-spacing:2px;color:#62716e}
         .nuqta-card-amount{position:relative;margin:30px 0 22px;color:#073f3b;font-size:34px;font-weight:800;direction:ltr;text-align:left}
-        .nuqta-card-ref{color:#fff;font-family:monospace;font-size:12px;direction:ltr}
+        .nuqta-card-ref{color:#173d39;font-family:monospace;font-size:12px;direction:ltr}
         .nuqta-card-caption{display:block;color:#687773;font-size:9px;letter-spacing:1.5px;margin-bottom:5px}
         .nuqta-card-status{border:1px solid #b99a5b66;border-radius:99px;padding:5px 10px;color:#073f3b;font-size:10px;white-space:nowrap}
         .nuqta-card-code{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 14px;background:#ffffff;border:1px solid #ffffff16;border-radius:12px}
