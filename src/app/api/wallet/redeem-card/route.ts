@@ -27,13 +27,23 @@ export async function POST(request: NextRequest) {
     return json({ ok: false, error: 'invalid_card_request' }, 400)
   }
 
-  let codeHmac: string
-  try { codeHmac = hashWalletCardCode(body.code) } catch {
-    return json({ ok: false, error: 'wallet_card_security_not_configured' }, 503)
-  }
-
   try {
     const service = createServiceClient()
+    const { data: limit, error: limitError } = await service.rpc('consume_wallet_card_attempt_limit', {
+      p_user_id: user.id,
+      p_max_attempts: 8,
+      p_window_seconds: 900,
+    })
+    if (limitError) return json({ ok: false, error: 'redemption_temporarily_unavailable' }, 503)
+    if (limit?.allowed !== true) {
+      return json({ ok: false, error: 'too_many_attempts' }, 429)
+    }
+
+    let codeHmac: string
+    try { codeHmac = hashWalletCardCode(body.code) } catch {
+      return json({ ok: false, error: 'wallet_card_security_not_configured' }, 503)
+    }
+
     const { data, error } = await service.rpc('redeem_wallet_topup_card', {
       p_user_id: user.id,
       p_code_hmac: codeHmac,
