@@ -27,7 +27,8 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
   }
 
   async function startTapPayment() {
-    if (busy) return\n    if (!tapEnabled) { setMessage('الدفع عبر Tap غير متاح حالياً. سيتم تفعيله بعد اعتماد حساب التاجر وربط مفاتيح الإنتاج. لم يتم إنشاء عملية دفع أو خصم أي مبلغ.'); return }
+    if (busy) return
+    if (!tapEnabled) { setMessage('الدفع عبر Tap غير متاح حالياً. سيتم تفعيله بعد اعتماد حساب التاجر وربط مفاتيح الإنتاج. لم يتم إنشاء عملية دفع أو خصم أي مبلغ.'); return }
     setBusy('tap')
     setMessage('')
     try {
@@ -57,7 +58,8 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
   }
 
   async function payFromWallet() {
-    if (busy) return\n    if (!walletEnabled) { setMessage('الدفع من محفظة نقطة غير متاح حالياً حتى اكتمال الموافقات المالية وتفعيل مسار الدفع. لم يتم خصم أي رصيد.'); return }
+    if (busy) return
+    if (!walletEnabled) { setMessage('الدفع من محفظة نقطة غير متاح حالياً حتى اكتمال الموافقات المالية وتفعيل مسار الدفع. لم يتم خصم أي رصيد.'); return }
     setBusy('wallet')
     setMessage('')
     try {
