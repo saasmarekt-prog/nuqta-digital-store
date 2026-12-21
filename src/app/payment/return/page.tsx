@@ -8,7 +8,7 @@ export default async function PaymentReturnPage({ searchParams }: { searchParams
   const params = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return <main className="store-page" dir="rtl"><section className="store-section"><h1>تم استلام نتيجة الدفع</h1><p>سجّل الدخول لمراجعة حالة طلبك.</p><Link href="/login">تسجيل الدخول</Link></section></main>
+  if (!user) return <main className="store-page" dir="rtl"><section className="store-section"><h1>تم استلام نتيجة الدفع</h1><p>سجّل الدخول لمراجعة حالة طلبك.</p><Link href={`/login?next=${encodeURIComponent(`/payment/return?payment_intent_id=${params.payment_intent_id || ''}`)}`}>تسجيل الدخول</Link></section></main>
 
   const { data: statusRows } = await supabase.rpc('get_my_payment_status', {
     p_payment_intent_id: params.payment_intent_id || null,
