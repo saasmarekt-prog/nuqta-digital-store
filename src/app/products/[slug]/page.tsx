@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { localized } from '@/lib/admin'
+import CartAddButton from '../CartAddButton'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,7 +40,7 @@ export default async function ProductDetails({ params }: { params: Promise<{ slu
     <main className="store-page" dir="rtl">
       <nav className="store-nav">
         <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
-        <div><Link href="/account">حسابي</Link><Link href="/login">دخول</Link></div>
+        <div><Link href="/cart">السلة</Link><Link href="/account">حسابي</Link><Link href="/login">دخول</Link></div>
       </nav>
       <section className="store-section product-detail">
         <Link href="/" className="muted">← العودة إلى الكتالوج</Link>
@@ -57,6 +58,7 @@ export default async function ProductDetails({ params }: { params: Promise<{ slu
                 <div className="product-detail-price">
                   <strong>{Number(item.sale_price).toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {item.sale_currency}</strong>
                   <small>المتاح حالياً: {Number(item.available_quantity).toLocaleString('ar-SA')}</small>
+                  <CartAddButton variantId={item.variant_id} />
                 </div>
               </article>
             ))}
