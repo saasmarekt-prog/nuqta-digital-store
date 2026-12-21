@@ -43,7 +43,10 @@ export async function POST(request: NextRequest) {
     .eq('idempotency_key', paymentKey)
     .maybeSingle()
 
-  if (existing?.provider_checkout_url && existing.status !== 'failed' && existing.status !== 'cancelled') {
+  if (existing?.status === 'succeeded') {
+    return json({ ok: false, error: 'order_already_paid' }, 409)
+  }
+  if (existing?.provider_checkout_url && ['created', 'requires_action', 'processing'].includes(existing.status)) {
     return json({ ok: true, paymentUrl: existing.provider_checkout_url, paymentIntentId: existing.id, reused: true })
   }
   if (existing) {
