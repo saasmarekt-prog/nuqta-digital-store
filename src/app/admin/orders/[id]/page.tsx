@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import Link from 'next/link'
 import { requireAdmin } from '@/lib/admin'
 
 export const dynamic = 'force-dynamic'
@@ -22,7 +23,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
   }
   const money = (amount: number | string, currency: string) => `${Number(amount).toFixed(2)} ${currency}`
   return <>
-    <div className="page-heading"><div><span className="eyebrow">ORDER DETAILS</span><h1 dir="ltr">{order.order_number}</h1><p>تفاصيل قراءة فقط؛ لا يتم تعديل حالة الطلب أو الدفع من هذه الصفحة.</p></div><a className="button button-secondary" href="/admin/orders">العودة للطلبات</a></div>
+    <div className="page-heading"><div><span className="eyebrow">ORDER DETAILS</span><h1 dir="ltr">{order.order_number}</h1><p>تفاصيل قراءة فقط؛ لا يتم تعديل حالة الطلب أو الدفع من هذه الصفحة.</p></div><Link className="button button-secondary" href="/admin/orders">العودة للطلبات</Link></div>
     <section className="panel pad"><div className="stats-grid">
       <div><span className="muted">الحالة</span><p><span className="tag">{order.status}</span></p></div>
       <div><span className="muted">معرّف العميل</span><p dir="ltr">{order.user_id}</p></div>
