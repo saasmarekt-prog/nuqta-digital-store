@@ -84,6 +84,9 @@ export async function POST(request: NextRequest) {
 
   if (intentError || !intent?.id) {
     const message = intentError?.message ?? ''
+    if (message.includes('tap_payment_in_progress')) {
+      return json({ ok: false, error: 'tap_payment_in_progress' }, 409)
+    }
     if (message.includes('order_already_paid_from_wallet') || message.includes('order_not_payable')) {
       return json({ ok: false, error: 'order_already_paid_or_payment_in_progress' }, 409)
     }
