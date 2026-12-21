@@ -57,7 +57,7 @@ export default function RedeemRewardPoints({ pointsBalance }: Props) {
         <span className="wallet-redeem-icon" aria-hidden="true">✧</span>
         <div><span className="eyebrow">NUQTA REWARDS</span><h2>حوّل نقاطك إلى رصيد</h2></div>
       </div>
-      <p className="muted">استبدل نقاط الولاء برصيد ترويجي داخل محفظة نقطة، واستخدمه في مشترياتك المؤهلة.</p>
+      <p className="muted">استبدل نقاط الولاء برصيد ترويجي داخل محفظة نقطة. يظهر الرصيد في محفظتك، ويُتاح إنفاقه عند اعتماد وتفعيل الدفع من المحفظة.</p>
       <div className="reward-rate-row">
         <div><small>رصيد نقاطك</small><strong>{pointsBalance.toLocaleString('ar-SA')} نقطة</strong></div>
         <div><small>سعر التحويل</small><strong>100 نقطة = 1.00 SAR</strong></div>
@@ -72,14 +72,14 @@ export default function RedeemRewardPoints({ pointsBalance }: Props) {
       {!valid && pointsBalance >= 500 ? <p className="block-muted">أدخل 500 نقطة على الأقل، وبحد أقصى رصيدك المتاح.</p> : null}
       {pointsBalance < 500 ? <p className="block-muted">تحتاج إلى 500 نقطة على الأقل لبدء الاستبدال.</p> : null}
       {message ? <div role="alert" className="wallet-error-alert"><span>!</span><div>{message}</div></div> : null}
-      <div className="wallet-redeem-hint"><span>◈</span> الحد الأدنى 500 نقطة · الاستبدال إلى الرصيد الترويجي فقط · كل طلب يُسجل مرة واحدة</div>
+      <div className="wallet-redeem-hint"><span>◈</span> الحد الأدنى 500 نقطة · يضاف الرصيد ترويجياً · إنفاقه يتطلب تفعيل الدفع من المحفظة</div>
     </section>
     {success ? <div className="wallet-success-overlay" role="presentation">
       <section className="wallet-success-dialog" role="dialog" aria-modal="true" aria-labelledby="reward-success-title">
         <div className="wallet-success-check" aria-hidden="true">✓</div>
         <div className="wallet-success-kicker">NUQTA REWARDS · SUCCESS</div>
         <h2 id="reward-success-title">تم استبدال نقاطك بنجاح</h2>
-        <p className="wallet-success-subtitle">تم خصم {success.points.toLocaleString('ar-SA')} نقطة وإضافة قيمتها إلى رصيدك الترويجي.</p>
+        <p className="wallet-success-subtitle">تم خصم {success.points.toLocaleString('ar-SA')} نقطة وإضافة قيمتها إلى رصيدك الترويجي. يصبح إنفاقه متاحاً عند تفعيل الدفع من المحفظة.</p>
         <div className="wallet-success-amount"><small>الرصيد المضاف إلى المحفظة</small><strong>+{success.amount.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} SAR</strong></div>
         <div className="wallet-success-actions"><button type="button" className="wallet-success-primary" onClick={()=>setSuccess(null)}>رائع، شكراً</button></div>
       </section>
