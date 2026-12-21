@@ -43,7 +43,7 @@ export default async function CheckoutPage() {
       <div className="cart-layout">
         <section className="panel">
           <h2>مراجعة المنتجات</h2>
-          {items.map((item, index) => <div className="cart-line" key={item.cart_item_id}>
+          {items.map(item => <div className="cart-line" key={item.cart_item_id}>
             <div className="cart-line-info"><span className="product-symbol">✦</span><div>
               <b>{localized(item.product_name, 'منتج رقمي')}</b>
               <p>{localized(item.variant_name, 'فئة رقمية')} · الكمية {item.quantity}</p>
