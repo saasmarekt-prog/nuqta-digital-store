@@ -138,3 +138,16 @@ td{color:#34445a}
  .sidebar{background:#fff;border-color:#e3e8f0}
  .nav-link{color:#53647a}
 }
+
+
+/* Secure checkout and payment selection */
+.payment-method-option{
+  border:1px solid #e1e7ef;border-radius:16px;padding:16px;margin:12px 0;background:#fff;
+}
+.payment-method-option.selected{border-color:#d3b46f;background:linear-gradient(120deg,#fffdf8,#fff)}
+.payment-method-option.disabled{background:#f7f8fa;color:#8a96a7}
+.payment-method-option b{display:block;color:#20314a;margin-bottom:6px}
+.payment-method-option p{margin:0;color:#718096;font-size:.9rem;line-height:1.7}
+.checkout-actions{display:grid;gap:10px;margin-top:18px}
+.checkout-actions .primary-btn{display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%;min-height:48px}
+.cart-checkout{display:flex;align-items:center;justify-content:center;text-decoration:none}
