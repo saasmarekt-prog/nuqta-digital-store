@@ -1,16 +1,63 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { localized } from '@/lib/admin'
+
 export const dynamic = 'force-dynamic'
+
+const typeLabels: Record<string, string> = {
+  gift_card: 'بطاقة رقمية',
+  mobile_topup: 'شحن رصيد',
+  digital_code: 'كود رقمي',
+  service: 'خدمة رقمية',
+}
+
 export default async function Home() {
   const supabase = await createClient()
-  const { data: products } = await supabase.from('products').select('id,name,slug,product_type').eq('status','active').limit(8)
-  const { data: cats } = await supabase.from('categories').select('id,name,slug').eq('status','active').order('sort_order')
-  return <main className="store-page" dir="rtl"><nav className="store-nav"><Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link><div><Link href="/account">حسابي</Link><Link href="/admin">الإدارة</Link><Link href="/login">دخول</Link><Link href="/signup" className="nav-cta">إنشاء حساب</Link></div></nav>
-    <section className="hero"><span className="eyebrow">DIGITAL GOODS · GLOBAL MARKET</span><h1>كل ما تحتاجه رقمياً،<br/><em>في نقطة واحدة.</em></h1><p>منصة موحدة للبطاقات الرقمية وخدمات الشحن والمنتجات الإلكترونية.</p><Link className="primary-btn" href="#catalog">اكتشف المنتجات <span>←</span></Link><div className="hero-orbit">ن</div></section>
-    <section className="store-section" id="catalog"><div className="section-head"><div><span className="eyebrow">OUR CATALOG</span><h2>تصفح المنتجات</h2></div><span className="muted">منتجات منشورة من قاعدة البيانات</span></div>
-      <div className="category-row">{(cats ?? []).map(c=><span className="category-chip" key={c.id}>{localized(c.name)}</span>)}</div>
-      <div className="product-grid">{(products ?? []).map(p=><article className="product-tile" key={p.id}><div className="product-symbol">✦</div><small>{p.product_type}</small><h3>{localized(p.name)}</h3><span className="muted">التفاصيل والأسعار ستظهر حسب الفئات المتاحة.</span></article>)}</div>
-      {(!products || products.length===0) && <div className="empty-state"><span>✦</span><h3>الكتالوج قيد التجهيز</h3><p>لا توجد منتجات منشورة حالياً. أضف المنتجات من لوحة الإدارة بعد تسجيل الدخول بصلاحية مدير.</p></div>}
-    </section><footer className="store-footer">© {new Date().getFullYear()} نقطة — منصة تجارة رقمية</footer></main>
+  const [{ data: products }, { data: cats }] = await Promise.all([
+    supabase.rpc('get_public_store_catalog', { p_market_code: 'SA', p_currency: 'SAR' }),
+    supabase.from('categories').select('id,name,slug').eq('status', 'active').order('sort_order'),
+  ])
+
+  return (
+    <main className="store-page" dir="rtl">
+      <nav className="store-nav">
+        <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
+        <div><Link href="/account">حسابي</Link><Link href="/login">دخول</Link><Link href="/signup" className="nav-cta">إنشاء حساب</Link></div>
+      </nav>
+      <section className="hero">
+        <span className="eyebrow">DIGITAL GOODS · SAUDI MARKET</span>
+        <h1>كل ما تحتاجه رقمياً،<br/><em>في نقطة واحدة.</em></h1>
+        <p>بطاقات رقمية وخدمات شحن، مع أسعار ومخزون متاحين فعلياً.</p>
+        <Link className="primary-btn" href="#catalog">اكتشف الكتالوج <span>←</span></Link>
+        <div className="hero-orbit">ن</div>
+      </section>
+      <section className="store-section" id="catalog">
+        <div className="section-head">
+          <div><span className="eyebrow">OUR CATALOG</span><h2>تصفح المنتجات</h2></div>
+          <span className="muted">السوق السعودي · الريال السعودي</span>
+        </div>
+        <div className="category-row">{(cats ?? []).map((c: any) => <span className="category-chip" key={c.id}>{localized(c.name)}</span>)}</div>
+        {products?.length ? (
+          <div className="product-grid">
+            {products.map((p: any) => (
+              <article className="product-tile" key={p.variant_id}>
+                <div className="product-symbol">✦</div>
+                <small>{typeLabels[p.product_type] ?? 'منتج رقمي'} · {localized(p.category_name, 'متجر نقطة')}</small>
+                <h3>{localized(p.product_name)}</h3>
+                <p>{localized(p.variant_name, 'الفئة المتاحة')}{p.denomination ? ` · ${Number(p.denomination).toLocaleString('ar-SA')} ${p.denomination_currency ?? ''}` : ''}</p>
+                <div className="catalog-price">{Number(p.sale_price).toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {p.sale_currency}</div>
+                <span className="muted">متاح: {Number(p.available_quantity)} فقط</span>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <span>✦</span><h3>الكتالوج قيد التجهيز</h3>
+            <p>لا توجد حالياً منتجات تجمع بين سعر بيع معتمد ومخزون متاح. سنعرض المنتج تلقائياً بعد اعتماد السعر وتوفر البطاقات الصالحة.</p>
+          </div>
+        )}
+      </section>
+      <footer className="store-footer">© {new Date().getFullYear()} نقطة — منصة تجارة رقمية</footer>
+    </main>
+  )
 }
