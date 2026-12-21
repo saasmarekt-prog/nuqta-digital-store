@@ -21,9 +21,8 @@ export type EncryptedWalletCardCode = {
 function readHexKey(name: 'WALLET_CARD_HMAC_SECRET' | 'WALLET_CARD_ENCRYPTION_KEY'): Buffer {
   const value = process.env[name]?.trim()
   if (!value || !/^[0-9a-fA-F]{64}$/.test(value)) {
-    throw new Error(\`\${name} must be configured as exactly 64 hexadecimal characters (32 bytes).\`)
+    throw new Error(name + ' must be configured as exactly 64 hexadecimal characters (32 bytes).')
   }
-
   return Buffer.from(value, 'hex')
 }
 
@@ -41,24 +40,18 @@ function normalizeCardCode(value: string): string {
 
 function asByteaBuffer(value: string | Buffer, field: string): Buffer {
   if (Buffer.isBuffer(value)) return value
-
-  // PostgreSQL bytea values returned by PostgREST are commonly represented as \\x-prefixed hex.
   if (typeof value !== 'string' || !/^\\x(?:[0-9a-fA-F]{2})+$/.test(value)) {
-    throw new Error(\`Invalid encrypted wallet card \${field} format.\`)
+    throw new Error('Invalid encrypted wallet card ' + field + ' format.')
   }
   return Buffer.from(value.slice(2), 'hex')
 }
 
-/**
- * Store only this deterministic HMAC in wallet_topup_cards.code_hmac.
- * Never use a plain SHA hash for redeemable card codes.
- */
+/** Store only this deterministic HMAC in wallet_topup_cards.code_hmac. */
 export function hashWalletCardCode(code: string): string {
   const key = readHexKey('WALLET_CARD_HMAC_SECRET')
   return createHmac('sha256', key).update(normalizeCardCode(code), 'utf8').digest('hex')
 }
 
-/** Constant-time comparison for a supplied code and a stored HMAC digest. */
 export function verifyWalletCardCode(code: string, storedHmacHex: string): boolean {
   if (!/^[0-9a-fA-F]{64}$/.test(storedHmacHex)) return false
   const calculated = Buffer.from(hashWalletCardCode(code), 'hex')
@@ -66,11 +59,7 @@ export function verifyWalletCardCode(code: string, storedHmacHex: string): boole
   return calculated.length === stored.length && timingSafeEqual(calculated, stored)
 }
 
-/**
- * AES-256-GCM encryption for app_private.wallet_topup_card_secrets.
- * ciphertext includes the 16-byte authentication tag at its end.
- * The returned strings use PostgreSQL bytea hex input format (\\x...).
- */
+/** AES-256-GCM; ciphertext includes the 16-byte authentication tag. */
 export function encryptWalletCardCode(code: string): EncryptedWalletCardCode {
   const key = readHexKey('WALLET_CARD_ENCRYPTION_KEY')
   const nonce = randomBytes(NONCE_BYTES)
@@ -80,7 +69,6 @@ export function encryptWalletCardCode(code: string): EncryptedWalletCardCode {
     cipher.final(),
     cipher.getAuthTag(),
   ])
-
   return {
     ciphertext: '\\x' + encrypted.toString('hex'),
     nonce: '\\x' + nonce.toString('hex'),
@@ -88,22 +76,19 @@ export function encryptWalletCardCode(code: string): EncryptedWalletCardCode {
   }
 }
 
-/** Decrypt only in trusted server code; never return the plaintext to a browser response. */
+/** Decrypt only in trusted server code; never return plaintext to a browser. */
 export function decryptWalletCardCode(
   encrypted: Pick<EncryptedWalletCardCode, 'ciphertext' | 'nonce'>,
 ): string {
   const key = readHexKey('WALLET_CARD_ENCRYPTION_KEY')
   const ciphertext = asByteaBuffer(encrypted.ciphertext, 'ciphertext')
   const nonce = asByteaBuffer(encrypted.nonce, 'nonce')
-
   if (nonce.length !== NONCE_BYTES || ciphertext.length <= AUTH_TAG_BYTES) {
     throw new Error('Invalid encrypted wallet card payload.')
   }
-
   const body = ciphertext.subarray(0, -AUTH_TAG_BYTES)
   const authTag = ciphertext.subarray(-AUTH_TAG_BYTES)
   const decipher = createDecipheriv(ALGORITHM, key, nonce)
   decipher.setAuthTag(authTag)
-
   return Buffer.concat([decipher.update(body), decipher.final()]).toString('utf8')
 }
