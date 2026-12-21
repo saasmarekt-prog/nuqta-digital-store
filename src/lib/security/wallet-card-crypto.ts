@@ -82,8 +82,8 @@ export function encryptWalletCardCode(code: string): EncryptedWalletCardCode {
   ])
 
   return {
-    ciphertext: `\\\\x${encrypted.toString('hex')}`,
-    nonce: `\\\\x${nonce.toString('hex')}`,
+    ciphertext: '\\x' + encrypted.toString('hex'),
+    nonce: '\\x' + nonce.toString('hex'),
     keyVersion: process.env.WALLET_CARD_ENCRYPTION_KEY_VERSION || 'v1',
   }
 }
