@@ -3,7 +3,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 
 export const dynamic = 'force-dynamic'
 
-type SaleCard = { amount: number | string; currency: string; expires_at: string | null }
+type SaleCard = { amount: number | string; currency: string; expires_at: string | null; status: string }
 
 export default async function NuqtaCardsPage() {
   let cards: SaleCard[] = []
@@ -11,22 +11,27 @@ export default async function NuqtaCardsPage() {
   try {
     const service = createServiceClient()
     const { data, error } = await service.from('wallet_topup_cards')
-      .select('amount,currency,expires_at')
-      .eq('status', 'sold')
+      .select('amount,currency,expires_at,status')
+      .in('status', ['sold', 'draft'])
       .or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
       .order('amount', { ascending: true })
     if (error) unavailable = true
     else cards = (data ?? []) as SaleCard[]
   } catch { unavailable = true }
 
-  const groups = new Map<string, { amount: number; currency: string; quantity: number }>()
+  const groups = new Map<string, { amount: number; currency: string; quantity: number; available: number }>()
   for (const card of cards) {
     const amount = Number(card.amount)
     const key = amount + ':' + card.currency
     const current = groups.get(key)
-    if (current) current.quantity += 1
-    else groups.set(key, { amount, currency: card.currency, quantity: 1 })
+    if (current) {
+      current.quantity += 1
+      if (card.status === 'sold') current.available += 1
+    } else {
+      groups.set(key, { amount, currency: card.currency, quantity: 1, available: card.status === 'sold' ? 1 : 0 })
+    }
   }
+  const availableCount = cards.filter((card) => card.status === 'sold').length
 
   return <main className="store-page nuqta-cards-page" dir="rtl">
     <nav className="store-nav">
@@ -52,14 +57,15 @@ export default async function NuqtaCardsPage() {
     <section className="store-section nuqta-card-catalog">
       <div className="section-head">
         <div><span className="eyebrow">THE NUQTA COLLECTION</span><h2>اختر بطاقة نقطة</h2><p className="muted">تظهر هنا الفئات التي لديها بطاقات مفعّلة ومخزون صالح فقط.</p></div>
-        <span className="nuqta-card-count">{cards.length} بطاقة متاحة</span>
+        <span className="nuqta-card-count">{availableCount} بطاقة جاهزة للبيع</span>
       </div>
       <div className="nuqta-card-categories">
-        <span className="nuqta-card-category active">كل بطاقات نقطة</span>
-        <span className="nuqta-card-category">شحن محفظة نقطة</span>
+        <span className="nuqta-card-category active">كل البطاقات</span>
+        <span className="nuqta-card-category">شحن المحفظة</span>
+        <span className="nuqta-card-category">بطاقات رقمية حصرية</span>
       </div>
       {unavailable ? <div className="empty-state"><span>✦</span><h3>تعذر تحميل البطاقات</h3><p>حاول تحديث الصفحة بعد قليل.</p></div> :
-      groups.size ? <div className="nuqta-denomination-grid">{[...groups.values()].map((item) =>
+      groups.size ? <><div className="nuqta-denomination-grid">{[...groups.values()].map((item) =>
         <article className="nuqta-denomination" key={item.amount + item.currency}>
           <div className="nuqta-denomination-card">
             <span className="nuqta-denomination-brand">نقطة <small>NUQTA</small></span>
@@ -67,15 +73,16 @@ export default async function NuqtaCardsPage() {
             <strong>{item.amount.toLocaleString('en-US')} <small>{item.currency}</small></strong>
             <span className="nuqta-denomination-caption">WALLET TOP-UP CARD</span>
           </div>
-          <div className="nuqta-denomination-meta"><div><b>بطاقة شحن نقطة</b><small>{item.quantity} بطاقة متاحة</small></div><span className="nuqta-stock-pill">متاح</span></div>
+          <div className="nuqta-denomination-meta"><div><b>بطاقة شحن نقطة</b><small>{item.available > 0 ? `${item.available} بطاقة جاهزة` : "نعمل على تجهيز هذه الفئة"}</small></div><span className={item.available > 0 ? "nuqta-stock-pill" : "nuqta-stock-pill nuqta-stock-soon"}>{item.available > 0 ? "متوفر" : "قريباً"}</span></div>
           <p className="nuqta-denomination-note">تُضاف قيمة البطاقة إلى محفظة نقطة بعد استرداد الرمز.</p>
+          <button type="button" className="nuqta-buy-disabled" disabled>{item.available > 0 ? "الشراء غير مفعّل حالياً" : "ستتوفر قريباً"}</button>
         </article>
-      )}</div> :
+      )}</div><p className="nuqta-card-sales-note">نعرض الفئات الحقيقية التي أُنشئت في النظام. تفعيل الشراء سيتم بعد تشغيل الدفع وتسليم البطاقة الآمن.</p></> :
       <div className="nuqta-card-empty">
         <div className="nuqta-empty-art"><span>ن</span><i>✦</i></div>
         <span className="eyebrow">COMING TO YOU SOON</span>
         <h3>نجهّز أول مجموعة من بطاقات نقطة</h3>
-        <p>نعمل على تجهيز فئات الشحن وتفعيل مخزون البطاقات. لن نعرض فئة غير متاحة أو نقبل طلباً قبل اكتمال البيع والتسليم الآمن.</p>
+        <p>نعمل على تجهيز فئات الشحن وتفعيل مخزون البطاقات. ستظهر هنا فئات نقطة مع زر الشراء فور اعتماد مخزون صالح وتشغيل الدفع والتسليم الآمن.</p>
         <Link href="/wallet" className="nuqta-card-wallet-link">لديك بطاقة بالفعل؟ اشحن محفظتك ←</Link>
       </div>}
     </section>
