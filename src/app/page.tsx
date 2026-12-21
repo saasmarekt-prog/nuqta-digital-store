@@ -55,6 +55,17 @@ export default async function Home() {
         <Link className="primary-btn" href="#catalog">اكتشف الكتالوج <span>←</span></Link>
         <div className="hero-orbit">ن</div>
       </section>
+      <section className="nuqta-home-promo" aria-label="بطاقات نقطة">
+        <div className="nuqta-home-promo-copy">
+          <span className="eyebrow">NUQTA WALLET CARDS</span>
+          <h2>بطاقات نقطة، <em>رصيدك بطريقتك.</em></h2>
+          <p>اكتشف بطاقات شحن محفظة نقطة الرقمية بتصميم حصري. اختر الفئة المناسبة واسترد البطاقة في محفظتك عند توفرها.</p>
+          <Link href="/nuqta-cards" className="nuqta-home-promo-link">استعرض بطاقات نقطة <span>←</span></Link>
+        </div>
+        <div className="nuqta-home-promo-art" aria-hidden="true">
+          <div className="nuqta-home-mini-card"><span>نقطة <small>NUQTA</small></span><i>✦</i><b>WALLET TOP-UP</b><strong>رصيدك يبدأ هنا</strong><small>EXCLUSIVE DIGITAL CARD</small></div>
+        </div>
+      </section>
       {user ? (
         <section className="wallet-entry-wrap" aria-label="المحفظة">
           <div className="wallet-entry-card">
