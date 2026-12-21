@@ -43,7 +43,7 @@ function asByteaBuffer(value: string | Buffer, field: string): Buffer {
   if (Buffer.isBuffer(value)) return value
 
   // PostgreSQL bytea values returned by PostgREST are commonly represented as \\x-prefixed hex.
-  if (typeof value !== 'string' || !/^\\\\x(?:[0-9a-fA-F]{2})+$/.test(value)) {
+  if (typeof value !== 'string' || !/^\\x(?:[0-9a-fA-F]{2})+$/.test(value)) {
     throw new Error(`Invalid encrypted wallet card ${field} format.`)
   }
   return Buffer.from(value.slice(2), 'hex')
