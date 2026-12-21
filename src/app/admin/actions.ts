@@ -7,6 +7,30 @@ import { requireAdmin } from '@/lib/admin'
 const value = (form: FormData, key: string) => String(form.get(key) ?? '').trim()
 const jsonName = (ar: string, en: string) => ({ ar, en: en || ar })
 
+function oneOf<T extends string>(input: string, allowed: readonly T[], field: string): T {
+  if (!allowed.includes(input as T)) throw new Error(`قيمة حقل ${field} غير مسموحة`)
+  return input as T
+}
+function slugValue(input: string) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input) || input.length > 100) throw new Error('الرابط المختصر يجب أن يتكون من أحرف إنجليزية صغيرة وأرقام وشرطات فقط')
+  return input
+}
+function requiredText(input: string, field: string, max = 160) {
+  if (!input || input.length > max || /[\u0000-\u001f\u007f]/.test(input)) throw new Error(`تحقق من حقل ${field}`)
+  return input
+}
+function optionalEmail(input: string) {
+  if (!input) return null
+  if (input.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input)) throw new Error('بريد الدعم غير صالح')
+  return input.toLowerCase()
+}
+function positiveAmount(input: string) {
+  if (!input) return null
+  const amount = Number(input)
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000 || !/^\d+(?:\.\d{1,2})?$/.test(input)) throw new Error('القيمة الاسمية يجب أن تكون رقماً موجباً وبحد أقصى منزلتين عشريتين')
+  return amount
+}
+
 export async function signOutAdmin() {
   const { supabase } = await requireAdmin()
   await supabase.auth.signOut()
@@ -16,16 +40,18 @@ export async function signOutAdmin() {
 export async function saveCategory(form: FormData) {
   const { supabase } = await requireAdmin()
   const id = value(form, 'id')
+  const sortInput = value(form, 'sort_order') || '0'
+  const sortOrder = Number(sortInput)
+  if (!Number.isSafeInteger(sortOrder) || sortOrder < 0 || sortOrder > 1000000) throw new Error('ترتيب العرض غير صالح')
   const payload = {
-    name: jsonName(value(form, 'name_ar'), value(form, 'name_en')),
+    name: jsonName(requiredText(value(form, 'name_ar'), 'الاسم العربي'), value(form, 'name_en')),
     description: jsonName(value(form, 'description_ar'), value(form, 'description_en')),
-    slug: value(form, 'slug'),
-    sort_order: Number(value(form, 'sort_order') || 0),
-    status: value(form, 'status') || 'draft',
+    slug: slugValue(value(form, 'slug')),
+    sort_order: sortOrder,
+    status: oneOf(value(form, 'status') || 'draft', ['draft', 'active', 'archived'] as const, 'الحالة'),
   }
-  if (!payload.slug || !payload.name.ar) throw new Error('اسم التصنيف والرابط المختصر مطلوبان')
   const result = id ? await supabase.from('categories').update(payload).eq('id', id) : await supabase.from('categories').insert(payload)
-  if (result.error) throw new Error(result.error.message)
+  if (result.error) throw new Error('تعذر حفظ التصنيف. تحقق من عدم تكرار الرابط المختصر.')
   revalidatePath('/admin/categories'); revalidatePath('/'); redirect('/admin/categories?saved=1')
 }
 
@@ -35,51 +61,63 @@ export async function saveProduct(form: FormData) {
   const categoryId = value(form, 'category_id')
   const payload = {
     category_id: categoryId || null,
-    slug: value(form, 'slug'),
-    name: jsonName(value(form, 'name_ar'), value(form, 'name_en')),
+    slug: slugValue(value(form, 'slug')),
+    name: jsonName(requiredText(value(form, 'name_ar'), 'الاسم العربي'), value(form, 'name_en')),
     description: jsonName(value(form, 'description_ar'), value(form, 'description_en')),
-    product_type: value(form, 'product_type'),
-    status: value(form, 'status') || 'draft',
+    product_type: oneOf(value(form, 'product_type'), ['gift_card', 'mobile_topup', 'digital_code', 'service'] as const, 'نوع المنتج'),
+    status: oneOf(value(form, 'status') || 'draft', ['draft', 'active', 'paused', 'archived'] as const, 'الحالة'),
   }
-  if (!payload.slug || !payload.name.ar || !payload.product_type) throw new Error('أكمل الحقول المطلوبة')
   const result = id ? await supabase.from('products').update(payload).eq('id', id) : await supabase.from('products').insert(payload)
-  if (result.error) throw new Error(result.error.message)
+  if (result.error) throw new Error('تعذر حفظ المنتج. تحقق من التصنيف والرابط المختصر.')
   revalidatePath('/admin/products'); revalidatePath('/'); redirect('/admin/products?saved=1')
 }
 
 export async function saveVariant(form: FormData) {
   const { supabase } = await requireAdmin()
   const id = value(form, 'id')
+  const currencyInput = value(form, 'currency').toUpperCase()
+  if (currencyInput && !/^[A-Z]{3}$/.test(currencyInput)) throw new Error('رمز العملة يجب أن يتكون من ثلاثة أحرف')
+  const regionInput = value(form, 'region_code').toUpperCase()
+  if (regionInput && !/^[A-Z0-9-]{2,8}$/.test(regionInput)) throw new Error('رمز المنطقة غير صالح')
   const payload = {
-    product_id: value(form, 'product_id'), sku: value(form, 'sku'),
-    name: jsonName(value(form, 'name_ar'), value(form, 'name_en')),
-    region_code: value(form, 'region_code') || null,
-    delivery_mode: value(form, 'delivery_mode') || 'digital',
-    denomination: value(form, 'denomination') ? Number(value(form, 'denomination')) : null,
-    currency: value(form, 'currency') || null,
-    status: value(form, 'status') || 'draft',
+    product_id: requiredText(value(form, 'product_id'), 'المنتج', 64),
+    sku: requiredText(value(form, 'sku').toUpperCase(), 'SKU', 80),
+    name: jsonName(requiredText(value(form, 'name_ar'), 'اسم الفئة'), value(form, 'name_en')),
+    region_code: regionInput || null,
+    delivery_mode: oneOf(value(form, 'delivery_mode') || 'digital', ['digital', 'physical', 'hybrid'] as const, 'طريقة التسليم'),
+    denomination: positiveAmount(value(form, 'denomination')),
+    currency: currencyInput || null,
+    status: oneOf(value(form, 'status') || 'draft', ['draft', 'active', 'paused'] as const, 'الحالة'),
   }
-  if (!payload.product_id || !payload.sku || !payload.name.ar) throw new Error('المنتج وSKU والاسم مطلوبة')
   const result = id ? await supabase.from('product_variants').update(payload).eq('id', id) : await supabase.from('product_variants').insert(payload)
-  if (result.error) throw new Error(result.error.message)
-  revalidatePath('/admin/products'); revalidatePath('/admin/inventory'); redirect('/admin/products?saved=1')
+  if (result.error) throw new Error('تعذر حفظ الفئة السعرية. تحقق من SKU والمنتج.')
+  revalidatePath('/admin/products'); revalidatePath('/admin/inventory'); revalidatePath('/'); redirect('/admin/products?saved=1')
 }
 
 export async function saveSupplier(form: FormData) {
   const { supabase } = await requireAdmin()
   const id = value(form, 'id')
-  const payload = { name: value(form, 'name'), code: value(form, 'code').toUpperCase(), support_email: value(form, 'support_email') || null, status: value(form, 'status') || 'pending' }
-  if (!payload.name || !payload.code) throw new Error('اسم المورد ورمزه مطلوبان')
+  const payload = {
+    name: requiredText(value(form, 'name'), 'اسم المورد'),
+    code: requiredText(value(form, 'code').toUpperCase(), 'رمز المورد', 80),
+    support_email: optionalEmail(value(form, 'support_email')),
+    status: oneOf(value(form, 'status') || 'pending', ['pending', 'active', 'suspended', 'closed'] as const, 'الحالة'),
+  }
   const result = id ? await supabase.from('suppliers').update(payload).eq('id', id) : await supabase.from('suppliers').insert(payload)
-  if (result.error) throw new Error(result.error.message)
+  if (result.error) throw new Error('تعذر حفظ المورد. تحقق من عدم تكرار رمز المورد.')
   revalidatePath('/admin/suppliers'); redirect('/admin/suppliers?saved=1')
 }
 
 export async function saveBatch(form: FormData) {
   const { supabase } = await requireAdmin()
-  const payload = { variant_id: value(form, 'variant_id'), supplier_id: value(form, 'supplier_id') || null, batch_reference: value(form, 'batch_reference'), status: value(form, 'status') || 'quarantined', metadata: { source: value(form, 'source') || 'manual', note: value(form, 'note') } }
-  if (!payload.variant_id || !payload.batch_reference) throw new Error('حدد النسخة ورقم الدفعة')
+  const payload = {
+    variant_id: requiredText(value(form, 'variant_id'), 'النسخة', 64),
+    supplier_id: value(form, 'supplier_id') || null,
+    batch_reference: requiredText(value(form, 'batch_reference'), 'مرجع الدفعة', 80),
+    status: oneOf(value(form, 'status') || 'quarantined', ['quarantined', 'received', 'approved'] as const, 'حالة الدفعة'),
+    metadata: { source: requiredText(value(form, 'source') || 'manual', 'المصدر', 40), note: value(form, 'note').slice(0, 500) },
+  }
   const { error } = await supabase.from('gift_card_batches').insert(payload)
-  if (error) throw new Error(error.message)
+  if (error) throw new Error('تعذر إنشاء الدفعة. تحقق من النسخة ومرجع الدفعة.')
   revalidatePath('/admin/inventory'); redirect('/admin/inventory?saved=1')
 }
