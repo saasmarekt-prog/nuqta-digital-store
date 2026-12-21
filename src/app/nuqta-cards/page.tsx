@@ -1,0 +1,84 @@
+import Link from 'next/link'
+import { createServiceClient } from '@/lib/supabase/service'
+
+export const dynamic = 'force-dynamic'
+
+type SaleCard = { amount: number | string; currency: string; expires_at: string | null }
+
+export default async function NuqtaCardsPage() {
+  let cards: SaleCard[] = []
+  let unavailable = false
+  try {
+    const service = createServiceClient()
+    const { data, error } = await service.from('wallet_topup_cards')
+      .select('amount,currency,expires_at')
+      .eq('status', 'sold')
+      .or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
+      .order('amount', { ascending: true })
+    if (error) unavailable = true
+    else cards = (data ?? []) as SaleCard[]
+  } catch { unavailable = true }
+
+  const groups = new Map<string, { amount: number; currency: string; quantity: number }>()
+  for (const card of cards) {
+    const amount = Number(card.amount)
+    const key = amount + ':' + card.currency
+    const current = groups.get(key)
+    if (current) current.quantity += 1
+    else groups.set(key, { amount, currency: card.currency, quantity: 1 })
+  }
+
+  return <main className="store-page nuqta-cards-page" dir="rtl">
+    <nav className="store-nav">
+      <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
+      <div><Link href="/">المتجر</Link><Link href="/cart">السلة</Link><Link href="/wallet">محفظتي</Link></div>
+    </nav>
+    <section className="nuqta-cards-hero">
+      <div className="nuqta-cards-hero-copy">
+        <span className="eyebrow">NUQTA EXCLUSIVE · DIGITAL GIFT CARDS</span>
+        <h1>بطاقات نقطة،<br/><em>قيمة تليق بك.</em></h1>
+        <p>بطاقات شحن رقمية حصرية من نقطة، صُممت لتمنحك تجربة أنيقة وسهلة لإضافة الرصيد إلى محفظتك.</p>
+        <div className="nuqta-card-benefits"><span>تسليم رقمي</span><span>استخدام مرة واحدة</span><span>رصيد مباشر للمحفظة</span></div>
+      </div>
+      <div className="nuqta-premium-card" aria-label="معاينة تصميم بطاقة نقطة">
+        <div className="nuqta-premium-card-orbit" />
+        <div className="nuqta-premium-card-head"><div><b>نقطة</b><small>NUQTA</small></div><span>EXCLUSIVE</span></div>
+        <div className="nuqta-premium-chip" />
+        <div className="nuqta-premium-card-title">بطاقة شحن المحفظة</div>
+        <div className="nuqta-premium-card-bottom"><span>YOUR DIGITAL VALUE</span><b>✦</b></div>
+      </div>
+    </section>
+
+    <section className="store-section nuqta-card-catalog">
+      <div className="section-head">
+        <div><span className="eyebrow">THE NUQTA COLLECTION</span><h2>اختر بطاقة نقطة</h2><p className="muted">تظهر هنا الفئات التي لديها بطاقات مفعّلة ومخزون صالح فقط.</p></div>
+        <span className="nuqta-card-count">{cards.length} بطاقة متاحة</span>
+      </div>
+      <div className="nuqta-card-categories">
+        <span className="nuqta-card-category active">كل بطاقات نقطة</span>
+        <span className="nuqta-card-category">شحن محفظة نقطة</span>
+      </div>
+      {unavailable ? <div className="empty-state"><span>✦</span><h3>تعذر تحميل البطاقات</h3><p>حاول تحديث الصفحة بعد قليل.</p></div> :
+      groups.size ? <div className="nuqta-denomination-grid">{[...groups.values()].map((item) =>
+        <article className="nuqta-denomination" key={item.amount + item.currency}>
+          <div className="nuqta-denomination-card">
+            <span className="nuqta-denomination-brand">نقطة <small>NUQTA</small></span>
+            <span className="nuqta-denomination-mark">✦</span>
+            <strong>{item.amount.toLocaleString('en-US')} <small>{item.currency}</small></strong>
+            <span className="nuqta-denomination-caption">WALLET TOP-UP CARD</span>
+          </div>
+          <div className="nuqta-denomination-meta"><div><b>بطاقة شحن نقطة</b><small>{item.quantity} بطاقة متاحة</small></div><span className="nuqta-stock-pill">متاح</span></div>
+          <p className="nuqta-denomination-note">تُضاف قيمة البطاقة إلى محفظة نقطة بعد استرداد الرمز.</p>
+        </article>
+      )}</div> :
+      <div className="nuqta-card-empty">
+        <div className="nuqta-empty-art"><span>ن</span><i>✦</i></div>
+        <span className="eyebrow">COMING TO YOU SOON</span>
+        <h3>نجهّز أول مجموعة من بطاقات نقطة</h3>
+        <p>نعمل على تجهيز فئات الشحن وتفعيل مخزون البطاقات. لن نعرض فئة غير متاحة أو نقبل طلباً قبل اكتمال البيع والتسليم الآمن.</p>
+        <Link href="/wallet" className="nuqta-card-wallet-link">لديك بطاقة بالفعل؟ اشحن محفظتك ←</Link>
+      </div>}
+    </section>
+    <footer className="store-footer">© {new Date().getFullYear()} نقطة — بطاقات رقمية حصرية</footer>
+  </main>
+}
