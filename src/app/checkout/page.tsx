@@ -60,7 +60,7 @@ export default async function CheckoutPage() {
           </div>
           <div className="payment-method-option disabled">
             <b>محفظة نقطة</b>
-            <p>سيتم تفعيل الدفع من الرصيد بعد اكتمال اعتماد نموذج المحفظة وربط خصم الرصيد بدفتر القيود.</p>
+            <p>تم تجهيز خصم الرصيد وربطه بدفتر القيود. خيار الدفع بالمحفظة ما زال متوقفاً حتى اعتماد تشغيله.</p>
           </div>
           {unavailable ? <p className="error-text">يوجد منتج غير متاح أو كمية غير متوفرة. ارجع إلى السلة لتعديل الطلب.</p> :
             <CheckoutActions tapEnabled={tapConfigured} walletEnabled={walletConfigured} />}
