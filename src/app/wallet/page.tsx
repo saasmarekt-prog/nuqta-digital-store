@@ -24,7 +24,7 @@ const transactionLabels: Record<string, string> = {
   wallet_funding: 'شحن المحفظة',
   purchase: 'شراء',
   refund: 'استرداد',
-  redemption: 'استبدال بطاقة',
+  redemption: 'استبدال',
   adjustment: 'تسوية',
   supplier_settlement: 'تسوية مورد',
   fee: 'رسوم',
@@ -101,7 +101,7 @@ export default async function WalletPage() {
               const tx = transactionById.get(entry.transaction_id)
               const account = accountById.get(entry.ledger_account_id)
               return <tr key={entry.id}>
-                <td>{tx ? transactionLabels[tx.transaction_type] || tx.transaction_type : 'قيد محاسبي'}</td>
+                <td>{tx?.reference?.startsWith('NUQTA-REWARD-REDEMPTION-') ? 'استبدال نقاط' : tx ? transactionLabels[tx.transaction_type] || tx.transaction_type : 'قيد محاسبي'}</td>
                 <td>{bucketLabels[account?.wallet_bucket ?? ''] || '—'}</td>
                 <td>{Number(entry.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })} {entry.currency}</td>
                 <td>{tx?.reference || '—'}</td>
