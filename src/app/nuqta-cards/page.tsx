@@ -61,9 +61,9 @@ export default async function NuqtaCardsPage() {
         <span className="nuqta-card-count">{availableCount} بطاقة جاهزة للبيع</span>
       </div>
       <div className="nuqta-card-categories">
-        <span className="nuqta-card-category active">كل البطاقات</span>
-        <span className="nuqta-card-category">شحن المحفظة</span>
-        <span className="nuqta-card-category">بطاقات رقمية حصرية</span>
+        <UnavailableAction className="nuqta-card-category active" label="كل البطاقات" message="عرض الفئات التفاعلي قيد التجهيز." />
+        <UnavailableAction className="nuqta-card-category" label="شحن المحفظة" message="فلترة الفئات ستتوفر عند اكتمال الكتالوج." />
+        <UnavailableAction className="nuqta-card-category" label="بطاقات رقمية حصرية" message="فلترة الفئات ستتوفر عند اكتمال الكتالوج." />
       </div>
       {unavailable ? <div className="empty-state"><span>✦</span><h3>تعذر تحميل البطاقات</h3><p>حاول تحديث الصفحة بعد قليل.</p></div> :
       groups.size ? <><div className="nuqta-denomination-grid">{[...groups.values()].map((item) =>
