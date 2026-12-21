@@ -4,6 +4,14 @@ import { createClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
 
+type WalletBalanceRow = {
+  ledger_account_id: string
+  owner_user_id: string
+  wallet_bucket: string
+  currency: string
+  balance: number | string
+}
+
 const bucketLabels: Record<string, string> = {
   purchased: 'الرصيد المشترى',
   refund: 'رصيد المستردات',
@@ -51,7 +59,8 @@ export default async function WalletPage() {
 
   const transactionById = new Map((transactions ?? []).map(tx => [tx.id, tx]))
   const accountById = new Map((accounts ?? []).map(account => [account.id, account]))
-  const balanceByAccount = new Map((balances ?? []).map(item => [item.ledger_account_id, item]))
+  const balanceRows = (balances ?? []) as WalletBalanceRow[]
+  const balanceByAccount = new Map(balanceRows.map((item: WalletBalanceRow) => [item.ledger_account_id, item]))
 
   return <main className="store-page" dir="rtl">
     <nav className="store-nav">
