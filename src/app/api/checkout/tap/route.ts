@@ -31,9 +31,13 @@ export async function POST(request: NextRequest) {
   if (!idempotencyKey || !/^[A-Za-z0-9_-]{16,100}$/.test(idempotencyKey)) {
     return json({ ok: false, error: 'idempotency_key_required' }, 400)
   }
+  const body = await request.json().catch(() => null) as { attemptKey?: unknown } | null
+  if (typeof body?.attemptKey !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.attemptKey)) {
+    return json({ ok: false, error: 'payment_attempt_key_required' }, 400)
+  }
 
   const service = createServiceClient()
-  const paymentKey = `tap:${user.id}:${idempotencyKey}`
+  const paymentKey = `tap:${user.id}:${idempotencyKey}:${body.attemptKey}`
   const { data: existing } = await service.from('payment_intents')
     .select('id,status,provider_reference,provider_checkout_url')
     .eq('idempotency_key', paymentKey)
