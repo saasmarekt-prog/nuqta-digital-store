@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
   }
 
   const eventId = `${verified.id}:${verified.status}:${verified.reference?.payment || verified.transaction?.created || 'event'}`
-  const { data: result, error } = await service.schema('app_private').rpc('process_tap_charge_event', {
+  const { data: result, error } = await service.rpc('process_tap_charge_event', {
     p_charge_id: verified.id,
     p_status: verified.status,
     p_amount: Number(verified.amount),
