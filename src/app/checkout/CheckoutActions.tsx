@@ -71,7 +71,7 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
       const result = await response.json()
       if (!response.ok || !result.ok) {
         setMessage(result.error === 'insufficient_wallet_balance'
-          ? 'رصيد المحفظة المشتَرى لا يكفي لإتمام هذا الطلب.'
+          ? 'إجمالي الرصيد المتاح (الترويجي والمشتَرى) لا يكفي لإتمام هذا الطلب.'
           : result.error === 'wallet_checkout_not_approved_or_enabled'
             ? 'الدفع من المحفظة غير مفعّل حتى اكتمال الموافقة.'
             : result.error === 'tap_payment_in_progress'
