@@ -27,7 +27,7 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
   }
 
   async function startTapPayment() {
-    if (!tapEnabled || busy) return
+    if (busy) return\n    if (!tapEnabled) { setMessage('الدفع عبر Tap غير متاح حالياً. سيتم تفعيله بعد اعتماد حساب التاجر وربط مفاتيح الإنتاج. لم يتم إنشاء عملية دفع أو خصم أي مبلغ.'); return }
     setBusy('tap')
     setMessage('')
     try {
@@ -57,7 +57,7 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
   }
 
   async function payFromWallet() {
-    if (!walletEnabled || busy) return
+    if (busy) return\n    if (!walletEnabled) { setMessage('الدفع من محفظة نقطة غير متاح حالياً حتى اكتمال الموافقات المالية وتفعيل مسار الدفع. لم يتم خصم أي رصيد.'); return }
     setBusy('wallet')
     setMessage('')
     try {
@@ -89,10 +89,10 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
   }
 
   return <div className="checkout-actions">
-    <button className="primary-btn cart-checkout" type="button" onClick={startTapPayment} disabled={!tapEnabled || busy !== null}>
+    <button className="primary-btn cart-checkout" type="button" onClick={startTapPayment} disabled={busy !== null} aria-disabled={!tapEnabled || busy !== null}>
       {busy === 'tap' ? 'جارٍ تجهيز الدفع…' : tapEnabled ? 'الدفع الإلكتروني عبر Tap' : 'الدفع الإلكتروني غير مفعّل'}
     </button>
-    <button className="secondary-btn cart-checkout" type="button" onClick={payFromWallet} disabled={!walletEnabled || busy !== null}>
+    <button className="secondary-btn cart-checkout" type="button" onClick={payFromWallet} disabled={busy !== null} aria-disabled={!walletEnabled || busy !== null}>
       {busy === 'wallet' ? 'جارٍ خصم الرصيد…' : walletEnabled ? 'الدفع من محفظة نقطة' : 'الدفع من المحفظة غير مفعّل'}
     </button>
     {message ? <p className="error-text" role="alert">{message}</p> : null}
