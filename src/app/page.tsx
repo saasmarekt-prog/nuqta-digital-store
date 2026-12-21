@@ -55,6 +55,20 @@ export default async function Home() {
         <Link className="primary-btn" href="#catalog">اكتشف الكتالوج <span>←</span></Link>
         <div className="hero-orbit">ن</div>
       </section>
+      {user ? (
+        <section className="wallet-entry-wrap" aria-label="المحفظة">
+          <div className="wallet-entry-card">
+            <div className="wallet-entry-art" aria-hidden="true"><span>◈</span><i>ن</i></div>
+            <div className="wallet-entry-copy">
+              <span className="eyebrow">NUQTA DIGITAL WALLET</span>
+              <h2>محفظتك الرقمية، أقرب إليك</h2>
+              <p>اشحن رصيدك ببطاقة نقطة، وتابع أرصدتك وحركات محفظتك من مكان واحد.</p>
+              <Link href="/wallet" className="wallet-entry-button">اشحن محفظتك <span>←</span></Link>
+            </div>
+            <div className="wallet-entry-glow" aria-hidden="true" />
+          </div>
+        </section>
+      ) : null}
       <section className="store-section" id="catalog">
         <div className="section-head">
           <div><span className="eyebrow">OUR CATALOG</span><h2>تصفح المنتجات</h2></div>
