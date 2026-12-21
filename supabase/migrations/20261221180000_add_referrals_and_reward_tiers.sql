@@ -71,47 +71,61 @@ create policy "Authenticated read active reward tiers" on public.reward_tiers fo
 drop policy if exists "Admins manage reward tiers" on public.reward_tiers;
 create policy "Admins manage reward tiers" on public.reward_tiers for all to authenticated using (public.current_user_is_admin()) with check (public.current_user_is_admin());
 
-create or replace function public.get_my_referral_code()
+create or replace function app_private.get_my_referral_code()
 returns text language plpgsql security definer set search_path = ''
 as $$
 declare v_user uuid := auth.uid(); v_code text;
 begin
   if v_user is null then raise exception 'authentication_required'; end if;
-  select code into v_code from public.reward_referral_codes where user_id = v_user;
+  select code into v_code from public.reward_referral_codes where user_id=v_user;
   if v_code is not null then return v_code; end if;
   loop
-    v_code := upper(encode(gen_random_bytes(6), 'hex'));
+    v_code := upper(encode(gen_random_bytes(6),'hex'));
     begin
-      insert into public.reward_referral_codes(user_id,code) values (v_user,v_code);
+      insert into public.reward_referral_codes(user_id,code) values(v_user,v_code);
       return v_code;
     exception when unique_violation then
-      select code into v_code from public.reward_referral_codes where user_id = v_user;
+      select code into v_code from public.reward_referral_codes where user_id=v_user;
       if v_code is not null then return v_code; end if;
     end;
   end loop;
 end;
 $$;
-revoke all on function public.get_my_referral_code() from public, anon;
+revoke all on function app_private.get_my_referral_code() from public,anon;
+grant usage on schema app_private to authenticated;
+grant execute on function app_private.get_my_referral_code() to authenticated;
+
+create or replace function public.get_my_referral_code()
+returns text language sql security invoker set search_path = ''
+as $$ select app_private.get_my_referral_code(); $$;
+revoke all on function public.get_my_referral_code() from public,anon;
 grant execute on function public.get_my_referral_code() to authenticated;
 
-create or replace function public.claim_referral_code(p_code text)
+create or replace function app_private.claim_referral_code(p_code text)
 returns uuid language plpgsql security definer set search_path = ''
 as $$
 declare v_user uuid := auth.uid(); v_referrer uuid; v_id uuid; v_active boolean;
 begin
   if v_user is null then raise exception 'authentication_required'; end if;
   if p_code is null or p_code !~* '^[A-F0-9]{12}$' then raise exception 'invalid_referral_code'; end if;
-  select active into v_active from public.reward_referral_settings where id = true;
+  select active into v_active from public.reward_referral_settings where id=true;
   if coalesce(v_active,false) is not true then raise exception 'referral_program_disabled'; end if;
-  select user_id into v_referrer from public.reward_referral_codes where code = upper(p_code);
+  select user_id into v_referrer from public.reward_referral_codes where code=upper(p_code);
   if v_referrer is null then raise exception 'referral_code_not_found'; end if;
-  if v_referrer = v_user then raise exception 'self_referral_not_allowed'; end if;
-  insert into public.reward_referrals(referrer_user_id,referred_user_id,referral_code) values (v_referrer,v_user,upper(p_code)) returning id into v_id;
+  if v_referrer=v_user then raise exception 'self_referral_not_allowed'; end if;
+  insert into public.reward_referrals(referrer_user_id,referred_user_id,referral_code)
+  values(v_referrer,v_user,upper(p_code)) returning id into v_id;
   return v_id;
 exception when unique_violation then raise exception 'referral_already_claimed';
 end;
 $$;
-revoke all on function public.claim_referral_code(text) from public, anon;
+revoke all on function app_private.claim_referral_code(text) from public,anon;
+grant execute on function app_private.claim_referral_code(text) to authenticated;
+
+create or replace function public.claim_referral_code(p_code text)
+returns uuid language sql security invoker set search_path = ''
+as $$ select app_private.claim_referral_code(p_code); $$;
+revoke all on function public.claim_referral_code(text) from public,anon;
 grant execute on function public.claim_referral_code(text) to authenticated;
 
 create or replace function public.get_my_reward_tier()
