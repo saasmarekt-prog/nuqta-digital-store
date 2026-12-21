@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 
 const errors: Record<string,string> = {
   invalid_card_code: 'رمز البطاقة غير صحيح.',
+  test_card_wrong_account: 'هذه بطاقة اختبار مخصصة لحساب آخر. سجّل الدخول بالحساب المحدد لها.',
   card_not_active: 'هذه البطاقة لم تُفعّل للبيع بعد أو سبق استخدامها.',
   card_expired: 'انتهت صلاحية البطاقة.',
   wallet_card_security_not_configured: 'خدمة شحن البطاقات غير مهيأة حالياً.',
@@ -34,7 +35,9 @@ export default function RedeemWalletCard() {
         setMessage(errors[data.error] || 'تعذر تنفيذ طلب الشحن.')
       } else {
         setSuccess(true)
-        setMessage(`تم شحن محفظتك بمبلغ ${Number(data.amount).toLocaleString('ar-SA',{minimumFractionDigits:2})} ${data.currency} بنجاح.`)
+        setMessage(data.testMode
+          ? `تم شحن رصيد تجريبي بمبلغ ${Number(data.amount).toLocaleString('ar-SA',{minimumFractionDigits:2})} ${data.currency}. ستجده ضمن الرصيد الترويجي.`
+          : `تم شحن محفظتك بمبلغ ${Number(data.amount).toLocaleString('ar-SA',{minimumFractionDigits:2})} ${data.currency} بنجاح.`)
         setCode('')
         idempotencyKey.current = null
         router.refresh()
@@ -55,6 +58,6 @@ export default function RedeemWalletCard() {
       <button className="primary-btn" type="submit" disabled={busy || !code.trim()}>{busy ? 'جارٍ التحقق والشحن…' : 'شحن المحفظة الآن'}</button>
     </form>
     {message && <p role="status" className={success ? 'success-text' : 'error-text'} style={{marginTop:14}}>{message}</p>}
-    <p className="block-muted">كل بطاقة صالحة للاستخدام مرة واحدة فقط، ويُضاف رصيدها إلى فئة الرصيد المشترى وبعملة البطاقة.</p>
+    <p className="block-muted">كل بطاقة صالحة للاستخدام مرة واحدة فقط. بطاقات الاختبار تضيف رصيداً ترويجياً تجريبياً، والبطاقات العادية تضيف الرصيد المشترى.</p>
   </section>
 }
