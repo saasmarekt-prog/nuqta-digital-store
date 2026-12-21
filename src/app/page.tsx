@@ -29,18 +29,24 @@ const typeLabels: Record<string, string> = {
 
 export default async function Home() {
   const supabase = await createClient()
-  const [{ data: rawProducts }, { data: rawCats }] = await Promise.all([
+  const [{ data: rawProducts }, { data: rawCats }, { data: { user } }] = await Promise.all([
     supabase.rpc('get_public_store_catalog', { p_market_code: 'SA', p_currency: 'SAR' }),
     supabase.from('categories').select('id,name,slug').eq('status', 'active').order('sort_order'),
+    supabase.auth.getUser(),
   ])
   const products = (rawProducts ?? []) as CatalogItem[]
   const cats = (rawCats ?? []) as CategoryItem[]
+  let isAdmin = false
+  if (user) {
+    const { data } = await supabase.rpc('current_user_is_admin')
+    isAdmin = data === true
+  }
 
   return (
     <main className="store-page" dir="rtl">
       <nav className="store-nav">
         <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
-        <div><Link href="/cart">السلة</Link><Link href="/account">حسابي</Link><Link href="/login">دخول</Link><Link href="/signup" className="nav-cta">إنشاء حساب</Link></div>
+        <div><Link href="/cart">السلة</Link>{user ? <><Link href="/account">حسابي</Link><Link href="/settings">الإعدادات</Link>{isAdmin ? <Link href="/admin">الإدارة</Link> : null}</> : <><Link href="/login">دخول</Link><Link href="/signup" className="nav-cta">إنشاء حساب</Link></>}</div>
       </nav>
       <section className="hero">
         <span className="eyebrow">DIGITAL GOODS · SAUDI MARKET</span>
