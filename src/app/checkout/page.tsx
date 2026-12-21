@@ -31,6 +31,7 @@ export default async function CheckoutPage() {
   const tapConfigured = process.env.CHECKOUT_ENABLED === 'true' &&
     process.env.PAYMENT_PROVIDER === 'tap' &&
     Boolean(process.env.TAP_SECRET_KEY && process.env.TAP_MERCHANT_ID)
+  const walletConfigured = process.env.WALLET_CHECKOUT_ENABLED === 'true'
 
   return <main className="store-page" dir="rtl">
     <nav className="store-nav">
@@ -62,7 +63,7 @@ export default async function CheckoutPage() {
             <p>سيتم تفعيل الدفع من الرصيد بعد اكتمال اعتماد نموذج المحفظة وربط خصم الرصيد بدفتر القيود.</p>
           </div>
           {unavailable ? <p className="error-text">يوجد منتج غير متاح أو كمية غير متوفرة. ارجع إلى السلة لتعديل الطلب.</p> :
-            <CheckoutActions enabled={tapConfigured} />}
+            <CheckoutActions tapEnabled={tapConfigured} walletEnabled={walletConfigured} />}
           <p className="muted">لا يتم اعتبار الطلب مدفوعاً إلا بعد التحقق من Tap عبر إشعار الخادم.</p>
           <Link href="/cart" className="cart-continue">العودة إلى السلة ←</Link>
         </aside>
