@@ -77,6 +77,7 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
         return
       }
       sessionStorage.removeItem('nuqta_checkout_order_key')
+      sessionStorage.removeItem('nuqta_tap_attempt_key')
       router.push('/payment/return?payment_intent_id=' + encodeURIComponent(result.result.payment_intent_id))
       router.refresh()
     } catch {
