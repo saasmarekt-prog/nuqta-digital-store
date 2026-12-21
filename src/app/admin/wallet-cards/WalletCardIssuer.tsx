@@ -18,12 +18,12 @@ function downloadCard(card: IssuedCard) {
   const ref = safeSvg(card.reference)
   const amount = safeSvg(`${Number(card.amount).toLocaleString('en-US')} ${card.currency}`)
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
-  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#142943"/><stop offset="1" stop-color="#071321"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3dfae"/><stop offset="1" stop-color="#bd9148"/></linearGradient></defs>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7f3eb"/><stop offset="1" stop-color="#e8e1d3"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#073f3b"/><stop offset="1" stop-color="#b99a5b"/></linearGradient></defs>
   <rect width="1000" height="620" rx="42" fill="url(#bg)"/><rect x="22" y="22" width="956" height="576" rx="30" fill="none" stroke="#d8b46a" stroke-opacity=".55" stroke-width="2"/>
   <circle cx="850" cy="120" r="220" fill="none" stroke="#d8b46a" stroke-opacity=".12" stroke-width="2"/><circle cx="850" cy="120" r="165" fill="none" stroke="#d8b46a" stroke-opacity=".12" stroke-width="2"/>
-  <text x="70" y="105" fill="#f3dfae" font-family="Arial,sans-serif" font-size="44" font-weight="700">NUQTA</text><text x="72" y="145" fill="#9fb0c4" font-family="Arial,sans-serif" font-size="17" letter-spacing="5">DIGITAL WALLET</text>
-  <text x="70" y="260" fill="#9fb0c4" font-family="Arial,sans-serif" font-size="22">WALLET TOP-UP CARD</text><text x="70" y="365" fill="url(#gold)" font-family="Arial,sans-serif" font-size="76" font-weight="700">${amount}</text>
-  <text x="70" y="475" fill="#8fa2b8" font-family="Arial,sans-serif" font-size="18">CARD REFERENCE</text><text x="70" y="515" fill="#f1f5f9" font-family="monospace" font-size="25">${ref}</text>
+  <text x="70" y="105" fill="#073f3b" font-family="Arial,sans-serif" font-size="44" font-weight="700">NUQTA</text><text x="72" y="145" fill="#62716e" font-family="Arial,sans-serif" font-size="17" letter-spacing="5">DIGITAL WALLET</text>
+  <text x="70" y="260" fill="#62716e" font-family="Arial,sans-serif" font-size="22">WALLET TOP-UP CARD</text><text x="70" y="365" fill="url(#gold)" font-family="Arial,sans-serif" font-size="76" font-weight="700">${amount}</text>
+  <text x="70" y="475" fill="#687773" font-family="Arial,sans-serif" font-size="18">CARD REFERENCE</text><text x="70" y="515" fill="#173d39" font-family="monospace" font-size="25">${ref}</text>
   <text x="70" y="565" fill="#d8b46a" font-family="Arial,sans-serif" font-size="15" letter-spacing="3">A BETTER WAY TO TOP UP</text>
   </svg>`
   const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' })
@@ -86,19 +86,19 @@ export default function WalletCardIssuer() {
     <section className="panel" style={{ marginTop: 16 }}>
       <style jsx global>{`
         .nuqta-issued-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:22px}
-        .nuqta-gift-card{position:relative;overflow:hidden;min-height:245px;padding:24px;border:1px solid #d8b46a77;border-radius:22px;background:radial-gradient(circle at 88% 12%,#d8b46a25,transparent 34%),linear-gradient(135deg,#172e49,#071321 78%);box-shadow:0 18px 40px #0004}
-        .nuqta-gift-card:before{content:'';position:absolute;width:220px;height:220px;border:1px solid #d8b46a25;border-radius:50%;right:-75px;top:-105px;box-shadow:0 0 0 24px #d8b46a08,0 0 0 48px #d8b46a06}
+        .nuqta-gift-card{position:relative;overflow:hidden;min-height:245px;padding:24px;border:1px solid #b99a5b99;border-radius:22px;background:radial-gradient(circle at 88% 12%,#b99a5b20,transparent 34%),linear-gradient(135deg,#f5f0e6,#e8e1d3 78%);box-shadow:0 18px 40px #0004}
+        .nuqta-gift-card:before{content:'';position:absolute;width:220px;height:220px;border:1px solid #b99a5b20;border-radius:50%;right:-75px;top:-105px;box-shadow:0 0 0 24px #b99a5b08,0 0 0 48px #b99a5b06}
         .nuqta-card-top,.nuqta-card-bottom{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px}
-        .nuqta-card-brand{font-weight:800;letter-spacing:3px;color:#f3dfae;font-size:19px}
-        .nuqta-card-type{font-size:9px;letter-spacing:2px;color:#9fb0c4}
-        .nuqta-card-amount{position:relative;margin:30px 0 22px;color:#f3dfae;font-size:34px;font-weight:800;direction:ltr;text-align:left}
+        .nuqta-card-brand{font-weight:800;letter-spacing:3px;color:#073f3b;font-size:19px}
+        .nuqta-card-type{font-size:9px;letter-spacing:2px;color:#62716e}
+        .nuqta-card-amount{position:relative;margin:30px 0 22px;color:#073f3b;font-size:34px;font-weight:800;direction:ltr;text-align:left}
         .nuqta-card-ref{color:#fff;font-family:monospace;font-size:12px;direction:ltr}
-        .nuqta-card-caption{display:block;color:#8fa2b8;font-size:9px;letter-spacing:1.5px;margin-bottom:5px}
-        .nuqta-card-status{border:1px solid #d8b46a66;border-radius:99px;padding:5px 10px;color:#f3dfae;font-size:10px;white-space:nowrap}
-        .nuqta-card-code{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 14px;background:#081421;border:1px solid #ffffff16;border-radius:12px}
-        .nuqta-card-code code{font-size:12px;color:#f2e3bf;direction:ltr;overflow-wrap:anywhere}
+        .nuqta-card-caption{display:block;color:#687773;font-size:9px;letter-spacing:1.5px;margin-bottom:5px}
+        .nuqta-card-status{border:1px solid #b99a5b66;border-radius:99px;padding:5px 10px;color:#073f3b;font-size:10px;white-space:nowrap}
+        .nuqta-card-code{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 14px;background:#ffffff;border:1px solid #ffffff16;border-radius:12px}
+        .nuqta-card-code code{font-size:12px;color:#173d39;direction:ltr;overflow-wrap:anywhere}
         .nuqta-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-        .nuqta-card-actions button,.nuqta-card-code button{border:1px solid #d8b46a55;border-radius:9px;background:#d8b46a12;color:#f3dfae;padding:8px 11px;font-size:11px;cursor:pointer}
+        .nuqta-card-actions button,.nuqta-card-code button{border:1px solid #b99a5b55;border-radius:9px;background:#b99a5b12;color:#073f3b;padding:8px 11px;font-size:11px;cursor:pointer}
         .nuqta-card-note{color:#8294a9;font-size:10px;line-height:1.8;margin-top:12px}
         @media print{body *{visibility:hidden!important}.nuqta-print-area,.nuqta-print-area *{visibility:visible!important}.nuqta-print-area{position:absolute!important;inset:0!important;width:100%!important;background:#fff!important;padding:20px!important}.nuqta-gift-card{break-inside:avoid;box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.nuqta-card-actions,.nuqta-card-code{display:none!important}.nuqta-card-note{color:#667!important}}
       `}</style>
@@ -133,7 +133,7 @@ export default function WalletCardIssuer() {
             {issued.map((card) => {
               const isVisible = visibleCodes.includes(card.reference)
               return <article className="nuqta-gift-card" key={card.reference}>
-                <div className="nuqta-card-top"><div><div className="nuqta-card-brand">نقطة <span style={{color:'#9fb0c4',fontSize:10,letterSpacing:2}}>NUQTA</span></div><div className="nuqta-card-type">DIGITAL WALLET</div></div><span className="nuqta-card-status">مسودة · غير مفعّلة</span></div>
+                <div className="nuqta-card-top"><div><div className="nuqta-card-brand">نقطة <span style={{color:'#62716e',fontSize:10,letterSpacing:2}}>NUQTA</span></div><div className="nuqta-card-type">DIGITAL WALLET</div></div><span className="nuqta-card-status">مسودة · غير مفعّلة</span></div>
                 <div className="nuqta-card-amount">{Number(card.amount).toLocaleString('en-US')} <small style={{fontSize:13}}>{card.currency}</small></div>
                 <div className="nuqta-card-bottom"><div><span className="nuqta-card-caption">CARD REFERENCE</span><span className="nuqta-card-ref">{card.reference}</span></div><span style={{color:'#d8b46a',fontSize:22}}>✦</span></div>
                 <div className="nuqta-card-code"><code>{isVisible ? card.code : '•••• •••• •••• ••••'}</code><button type="button" onClick={() => setVisibleCodes((old) => isVisible ? old.filter((x) => x !== card.reference) : [...old, card.reference])}>{isVisible ? 'إخفاء' : 'إظهار الرمز'}</button></div>
