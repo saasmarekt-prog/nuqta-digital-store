@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { BrandMark } from '@/components/BrandMark'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,7 +26,7 @@ export default async function OrderDetailsPage({params}:{params:Promise<{id:stri
     .eq('order_id',order.id).order('created_at',{ascending:true})
   const money=(n:number)=>Number(n).toFixed(2)+' '+order.currency
   return <main className="store-page" dir="rtl">
-    <nav className="store-nav"><Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link><div><Link href="/account">حسابي</Link><Link href="/wallet">المحفظة</Link></div></nav>
+    <nav className="store-nav"><Link href="/" className="brand"><span className="brand-mark"><BrandMark className="nuqta-brand-symbol" /></span><b>نقطة</b></Link><div><Link href="/account">حسابي</Link><Link href="/wallet">المحفظة</Link></div></nav>
     <section className="store-section">
       <Link href="/account" className="text-link">← العودة إلى طلباتي</Link>
       <div className="section-head" style={{marginTop:20}}><div><span className="eyebrow">ORDER DETAILS</span><h1>تفاصيل الطلب</h1><p dir="ltr">{order.order_number}</p></div><span className="tag">{labels[order.status]||order.status}</span></div>
