@@ -45,7 +45,7 @@ export default async function WalletPage() {
     ? await supabase.from('ledger_transactions')
         .select('id,reference,transaction_type,status')
         .in('id', transactionIds)
-    : { data: [], error: null }
+    : { data: [] }
 
   const transactionById = new Map((transactions ?? []).map(tx => [tx.id, tx]))
   const accountById = new Map((accounts ?? []).map(account => [account.id, account]))
