@@ -38,8 +38,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet -- package-lock.json; then
-            git add package-lock.json
+          git add package-lock.json
+          if ! git diff --cached --quiet -- package-lock.json; then
             git commit -m "Add deterministic npm dependency lockfile"
             git push
           fi
