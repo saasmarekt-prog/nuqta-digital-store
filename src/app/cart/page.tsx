@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { localized } from '@/lib/admin'
-import CartLineActions from './CartLineActions'
+import CartLineActions from './CartLineActions'\nimport UnavailableAction from '@/components/UnavailableAction'
 
 export const dynamic = 'force-dynamic'
 
@@ -67,7 +67,7 @@ export default async function CartPage() {
             <div className="cart-summary-row"><span>الضريبة</span><b>تُحدد عند إعداد الدفع</b></div>
             <div className="cart-summary-total"><span>الإجمالي الحالي</span><strong>{total.toFixed(2)} SAR</strong></div>
             {hasUnavailable
-              ? <button className="primary-btn cart-checkout" disabled>لا يمكن إتمام الطلب حالياً</button>
+              ? <UnavailableAction className="primary-btn cart-checkout" label="لماذا لا يمكن إتمام الطلب؟" message="يوجد منتج بسعر أو مخزون غير معتمد. أزل المنتج غير المتاح أو انتظر تحديث المخزون. لم يتم إنشاء طلب أو خصم أي مبلغ." />
               : <Link className="primary-btn cart-checkout" href="/checkout">متابعة إلى إتمام الطلب</Link>}
             <p className="muted">{hasUnavailable ? 'أزل المنتجات غير المتاحة أو انتظر تحديث السعر والمخزون.' : 'راجع خيارات الدفع المتاحة في صفحة إتمام الطلب.'}</p>
             <Link href="/" className="cart-continue">متابعة التسوق ←</Link>
