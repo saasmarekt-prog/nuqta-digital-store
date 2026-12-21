@@ -4,6 +4,13 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 
+export async function signOutUser() {
+  const supabase = await createClient()
+  await supabase.auth.signOut()
+  revalidatePath('/', 'layout')
+  redirect('/login')
+}
+
 export async function claimReferralCode(form: FormData) {
   const code = String(form.get('referral_code') ?? '').trim().toUpperCase()
   if (!/^[A-F0-9]{12}$/.test(code)) redirect('/account?referral_error=invalid')
