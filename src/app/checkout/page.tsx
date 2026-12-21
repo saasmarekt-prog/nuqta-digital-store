@@ -58,9 +58,9 @@ export default async function CheckoutPage() {
             <b>الدفع الإلكتروني عبر Tap Payments</b>
             <p>مدى والبطاقات ووسائل الدفع التي يفعّلها حساب نقطة لدى Tap.</p>
           </div>
-          <div className="payment-method-option disabled">
+          <div className={`payment-method-option ${walletConfigured ? 'selected' : 'disabled'}`}>
             <b>محفظة نقطة</b>
-            <p>تم تجهيز خصم الرصيد وربطه بدفتر القيود. خيار الدفع بالمحفظة ما زال متوقفاً حتى اعتماد تشغيله.</p>
+            <p>{walletConfigured ? 'يُخصم الرصيد الترويجي أولاً ثم الرصيد المشترى، مع تسجيل الحركة في دفتر القيود.' : 'تم تجهيز خصم الرصيد وربطه بدفتر القيود. خيار الدفع بالمحفظة ينتظر اعتماد التشغيل.'}</p>
           </div>
           {unavailable ? <p className="error-text">يوجد منتج غير متاح أو كمية غير متوفرة. ارجع إلى السلة لتعديل الطلب.</p> :
             <CheckoutActions tapEnabled={tapConfigured} walletEnabled={walletConfigured} />}
