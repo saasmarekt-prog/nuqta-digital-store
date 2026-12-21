@@ -492,3 +492,20 @@ th{font-weight:700;letter-spacing:.1px}
  .hero-secondary-link{margin-right:0;margin-top:12px}
  .store-footer{flex-direction:column;gap:8px}
 }
+
+/* Interactive unavailable states — visible, explainable, never fake-enabled */
+.nuqta-unavailable-action{display:grid;gap:8px;min-width:0}
+.nuqta-unavailable-action>button{cursor:pointer!important;opacity:1!important;transition:transform .2s,border-color .2s,background .2s}
+.nuqta-unavailable-action>button:hover{transform:translateY(-1px);border-color:#c6a15b!important}
+.nuqta-unavailable-note{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid #d9c69f;border-radius:11px;background:#fffaf0;color:#71562b;font-size:11px;line-height:1.8;box-shadow:0 8px 24px rgba(30,45,60,.06)}
+.nuqta-unavailable-note>span:first-child{font-size:15px;color:#a77b32}
+.nuqta-unavailable-note>span:nth-child(2){flex:1}
+.nuqta-unavailable-note>button{border:0;background:transparent;color:#8c744b;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+.nuqta-card-category{display:inline-flex;align-items:center;justify-content:center;padding:9px 15px;border:1px solid #e3e8ef;border-radius:999px;background:#fff;color:#65748a;font-size:11px}
+.nuqta-card-category.active{background:#f8f2e6;border-color:#d7c096;color:#8f692e}
+.nuqta-card-categories .nuqta-unavailable-action{display:inline-grid}
+.nuqta-buy-disabled{background:#f8f2e6!important;color:#8f692e!important;border-color:#e4d4b3!important;cursor:pointer!important}
+.nuqta-buy-disabled:hover{background:#f3ead8!important}
+.checkout-actions button[aria-disabled="true"]{cursor:pointer;opacity:.82}
+.checkout-actions button[aria-disabled="true"]:hover{filter:brightness(1.02);transform:translateY(-1px)}
+@media(max-width:680px){.nuqta-unavailable-note{font-size:10px;padding:9px}.nuqta-card-categories .nuqta-unavailable-action{flex:1}.nuqta-card-category{width:100%}}
