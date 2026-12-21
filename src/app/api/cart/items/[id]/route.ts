@@ -44,7 +44,7 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
   if (!validOrigin(request)) return json({ ok: false, error: 'invalid_origin' }, 403)
   const { id } = await context.params
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return json({ ok: false, error: 'invalid_id' }, 400)
-  const { supabase, user } = await getSession(request)
+  const { supabase, user } = await getSession()
   if (!user) return json({ ok: false, error: 'unauthorized' }, 401)
 
   const { data, error } = await supabase.from('cart_items')
