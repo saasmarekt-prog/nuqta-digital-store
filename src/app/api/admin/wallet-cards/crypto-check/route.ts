@@ -40,7 +40,7 @@ export async function GET() {
 
   let stage = 'encrypt'
   try {
-    const probeCode = 'NUQTA-CRYPTO-CHECK-2026'
+    const probeCode = 'NUQTACRYPTOCHECK2026'
     const encrypted = encryptWalletCardCode(probeCode)
 
     stage = 'decrypt'
