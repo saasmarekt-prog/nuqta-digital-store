@@ -60,7 +60,9 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
           ? 'رصيد المحفظة المشتَرى لا يكفي لإتمام هذا الطلب.'
           : result.error === 'wallet_checkout_not_approved_or_enabled'
             ? 'الدفع من المحفظة غير مفعّل حتى اكتمال الموافقة.'
-            : 'تعذر إتمام الدفع من المحفظة. لم يتم اعتماد الطلب.')
+            : result.error === 'tap_payment_in_progress'
+              ? 'لديك عملية دفع إلكتروني قيد التنفيذ. أكملها أو انتظر تحديث حالتها قبل اختيار المحفظة.'
+              : 'تعذر إتمام الدفع من المحفظة. لم يتم اعتماد الطلب.')
         setBusy(null)
         return
       }
