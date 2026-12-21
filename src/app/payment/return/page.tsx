@@ -14,18 +14,22 @@ export default async function PaymentReturnPage({ searchParams }: { searchParams
     p_payment_intent_id: params.payment_intent_id || null,
   })
   const data = Array.isArray(statusRows) ? statusRows[0] : statusRows
-  const paid = data?.status === 'succeeded'
+  const paid = data?.status === 'succeeded' && data?.order_status === 'paid'
+  const manualReview = data?.status === 'succeeded' && data?.order_status !== 'paid'
+  const settled = data?.status === 'succeeded' || data?.status === 'failed'
   return <main className="store-page" dir="rtl">
-    <PaymentReturnCleanup paid={paid} completed={paid || data?.status === 'failed'} />
+    <PaymentReturnCleanup settled={settled} />
     <section className="store-section">
       <div className="panel">
         <span className="eyebrow">PAYMENT STATUS</span>
-        <h1>{paid ? 'تم تأكيد الدفع' : 'جارٍ التحقق من الدفع'}</h1>
+        <h1>{paid ? 'تم تأكيد طلبك' : manualReview ? 'تم استلام الدفع والطلب قيد المراجعة' : data?.status === 'failed' ? 'لم تكتمل عملية الدفع' : 'جارٍ التحقق من الدفع'}</h1>
         <p>{paid
           ? 'تم التحقق من العملية وتأكيد طلبك. ستظهر تفاصيل الطلب في حسابك.'
-          : data?.status === 'failed'
-            ? 'لم تكتمل عملية الدفع، ولم يتم تأكيد الطلب. يمكنك العودة إلى المتجر والمحاولة من جديد.'
-            : 'لم يصل تأكيد نهائي بعد. حدّث الصفحة بعد قليل لمراجعة الحالة. لا تعتمد صفحة الرجوع وحدها كإثبات للدفع.'}</p>
+          : manualReview
+            ? 'تم تأكيد استلام المبلغ، لكن تعذر تأكيد المخزون تلقائياً. لن يُسلّم المنتج حتى تتم مراجعة الطلب من فريق نقطة.'
+            : data?.status === 'failed'
+              ? 'لم تكتمل عملية الدفع، ولم يتم تأكيد الطلب. يمكنك العودة إلى المتجر والمحاولة من جديد.'
+              : 'لم يصل تأكيد نهائي بعد. حدّث الصفحة بعد قليل لمراجعة الحالة. لا تعتمد صفحة الرجوع وحدها كإثبات للدفع.'}</p>
         <div className="checkout-actions">
           <Link className="primary-btn" href="/account">الذهاب إلى حسابي</Link>
           <Link className="cart-continue" href="/">العودة للمتجر</Link>
