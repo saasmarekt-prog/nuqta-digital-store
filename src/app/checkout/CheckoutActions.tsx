@@ -3,40 +3,82 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-export default function CheckoutActions({ enabled }: { enabled: boolean }) {
-  const [busy, setBusy] = useState(false)
+export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnabled: boolean; walletEnabled: boolean }) {
+  const [busy, setBusy] = useState<'tap' | 'wallet' | null>(null)
   const [message, setMessage] = useState('')
   const router = useRouter()
 
-  async function startPayment() {
-    if (!enabled || busy) return
-    setBusy(true)
+  function getOrderKey() {
+    let key = sessionStorage.getItem('nuqta_checkout_order_key')
+    if (!key) {
+      key = crypto.randomUUID()
+      sessionStorage.setItem('nuqta_checkout_order_key', key)
+    }
+    return key
+  }
+
+  async function startTapPayment() {
+    if (!tapEnabled || busy) return
+    setBusy('tap')
     setMessage('')
     try {
-      const idempotencyKey = crypto.randomUUID()
       const response = await fetch('/api/checkout/tap', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': getOrderKey() },
         body: JSON.stringify({}),
       })
       const result = await response.json()
       if (!response.ok || !result.ok || !result.paymentUrl) {
         setMessage(result.error === 'tap_checkout_not_configured'
           ? 'الدفع الإلكتروني لم يُفعّل بعد.'
-          : 'تعذر بدء الدفع. لم يتم تأكيد خصم أي مبلغ؛ حاول لاحقاً أو تواصل مع الدعم.')
-        setBusy(false)
+          : result.error === 'payment_attempt_requires_reconciliation' || result.error === 'tap_request_uncertain_reconcile_before_retry'
+            ? 'عملية الدفع السابقة تحتاج إلى التحقق قبل إعادة المحاولة. تواصل مع الدعم ولا تنشئ طلباً جديداً.'
+            : 'تعذر بدء الدفع. لم يتم تأكيد خصم أي مبلغ.')
+        setBusy(null)
         return
       }
       window.location.assign(result.paymentUrl)
     } catch {
-      setMessage('تعذر الاتصال بخدمة الدفع. لم يتم تأكيد الطلب.')
-      setBusy(false)
+      setMessage('تعذر الاتصال بخدمة الدفع. راجع حالة الطلب قبل إعادة المحاولة.')
+      setBusy(null)
+    }
+  }
+
+  async function payFromWallet() {
+    if (!walletEnabled || busy) return
+    setBusy('wallet')
+    setMessage('')
+    try {
+      const response = await fetch('/api/checkout/wallet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': getOrderKey() },
+        body: JSON.stringify({}),
+      })
+      const result = await response.json()
+      if (!response.ok || !result.ok) {
+        setMessage(result.error === 'insufficient_wallet_balance'
+          ? 'رصيد المحفظة المشتَرى لا يكفي لإتمام هذا الطلب.'
+          : result.error === 'wallet_checkout_not_approved_or_enabled'
+            ? 'الدفع من المحفظة غير مفعّل حتى اكتمال الموافقة.'
+            : 'تعذر إتمام الدفع من المحفظة. لم يتم اعتماد الطلب.')
+        setBusy(null)
+        return
+      }
+      sessionStorage.removeItem('nuqta_checkout_order_key')
+      router.push('/payment/return?payment_intent_id=' + encodeURIComponent(result.result.payment_intent_id))
+      router.refresh()
+    } catch {
+      setMessage('تعذر الاتصال. أعد تحميل الصفحة لمراجعة حالة الطلب قبل تكرار الدفع.')
+      setBusy(null)
     }
   }
 
   return <div className="checkout-actions">
-    <button className="primary-btn cart-checkout" type="button" onClick={startPayment} disabled={!enabled || busy}>
-      {busy ? 'جارٍ تجهيز الدفع…' : enabled ? 'المتابعة إلى الدفع الآمن' : 'الدفع غير مفعّل حالياً'}
+    <button className="primary-btn cart-checkout" type="button" onClick={startTapPayment} disabled={!tapEnabled || busy !== null}>
+      {busy === 'tap' ? 'جارٍ تجهيز الدفع…' : tapEnabled ? 'الدفع الإلكتروني عبر Tap' : 'الدفع الإلكتروني غير مفعّل'}
+    </button>
+    <button className="secondary-btn cart-checkout" type="button" onClick={payFromWallet} disabled={!walletEnabled || busy !== null}>
+      {busy === 'wallet' ? 'جارٍ خصم الرصيد…' : walletEnabled ? 'الدفع من محفظة نقطة' : 'الدفع من المحفظة غير مفعّل'}
     </button>
     {message ? <p className="error-text" role="alert">{message}</p> : null}
   </div>
