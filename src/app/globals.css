@@ -4,3 +4,5 @@
 .signout-link{display:flex;align-items:center;gap:8px;margin-top:12px;padding:0;border:0;background:none;color:#aab8c9;font:inherit;font-size:11px;cursor:pointer}.signout-link:hover{color:var(--red)}
 
 .auth-forgot{display:flex;justify-content:flex-start;margin-top:-8px}.auth-forgot a{font-size:11px;color:var(--gold2)}.auth-divider{display:flex;align-items:center;gap:12px;color:#71849b;font-size:11px}.auth-divider:before,.auth-divider:after{content:'';height:1px;flex:1;background:var(--line)}.google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:11px 15px;border:1px solid #ffffff24;border-radius:12px;background:#fff;color:#202938;font-weight:600;cursor:pointer}.google-btn:disabled{opacity:.55;cursor:wait}.google-g{font-family:Arial,sans-serif;font-size:19px;font-weight:700;color:#4285f4}.auth-card .google-btn{font-size:12px}
+
+.catalog-price{font-size:22px;font-weight:800;color:var(--gold2);margin:13px 0 5px;letter-spacing:.2px}.product-tile p{color:var(--muted);font-size:12px;margin:8px 0}.product-tile small{color:var(--gold2)}
