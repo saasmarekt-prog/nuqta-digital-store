@@ -46,7 +46,7 @@ export default async function Home() {
     <main className="store-page" dir="rtl">
       <nav className="store-nav">
         <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
-        <div><Link href="/cart">السلة</Link>{user ? <><Link href="/account">حسابي</Link><Link href="/settings">الإعدادات</Link>{isAdmin ? <Link href="/admin">الإدارة</Link> : null}</> : <><Link href="/login">دخول</Link><Link href="/signup" className="nav-cta">إنشاء حساب</Link></>}</div>
+        <div><Link href="/nuqta-cards">بطاقات نقطة</Link><Link href="/cart">السلة</Link>{user ? <><Link href="/account">حسابي</Link><Link href="/settings">الإعدادات</Link>{isAdmin ? <Link href="/admin">الإدارة</Link> : null}</> : <><Link href="/login">دخول</Link><Link href="/signup" className="nav-cta">إنشاء حساب</Link></>}</div>
       </nav>
       <section className="hero">
         <span className="eyebrow">DIGITAL GOODS · SAUDI MARKET</span>
