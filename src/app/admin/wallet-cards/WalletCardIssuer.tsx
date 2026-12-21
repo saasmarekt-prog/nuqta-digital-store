@@ -45,6 +45,7 @@ export default function WalletCardIssuer() {
   const [issued, setIssued] = useState<IssuedCard[]>([])
   const [copied, setCopied] = useState<string | null>(null)
   const [visibleCodes, setVisibleCodes] = useState<string[]>([])
+  const [activated, setActivated] = useState<string[]>([])
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -75,6 +76,13 @@ export default function WalletCardIssuer() {
     } finally {
       setLoading(false)
     }
+  }
+
+  async function activateCard(card: IssuedCard) {
+    const response = await fetch('/api/admin/wallet-cards/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reference: card.reference }) })
+    const data = await response.json()
+    if (!response.ok || !data.ok) { setError(data.error === 'card_not_draft' ? 'هذه البطاقة لم تعد مسودة.' : 'تعذر تفعيل البطاقة.'); return }
+    setActivated((old) => [...old, card.reference])
   }
 
   async function copyCode(card: IssuedCard) {
@@ -133,12 +141,12 @@ export default function WalletCardIssuer() {
             {issued.map((card) => {
               const isVisible = visibleCodes.includes(card.reference)
               return <article className="nuqta-gift-card" key={card.reference}>
-                <div className="nuqta-card-top"><div><div className="nuqta-card-brand">نقطة <span style={{color:'#62716e',fontSize:10,letterSpacing:2}}>NUQTA</span></div><div className="nuqta-card-type">DIGITAL WALLET</div></div><span className="nuqta-card-status">مسودة · غير مفعّلة</span></div>
+                <div className="nuqta-card-top"><div><div className="nuqta-card-brand">نقطة <span style={{color:'#62716e',fontSize:10,letterSpacing:2}}>NUQTA</span></div><div className="nuqta-card-type">DIGITAL WALLET</div></div><span className="nuqta-card-status">{activated.includes(card.reference) ? 'مفعّلة للبيع' : 'مسودة · غير مفعّلة'}</span></div>
                 <div className="nuqta-card-amount">{Number(card.amount).toLocaleString('en-US')} <small style={{fontSize:13}}>{card.currency}</small></div>
                 <div className="nuqta-card-bottom"><div><span className="nuqta-card-caption">CARD REFERENCE</span><span className="nuqta-card-ref">{card.reference}</span></div><span style={{color:'#d8b46a',fontSize:22}}>✦</span></div>
                 <div className="nuqta-card-code"><code>{isVisible ? card.code : '•••• •••• •••• ••••'}</code><button type="button" onClick={() => setVisibleCodes((old) => isVisible ? old.filter((x) => x !== card.reference) : [...old, card.reference])}>{isVisible ? 'إخفاء' : 'إظهار الرمز'}</button></div>
-                <div className="nuqta-card-actions"><button type="button" onClick={() => copyCode(card)}>{copied === card.reference ? 'تم النسخ' : 'نسخ الرمز'}</button><button type="button" onClick={() => downloadCard(card)}>تنزيل صورة البطاقة</button></div>
-                <p className="nuqta-card-note">هذه بطاقة مسودة للاستخدام الإداري فقط. لا تسلّمها للعميل ولا تستخدمها للشحن قبل تفعيل مسار البيع والاسترداد.</p>
+                <div className="nuqta-card-actions"><button type="button" disabled={activated.includes(card.reference)} onClick={() => activateCard(card)}>{activated.includes(card.reference) ? 'مفعّلة للبيع' : 'تفعيل البطاقة للبيع'}</button><button type="button" onClick={() => copyCode(card)}>{copied === card.reference ? 'تم النسخ' : 'نسخ الرمز'}</button><button type="button" onClick={() => downloadCard(card)}>تنزيل صورة البطاقة</button></div>
+                <p className="nuqta-card-note">لا تسلّم الرمز إلا بعد استلام قيمة البطاقة. بعد تفعيلها للبيع يمكن للعميل شحن محفظته بها مرة واحدة.</p>
               </article>
             })}
           </div>
