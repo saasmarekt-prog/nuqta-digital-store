@@ -159,3 +159,53 @@ td{color:#34445a}
 .secondary-btn:hover:not(:disabled){border-color:#c69a4c;background:#fffaf0}
 .secondary-btn:disabled{opacity:.58;cursor:not-allowed}
 .primary-btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.15)}
+
+
+/* Nuqta exclusive top-up card storefront */
+.nuqta-cards-hero{max-width:1180px;margin:auto;padding:72px 24px 62px;display:grid;grid-template-columns:1.1fr .9fr;gap:54px;align-items:center;background:radial-gradient(ellipse at 80% 55%,#d9c18a20,transparent 48%)}
+.nuqta-cards-hero-copy h1{font-size:clamp(38px,5.5vw,64px);line-height:1.28;margin:15px 0;color:#17263b;letter-spacing:-1.5px}
+.nuqta-cards-hero-copy h1 em{font-style:normal;color:#a87924}
+.nuqta-cards-hero-copy p{max-width:570px;color:#66758a;line-height:2.1;font-size:14px}
+.nuqta-card-benefits{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.nuqta-card-benefits span,.nuqta-card-category{border:1px solid #e1e6ee;background:#fff;border-radius:999px;padding:8px 13px;color:#536277;font-size:11px}
+.nuqta-premium-card{position:relative;isolation:isolate;overflow:hidden;min-height:285px;padding:28px 30px;border-radius:25px;border:1px solid #d7bf88;background:radial-gradient(circle at 88% 8%,#ffffff85,transparent 28%),linear-gradient(132deg,#fffdf7 0%,#eee5d3 48%,#d7c49d 100%);box-shadow:0 28px 65px #26364a24,inset 0 1px 0 #fff;transform:rotate(2deg)}
+.nuqta-premium-card:after{content:'';position:absolute;z-index:-1;inset:12px;border:1px solid #b38b484f;border-radius:17px}
+.nuqta-premium-card-orbit{position:absolute;z-index:-1;width:330px;height:330px;border:1px solid #b38b4836;border-radius:50%;left:-110px;bottom:-230px;box-shadow:0 0 0 28px #b38b4810,0 0 0 58px #b38b480a,0 0 0 88px #b38b4807}
+.nuqta-premium-card-head{display:flex;justify-content:space-between;align-items:flex-start}
+.nuqta-premium-card-head div{display:grid;gap:2px;color:#183a36;font-size:25px;font-weight:800}
+.nuqta-premium-card-head small{font:700 9px Arial,sans-serif;letter-spacing:4px;color:#778078}
+.nuqta-premium-card-head>span{border:1px solid #a7864c88;border-radius:99px;padding:6px 10px;color:#8b6c37;font:700 8px Arial,sans-serif;letter-spacing:2px}
+.nuqta-premium-chip{width:45px;height:34px;margin-top:34px;border:1px solid #a9894d;border-radius:8px;background:linear-gradient(135deg,#e3d1a5,#bca16c);box-shadow:inset 0 0 0 4px #ffffff45}
+.nuqta-premium-card-title{margin-top:26px;color:#183a36;font-size:23px;font-weight:700}
+.nuqta-premium-card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:#8d754c;font:700 9px Arial,sans-serif;letter-spacing:2px}
+.nuqta-premium-card-bottom b{font-size:26px;color:#b18a4b}
+.nuqta-card-catalog{padding-top:25px}
+.nuqta-card-count{border:1px solid #e4e8ef;border-radius:99px;background:#fff;color:#536277;padding:9px 13px;font-size:11px}
+.nuqta-card-categories{display:flex;gap:9px;margin:20px 0 28px;flex-wrap:wrap}
+.nuqta-card-category{cursor:default}
+.nuqta-card-category.active{background:#172b43;border-color:#172b43;color:#f3dfb1}
+.nuqta-denomination-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.nuqta-denomination{border:1px solid #e2e7ef;border-radius:20px;padding:13px;background:#fff;box-shadow:0 10px 28px #1d30430b}
+.nuqta-denomination-card{position:relative;overflow:hidden;min-height:180px;padding:19px 20px;border-radius:15px;border:1px solid #d5bd87;background:radial-gradient(circle at 88% 10%,#fff9,transparent 27%),linear-gradient(135deg,#fffdf7,#e9dfc9 60%,#d8c59f);display:flex;flex-direction:column;justify-content:space-between}
+.nuqta-denomination-card:after{content:'';position:absolute;width:190px;height:190px;border:1px solid #a7864b35;border-radius:50%;right:-80px;bottom:-125px;box-shadow:0 0 0 20px #a7864b0a,0 0 0 40px #a7864b08}
+.nuqta-denomination-brand{position:relative;z-index:1;color:#173c37;font-size:17px;font-weight:800}
+.nuqta-denomination-brand small{font:700 8px Arial,sans-serif;letter-spacing:2px;color:#7d806f;margin-right:6px}
+.nuqta-denomination-mark{position:absolute;top:17px;left:18px;color:#b38d4c;font-size:24px}
+.nuqta-denomination-card strong{position:relative;z-index:1;color:#173c37;font-size:36px;direction:ltr;text-align:right}
+.nuqta-denomination-card strong small{font-size:13px}
+.nuqta-denomination-caption{position:relative;z-index:1;color:#7c806f;font:700 8px Arial,sans-serif;letter-spacing:2px}
+.nuqta-denomination-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 4px 0}
+.nuqta-denomination-meta div{display:grid;gap:4px}
+.nuqta-denomination-meta b{font-size:13px;color:#1c2c40}
+.nuqta-denomination-meta small{font-size:10px;color:#77859a}
+.nuqta-stock-pill{border-radius:99px;padding:5px 9px;background:#eaf7f0;color:#16734d;font-size:10px}
+.nuqta-denomination-note{font-size:10px;color:#77859a;line-height:1.8;margin:12px 4px 5px}
+.nuqta-card-empty{max-width:660px;margin:10px auto 0;padding:48px 30px;text-align:center;border:1px solid #e2e7ef;border-radius:24px;background:linear-gradient(145deg,#fff,#f7f8fb);box-shadow:0 18px 50px #1d30430b}
+.nuqta-empty-art{position:relative;width:108px;height:70px;margin:0 auto 25px;border:1px solid #c6a96e;border-radius:13px;background:linear-gradient(135deg,#fffdf7,#e6d8b9);display:grid;place-items:center;box-shadow:0 10px 25px #a7864b22}
+.nuqta-empty-art span{font-size:36px;font-weight:800;color:#173c37}
+.nuqta-empty-art i{position:absolute;top:-12px;right:-12px;color:#b18a4b;font-size:24px;font-style:normal}
+.nuqta-card-empty h3{font-size:22px;color:#1b2d42;margin:12px 0}
+.nuqta-card-empty p{font-size:12px;line-height:2;color:#68778c}
+.nuqta-card-wallet-link{display:inline-block;margin-top:14px;color:#98712e;font-size:12px;font-weight:700}
+@media(max-width:800px){.nuqta-cards-hero{grid-template-columns:1fr;gap:30px;padding:48px 20px}.nuqta-premium-card{max-width:500px;width:100%;margin:auto}.nuqta-denomination-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.nuqta-cards-hero{padding:38px 16px}.nuqta-premium-card{min-height:250px;padding:24px}.nuqta-denomination-grid{grid-template-columns:1fr}.nuqta-card-empty{padding:35px 20px}.nuqta-card-count{align-self:flex-start}}
