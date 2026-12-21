@@ -168,3 +168,20 @@ export async function saveRewardRule(form: FormData) {
   revalidatePath('/admin/rewards'); revalidatePath('/account')
   redirect('/admin/rewards?saved=1')
 }
+
+
+export async function saveReferralSettings(form: FormData) {
+  const { supabase, user } = await requireAdmin()
+  const inviterPoints = Number(value(form, 'inviter_points'))
+  const inviteePoints = Number(value(form, 'invitee_points'))
+  if (!Number.isSafeInteger(inviterPoints) || inviterPoints < 1 || inviterPoints > 1000000) throw new Error('مكافأة الداعي غير صالحة')
+  if (!Number.isSafeInteger(inviteePoints) || inviteePoints < 1 || inviteePoints > 1000000) throw new Error('مكافأة المدعو غير صالحة')
+  const active = value(form, 'referral_active') === 'on'
+  const { error } = await supabase.from('reward_referral_settings').upsert({
+    id: true, inviter_points: inviterPoints, invitee_points: inviteePoints,
+    active, updated_by: user.id, updated_at: new Date().toISOString(),
+  }, { onConflict: 'id' })
+  if (error) throw new Error('تعذر حفظ إعدادات الإحالة')
+  revalidatePath('/admin/rewards'); revalidatePath('/account')
+  redirect('/admin/rewards?referral_saved=1')
+}
