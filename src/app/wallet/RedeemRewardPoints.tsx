@@ -79,7 +79,7 @@ export default function RedeemRewardPoints({ pointsBalance }: Props) {
         <div className="wallet-success-check" aria-hidden="true">✓</div>
         <div className="wallet-success-kicker">NUQTA REWARDS · SUCCESS</div>
         <h2 id="reward-success-title">تم استبدال نقاطك بنجاح</h2>
-        <p className="wallet-success-subtitle">تم خصم {success.points.toLocaleString('ar-SA')} نقطة وإضافة قيمتها إلى رصيدك الترويجي. يصبح إنفاقه متاحاً عند تفعيل الدفع من المحفظة.</p>
+        <p className="wallet-success-subtitle">تم خصم {success.points.toLocaleString('ar-SA')} نقطة وإضافة قيمتها إلى رصيدك الترويجي. يعتمد استخدامه في المشتريات على تفعيل مسار الدفع من المحفظة.</p>
         <div className="wallet-success-amount"><small>الرصيد المضاف إلى المحفظة</small><strong>+{success.amount.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} SAR</strong></div>
         <div className="wallet-success-actions"><button type="button" className="wallet-success-primary" onClick={()=>setSuccess(null)}>رائع، شكراً</button></div>
       </section>
