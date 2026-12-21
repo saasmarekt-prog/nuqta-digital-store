@@ -33,6 +33,8 @@ export default async function Home() {
     supabase.rpc('get_public_store_catalog', { p_market_code: 'SA', p_currency: 'SAR' }),
     supabase.from('categories').select('id,name,slug').eq('status', 'active').order('sort_order'),
   ])
+  const products = (rawProducts ?? []) as CatalogItem[]
+  const cats = (rawCats ?? []) as CategoryItem[]
 
   return (
     <main className="store-page" dir="rtl">
