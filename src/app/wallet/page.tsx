@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import RedeemWalletCard from './RedeemWalletCard'
+import RedeemRewardPoints from './RedeemRewardPoints'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,12 +35,13 @@ export default async function WalletPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login?next=/wallet')
 
-  const [{ data: accounts, error: accountsError }, { data: balances, error: balancesError }] = await Promise.all([
+  const [{ data: accounts, error: accountsError }, { data: balances, error: balancesError }, { data: rewardPoints }] = await Promise.all([
     supabase.from('ledger_accounts')
       .select('id,wallet_bucket,currency,account_type,created_at')
       .eq('owner_user_id', user.id)
       .order('created_at', { ascending: true }),
     supabase.rpc('get_my_wallet_balances'),
+    supabase.rpc('get_my_reward_balance'),
   ])
 
   const accountIds = (accounts ?? []).map(account => account.id)
@@ -74,6 +76,7 @@ export default async function WalletPage() {
         <span className="muted">{user.email}</span>
       </div>
       <RedeemWalletCard />
+      <RedeemRewardPoints pointsBalance={Number(rewardPoints ?? 0)} />
       {accountsError || balancesError ? <p className="error-text">تعذر تحميل بيانات المحفظة حالياً.</p> : (
         <section className="panel">
           <div className="section-head"><div><span className="eyebrow">WALLET BALANCES</span><h2>أرصدة المحفظة</h2></div></div>
