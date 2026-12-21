@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
 
   let body: { reference?: unknown }
   try { body = await request.json() as typeof body } catch { return json({ ok: false, error: 'invalid_request' }, 400) }
-  if (typeof body.reference !== 'string' || !/^NQW-[A-F0-9]{16}$/i.test(body.reference)) {
+  if (typeof body.reference !== 'string' || !/^NQW-(?:[A-F0-9]{16}|T-[A-F0-9]{12})$/i.test(body.reference)) {
     return json({ ok: false, error: 'invalid_reference' }, 400)
   }
 
