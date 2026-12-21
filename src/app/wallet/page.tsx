@@ -30,9 +30,7 @@ export default async function WalletPage() {
       .select('id,wallet_bucket,currency,account_type,created_at')
       .eq('owner_user_id', user.id)
       .order('created_at', { ascending: true }),
-    supabase.from('wallet_balances')
-      .select('ledger_account_id,owner_user_id,wallet_bucket,currency,balance')
-      .eq('owner_user_id', user.id),
+    supabase.rpc('get_my_wallet_balances'),
   ])
 
   const accountIds = (accounts ?? []).map(account => account.id)
