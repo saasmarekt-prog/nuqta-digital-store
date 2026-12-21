@@ -30,7 +30,6 @@ export default async function CartPage() {
   const items = (data ?? []) as CartRow[]
   const total = items.reduce((sum, item) => sum + (item.sale_price == null ? 0 : Number(item.sale_price) * item.quantity), 0)
   const hasUnavailable = items.some(item => item.sale_price == null || !item.product_name || item.available_quantity < item.quantity)
-  const checkoutReady = process.env.CHECKOUT_ENABLED === 'true' && Boolean(process.env.PAYMENT_PROVIDER)
 
   return <main className="store-page" dir="rtl">
     <nav className="store-nav">
@@ -67,10 +66,10 @@ export default async function CartPage() {
             <div className="cart-summary-row"><span>الإجمالي الفرعي</span><b>{total.toFixed(2)} SAR</b></div>
             <div className="cart-summary-row"><span>الضريبة</span><b>تُحدد عند إعداد الدفع</b></div>
             <div className="cart-summary-total"><span>الإجمالي الحالي</span><strong>{total.toFixed(2)} SAR</strong></div>
-            <button className="primary-btn cart-checkout" disabled={!checkoutReady || hasUnavailable}>
-              {checkoutReady ? 'متابعة الدفع' : 'الدفع غير متاح حالياً'}
-            </button>
-            <p className="muted">{hasUnavailable ? 'أزل المنتجات غير المتاحة أو انتظر تحديث السعر والمخزون.' : 'لن يتم خصم أي مبلغ حالياً. سيُفتح الدفع بعد ربط بوابة دفع فعلية.'}</p>
+            {hasUnavailable
+              ? <button className="primary-btn cart-checkout" disabled>لا يمكن إتمام الطلب حالياً</button>
+              : <Link className="primary-btn cart-checkout" href="/checkout">متابعة إلى إتمام الطلب</Link>}
+            <p className="muted">{hasUnavailable ? 'أزل المنتجات غير المتاحة أو انتظر تحديث السعر والمخزون.' : 'راجع خيارات الدفع المتاحة في صفحة إتمام الطلب.'}</p>
             <Link href="/" className="cart-continue">متابعة التسوق ←</Link>
           </aside>
         </div>
