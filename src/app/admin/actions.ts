@@ -133,8 +133,8 @@ export async function saveVariantPrice(form: FormData) {
   const compareAtPrice = compareInput ? Number(compareInput) : null
   if (!/^[A-Z0-9_-]{2,12}$/.test(marketCode)) throw new Error('رمز السوق غير صالح')
   if (!/^[A-Z]{3}$/.test(currency)) throw new Error('رمز العملة غير صالح')
-  if (!Number.isFinite(salePrice) || salePrice <= 0 || salePrice > 100000000 || !/^\d+(?:\\.\d{1,2})?$/.test(saleInput)) throw new Error('سعر البيع يجب أن يكون موجباً وبحد أقصى منزلتين عشريتين')
-  if (compareAtPrice !== null && (!Number.isFinite(compareAtPrice) || compareAtPrice < salePrice || !/^\d+(?:\\.\d{1,2})?$/.test(compareInput))) throw new Error('السعر السابق يجب أن يساوي سعر البيع أو يزيد عليه')
+  if (!Number.isFinite(salePrice) || salePrice <= 0 || salePrice > 100000000 || !/^\d+(?:\.\d{1,2})?$/.test(saleInput)) throw new Error('سعر البيع يجب أن يكون موجباً وبحد أقصى منزلتين عشريتين')
+  if (compareAtPrice !== null && (!Number.isFinite(compareAtPrice) || compareAtPrice < salePrice || !/^\d+(?:\.\d{1,2})?$/.test(compareInput))) throw new Error('السعر السابق يجب أن يساوي سعر البيع أو يزيد عليه')
   const status = oneOf(value(form, 'price_status') || 'draft', ['draft', 'active', 'paused', 'archived'] as const, 'حالة السعر')
   const { error } = await supabase.from('product_variant_prices').upsert({
     variant_id: variantId, market_code: marketCode, currency, sale_price: salePrice,
@@ -155,9 +155,9 @@ export async function saveRewardRule(form: FormData) {
   const pointsAwarded = Number(pointsInput)
   const minOrderAmount = Number(minimumInput)
   if (!/^[A-Z]{3}$/.test(currency)) throw new Error('رمز العملة يجب أن يتكون من ثلاثة أحرف')
-  if (!Number.isFinite(spendUnit) || spendUnit <= 0 || spendUnit > 100000000 || !/^\\d+(?:\\.\\d{1,2})?$/.test(spendUnitInput)) throw new Error('قيمة الإنفاق غير صالحة')
+  if (!Number.isFinite(spendUnit) || spendUnit <= 0 || spendUnit > 100000000 || !/^\d+(?:\.\d{1,2})?$/.test(spendUnitInput)) throw new Error('قيمة الإنفاق غير صالحة')
   if (!Number.isSafeInteger(pointsAwarded) || pointsAwarded <= 0 || pointsAwarded > 1000000) throw new Error('عدد النقاط يجب أن يكون عدداً صحيحاً موجباً')
-  if (!Number.isFinite(minOrderAmount) || minOrderAmount < 0 || minOrderAmount > 100000000 || !/^\\d+(?:\\.\\d{1,2})?$/.test(minimumInput)) throw new Error('الحد الأدنى للطلب غير صالح')
+  if (!Number.isFinite(minOrderAmount) || minOrderAmount < 0 || minOrderAmount > 100000000 || !/^\d+(?:\.\d{1,2})?$/.test(minimumInput)) throw new Error('الحد الأدنى للطلب غير صالح')
   const active = value(form, 'active') === 'on'
   const { error } = await supabase.from('reward_earning_rules').upsert({
     currency, spend_unit: spendUnit, points_awarded: pointsAwarded,
