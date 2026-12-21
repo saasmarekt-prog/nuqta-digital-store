@@ -80,16 +80,16 @@ export default function WalletCardIssuer() {
         <label>تاريخ الانتهاء (اختياري)
           <input type="datetime-local" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />
         </label>
-        <button type="submit" className="button button-primary" disabled={loading}>
+        <button type="submit" className="primary-btn" disabled={loading}>
           {loading ? 'جارٍ الإصدار…' : 'إنشاء بطاقات مسودة'}
         </button>
       </form>
       {error && <p className="error-text" role="alert">{error}</p>}
       {issued.length > 0 && (
-        <div className="notice" style={{ marginTop: 16 }}>
-          <div className="row-between">
+        <div className="panel" style={{ marginTop: 16, borderColor: "var(--gold)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <strong>الرموز التي أُنشئت — احفظها الآن</strong>
-            <button type="button" className="button button-secondary" onClick={copyAll}> {copied ? 'تم النسخ' : 'نسخ الكل'} </button>
+            <button type="button" className="primary-btn" onClick={copyAll}> {copied ? 'تم النسخ' : 'نسخ الكل'} </button>
           </div>
           <p className="muted">لن نعرض هذه الرموز كاملة مرة أخرى. الحالة: مسودة.</p>
           <div className="table-scroll">
