@@ -59,6 +59,9 @@ export async function POST(request: NextRequest) {
     if (message.includes('insufficient_wallet_balance')) {
       return json({ ok: false, error: 'insufficient_wallet_balance' }, 409)
     }
+    if (message.includes('tap_payment_in_progress')) {
+      return json({ ok: false, error: 'tap_payment_in_progress' }, 409)
+    }
     if (message.includes('active_inventory_reservation_required') || message.includes('reservation_not_active')) {
       return json({ ok: false, error: 'reservation_expired' }, 409)
     }
