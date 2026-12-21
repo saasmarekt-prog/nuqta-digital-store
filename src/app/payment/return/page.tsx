@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
+import PaymentReturnCleanup from './PaymentReturnCleanup'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,6 +16,7 @@ export default async function PaymentReturnPage({ searchParams }: { searchParams
   const data = Array.isArray(statusRows) ? statusRows[0] : statusRows
   const paid = data?.status === 'succeeded'
   return <main className="store-page" dir="rtl">
+    <PaymentReturnCleanup paid={paid} />
     <section className="store-section">
       <div className="panel">
         <span className="eyebrow">PAYMENT STATUS</span>
