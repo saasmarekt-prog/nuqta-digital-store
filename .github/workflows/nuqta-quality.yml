@@ -1,0 +1,102 @@
+name: NUQTA Preview Quality Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - feat/nuqta-brand-and-delivery-foundation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nuqta-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout reviewed source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-fund
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run gift-card crypto regression tests
+        run: npm test
+
+      - name: Run TypeScript validation
+        run: npx tsc --noEmit
+
+      - name: Build Next.js application
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiYW5vbiJ9.dummy
+          SUPABASE_SERVICE_ROLE_KEY: eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.dummy
+          GIFT_CARD_ENCRYPTION_KEY: 0000000000000000000000000000000000000000000000000000000000000000
+          GIFT_CARD_HMAC_SECRET: 1111111111111111111111111111111111111111111111111111111111111111
+          GIFT_CARD_ENCRYPTION_KEY_VERSION: v1
+          GIFT_CARD_IMPORT_ENABLED: 'false'
+          CHECKOUT_ENABLED: 'false'
+          WALLET_CHECKOUT_ENABLED: 'false'
+
+  sql-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.2
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nuqta_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nuqta_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nuqta_test
+    steps:
+      - name: Checkout reviewed source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Create isolated Supabase-compatible test schema
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/gift-card-delivery-setup.sql
+
+      - name: Apply gift-card migrations to disposable database
+        run: |
+          for migration in \
+            supabase/migrations/20261222000100_secure_gift_card_delivery_ledger.sql \
+            supabase/migrations/20261222000200_secure_gift_card_inventory_ingest.sql \
+            supabase/migrations/20261222000300_atomic_paid_order_gift_card_delivery.sql
+          do
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
+          done
+
+      - name: Run gift-card SQL lifecycle and security tests
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/gift-card-delivery.integration.sql
