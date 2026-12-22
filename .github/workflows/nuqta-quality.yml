@@ -37,6 +37,9 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
+      - name: Run gift-card crypto regression tests
+        run: npm test
+
       - name: Run TypeScript validation
         run: npx tsc --noEmit
 
