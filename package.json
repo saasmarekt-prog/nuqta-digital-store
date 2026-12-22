@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "node --experimental-strip-types --conditions=react-server --test src/lib/security/gift-card-crypto.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.7.0",
