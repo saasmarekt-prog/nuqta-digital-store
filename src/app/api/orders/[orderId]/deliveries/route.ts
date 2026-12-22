@@ -70,6 +70,7 @@ export async function POST(
       service.rpc('fail_order_gift_card_delivery', {
         p_delivery_id: row.delivery_id,
         p_attempt_number: row.attempt_number,
+        p_error_code: 'decryption_failed',
       }),
     ))
     return response({ ok: false, error: 'delivery_decryption_failed' }, 503)
@@ -88,6 +89,7 @@ export async function POST(
           service.rpc('fail_order_gift_card_delivery', {
             p_delivery_id: item.row.delivery_id,
             p_attempt_number: item.row.attempt_number,
+            p_error_code: 'completion_failed',
           }),
         ))
         return response({ ok: false, error: 'delivery_completion_failed' }, 503)
