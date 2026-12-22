@@ -40,6 +40,10 @@ export async function POST(request: NextRequest) {
     return json({ ok: false, error: 'invalid_origin' }, 403)
   }
 
+  if (process.env.GIFT_CARD_IMPORT_ENABLED !== 'true') {
+    return json({ ok: false, error: 'gift_card_import_not_enabled' }, 503)
+  }
+
   const contentLength = Number(request.headers.get('content-length') || 0)
   if (contentLength > 131072) return json({ ok: false, error: 'payload_too_large' }, 413)
 
