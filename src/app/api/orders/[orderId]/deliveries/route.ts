@@ -22,7 +22,7 @@ export async function POST(
   context: { params: Promise<{ orderId: string }> },
 ) {
   const origin = request.headers.get('origin')
-  if ((origin && origin !== request.nextUrl.origin) || request.headers.get('sec-fetch-site') === 'cross-site') {
+  if (!origin || origin !== request.nextUrl.origin || request.headers.get('sec-fetch-site') === 'cross-site') {
     return response({ ok: false, error: 'invalid_origin' }, 403)
   }
 
