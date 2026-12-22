@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { BrandMark } from '@/components/BrandMark'
+import { DeliveryCards } from './DeliveryCards'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,6 +35,7 @@ export default async function OrderDetailsPage({params}:{params:Promise<{id:stri
         <div className="section-head"><h2>المنتجات</h2><span className="muted">{new Date(order.created_at).toLocaleString('ar')}</span></div>
         {!items?.length?<p className="muted">لا توجد عناصر مسجلة لهذا الطلب.</p>:<div className="table-wrap"><table><thead><tr><th>المنتج</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>{items.map(item=>{const n=item.product_name_snapshot as {ar?:string;en?:string};return <tr key={item.id}><td>{n?.ar||n?.en||'منتج رقمي'}{item.sku_snapshot&&<small className="block-muted" dir="ltr">{item.sku_snapshot}</small>}</td><td>{item.quantity}</td><td>{money(item.unit_price)}</td><td>{money(item.line_total)}</td></tr>})}</tbody></table></div>}
       </section>
+      {['paid','processing','fulfilled'].includes(order.status) ? <DeliveryCards orderId={order.id} /> : null}
       <section className="panel" style={{marginTop:20}}><h2>ملخص المبلغ</h2><div className="summary-row"><span>المجموع الفرعي</span><b>{money(order.subtotal)}</b></div><div className="summary-row"><span>الخصم</span><b>{money(order.discount_total)}</b></div><div className="summary-row"><span>الضريبة</span><b>{money(order.tax_total)}</b></div><div className="summary-row"><strong>الإجمالي</strong><strong>{money(order.total)}</strong></div><p className="block-muted">هذه الصفحة للعرض فقط. لا يمكن تغيير حالة الدفع أو إصدار تسليم من هنا.</p></section>
     </section>
     <footer className="store-footer">© {new Date().getFullYear()} نقطة — منصة تجارة رقمية</footer>
