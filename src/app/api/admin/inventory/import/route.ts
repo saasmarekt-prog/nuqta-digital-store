@@ -6,6 +6,30 @@ import { encryptGiftCardCode } from '@/lib/security/gift-card-crypto'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+async function readJsonLimited(request: NextRequest, limit: number): Promise<unknown> {
+  if (!request.body) return null
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > limit) {
+      await reader.cancel()
+      throw new Error('payload_too_large')
+    }
+    chunks.push(value)
+  }
+  const bytes = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return JSON.parse(new TextDecoder().decode(bytes))
+}
+
 function json(data: unknown, status = 200) {
   return NextResponse.json(data, { status, headers: { 'Cache-Control': 'no-store, max-age=0' } })
 }
@@ -26,7 +50,7 @@ export async function POST(request: NextRequest) {
   const { data: isAdmin, error: adminError } = await session.rpc('current_user_is_admin')
   if (adminError || isAdmin !== true) return json({ ok: false, error: 'admin_required' }, 403)
 
-  const body = await request.json().catch(() => null) as { batchId?: unknown; codes?: unknown } | null
+  const body = await readJsonLimited(request, 131072).catch(() => null) as { batchId?: unknown; codes?: unknown } | null
   if (typeof body?.batchId !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.batchId) ||
       !Array.isArray(body.codes) || body.codes.length < 1 || body.codes.length > 100 ||
       body.codes.some(code => typeof code !== 'string')) {
