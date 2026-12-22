@@ -94,7 +94,7 @@ begin
     and r.status = 'confirmed'
     and ri.status = 'consumed'
     and gc.status = 'sold'
-  on conflict (order_id, gift_card_id) do nothing;
+  on conflict on constraint gift_card_deliveries_order_card_unique do nothing;
 
   for v_delivery in
     select d.*
