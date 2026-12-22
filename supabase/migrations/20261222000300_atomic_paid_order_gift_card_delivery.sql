@@ -206,6 +206,7 @@ begin
     raise exception 'service_role_required' using errcode = '42501';
   end if;
   if p_delivery_id is null or p_attempt_number is null or p_attempt_number < 1
+     or p_error_code is null
      or p_error_code not in ('decryption_failed', 'completion_failed') then
     raise exception 'invalid_delivery_failure' using errcode = '22023';
   end if;
