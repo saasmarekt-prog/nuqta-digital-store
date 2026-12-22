@@ -36,7 +36,7 @@ function json(data: unknown, status = 200) {
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get('origin')
-  if ((origin && origin !== request.nextUrl.origin) || request.headers.get('sec-fetch-site') === 'cross-site') {
+  if (!origin || origin !== request.nextUrl.origin || request.headers.get('sec-fetch-site') === 'cross-site') {
     return json({ ok: false, error: 'invalid_origin' }, 403)
   }
 
