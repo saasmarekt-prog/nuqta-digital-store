@@ -564,3 +564,15 @@ th{font-weight:700;letter-spacing:.1px}
 .reward-redeem-panel .wallet-redeem-form input:focus{border-color:var(--gold)}
 .reward-redeem-panel .wallet-redeem-form button{width:100%;margin-top:4px}
 @media(max-width:560px){.reward-rate-row{grid-template-columns:1fr}.reward-estimate{align-items:flex-start;flex-direction:column}}
+
+/* Secure digital delivery panel */
+.nuqta-delivery-panel{margin-top:20px;border-color:#c69a4c55;background:linear-gradient(145deg,#fff,#f8fafc)}
+.nuqta-delivery-panel h2{color:#172b43;margin:6px 0}
+.nuqta-delivery-panel p{color:#65748a}
+.nuqta-delivery-list{display:grid;gap:12px}
+.nuqta-delivery-card{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:14px;padding:16px;border:1px solid #e5eaf1;border-radius:13px;background:#f9fafc}
+.nuqta-delivery-card>div{display:grid;gap:5px;color:#24374e;font-size:12px;font-weight:700}
+.nuqta-delivery-card small{font-size:10px;color:#7b8796;font-weight:400}
+.nuqta-delivery-card code{padding:10px 12px;border-radius:8px;background:#edf1f5;color:#172b43;font-size:13px;overflow-wrap:anywhere}
+.nuqta-delivery-card .primary-btn{font-size:11px;padding:9px 13px}
+@media(max-width:680px){.nuqta-delivery-card{grid-template-columns:1fr auto}.nuqta-delivery-card code{grid-column:1/-1;grid-row:2}.nuqta-delivery-card .primary-btn{grid-column:2;grid-row:1}}
