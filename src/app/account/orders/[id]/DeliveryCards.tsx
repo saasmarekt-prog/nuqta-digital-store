@@ -35,6 +35,7 @@ export function DeliveryCards({ orderId }: { orderId: string }) {
           order_not_paid: 'لم يكتمل تأكيد الدفع لهذا الطلب بعد.',
           delivery_in_progress: 'يجري تجهيز البطاقات الآن. انتظر قليلاً ثم أعد المحاولة.',
           delivery_decryption_failed: 'تعذر فك تشفير إحدى البطاقات. تم تسجيل المحاولة للمراجعة.',
+          delivery_completion_failed: 'تعذر إكمال التسليم بأمان. لم نعرض الأكواد؛ حاول مرة أخرى لاحقاً.',
         }
         setMessage(errors[payload?.error ?? ''] ?? 'تعذر استلام البطاقات الآن. حاول مرة أخرى لاحقاً.')
         return
