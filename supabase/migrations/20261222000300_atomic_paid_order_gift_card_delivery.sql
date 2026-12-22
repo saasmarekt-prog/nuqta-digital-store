@@ -23,7 +23,6 @@ as $function$
 declare
   v_order public.orders%rowtype;
   v_delivery public.gift_card_deliveries%rowtype;
-  v_secret app_private.gift_card_secrets%rowtype;
 begin
   if coalesce(auth.jwt()->>'role','') <> 'service_role' then
     raise exception 'service_role_required' using errcode = '42501';
@@ -38,7 +37,7 @@ begin
   for update;
 
   if not found then raise exception 'order_not_found' using errcode = 'P0002'; end if;
-  if v_order.status <> 'paid' then
+  if v_order.status not in ('paid','processing','fulfilled') then
     raise exception 'order_not_paid' using errcode = '55000';
   end if;
 
