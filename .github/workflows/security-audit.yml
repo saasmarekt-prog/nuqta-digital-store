@@ -9,8 +9,10 @@ on:
       - '.github/workflows/security-audit.yml'
   workflow_dispatch:
 
+# This workflow only reads source and dependency metadata. It must never push
+# generated files or use a write-capable repository token.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: nuqta-dependency-audit-${{ github.ref }}
@@ -18,31 +20,18 @@ concurrency:
 
 jobs:
   audit:
-    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-
-      - name: Generate deterministic npm lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-
-      - name: Commit lockfile
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if ! git diff --cached --quiet -- package-lock.json; then
-            git commit -m "Add deterministic npm dependency lockfile"
-            git push
-          fi
+          cache: npm
 
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --no-fund
