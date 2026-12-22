@@ -2,14 +2,15 @@
 -- This file is used only by the GitHub Actions postgres service.
 create schema if not exists auth;
 create schema if not exists app_private;
-grant usage on schema app_private to service_role;
 
 do $$
 begin
   if not exists (select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
   if not exists (select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
   if not exists (select 1 from pg_roles where rolname='service_role') then create role service_role nologin bypassrls; end if;
-end $$;
+end $;
+
+grant usage on schema app_private to service_role;
 
 create or replace function auth.jwt()
 returns jsonb language sql stable
