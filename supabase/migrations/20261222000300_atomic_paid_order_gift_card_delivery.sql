@@ -106,6 +106,12 @@ begin
       and d.user_id = p_user_id
       and d.status = 'delivered'
       and d.last_attempt_at > now() - interval '10 seconds'
+  ) and not exists (
+    select 1
+    from public.gift_card_deliveries d
+    where d.order_id = p_order_id
+      and d.user_id = p_user_id
+      and d.status <> 'delivered'
   ) then
     raise exception 'delivery_replay_rate_limited' using errcode = '55P03';
   end if;
