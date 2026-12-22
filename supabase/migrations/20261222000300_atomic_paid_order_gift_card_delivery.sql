@@ -191,7 +191,8 @@ $function$;
 
 create or replace function app_private.fail_order_gift_card_delivery(
   p_delivery_id uuid,
-  p_attempt_number integer
+  p_attempt_number integer,
+  p_error_code text default 'decryption_failed'
 )
 returns boolean
 language plpgsql
@@ -204,7 +205,8 @@ begin
   if coalesce(auth.jwt()->>'role','') <> 'service_role' then
     raise exception 'service_role_required' using errcode = '42501';
   end if;
-  if p_delivery_id is null or p_attempt_number is null or p_attempt_number < 1 then
+  if p_delivery_id is null or p_attempt_number is null or p_attempt_number < 1
+     or p_error_code not in ('decryption_failed', 'completion_failed') then
     raise exception 'invalid_delivery_failure' using errcode = '22023';
   end if;
 
@@ -218,14 +220,14 @@ begin
   end if;
 
   update public.gift_card_deliveries
-  set status = 'failed', last_error_code = 'decryption_failed', updated_at = now()
+  set status = 'failed', last_error_code = p_error_code, updated_at = now()
   where id = p_delivery_id;
 
   insert into public.gift_card_delivery_attempts(
     delivery_id, order_id, user_id, attempt_number, outcome, error_code
   ) values (
     v_delivery.id, v_delivery.order_id, v_delivery.user_id,
-    p_attempt_number, 'failed', 'decryption_failed'
+    p_attempt_number, 'failed', p_error_code
   );
 
   return true;
@@ -234,10 +236,10 @@ $function$;
 
 revoke all on function app_private.prepare_order_gift_card_deliveries(uuid,uuid) from public, anon, authenticated;
 revoke all on function app_private.complete_order_gift_card_delivery(uuid,integer) from public, anon, authenticated;
-revoke all on function app_private.fail_order_gift_card_delivery(uuid,integer) from public, anon, authenticated;
+revoke all on function app_private.fail_order_gift_card_delivery(uuid,integer,text) from public, anon, authenticated;
 grant execute on function app_private.prepare_order_gift_card_deliveries(uuid,uuid) to service_role;
 grant execute on function app_private.complete_order_gift_card_delivery(uuid,integer) to service_role;
-grant execute on function app_private.fail_order_gift_card_delivery(uuid,integer) to service_role;
+grant execute on function app_private.fail_order_gift_card_delivery(uuid,integer,text) to service_role;
 
 create or replace function public.prepare_order_gift_card_deliveries(p_order_id uuid, p_user_id uuid)
 returns table (
@@ -261,18 +263,22 @@ as $function$
   select app_private.complete_order_gift_card_delivery(p_delivery_id, p_attempt_number);
 $function$;
 
-create or replace function public.fail_order_gift_card_delivery(p_delivery_id uuid, p_attempt_number integer)
+create or replace function public.fail_order_gift_card_delivery(
+  p_delivery_id uuid,
+  p_attempt_number integer,
+  p_error_code text default 'decryption_failed'
+)
 returns boolean
 language sql
 security invoker
 set search_path = ''
 as $function$
-  select app_private.fail_order_gift_card_delivery(p_delivery_id, p_attempt_number);
+  select app_private.fail_order_gift_card_delivery(p_delivery_id, p_attempt_number, p_error_code);
 $function$;
 
 revoke all on function public.prepare_order_gift_card_deliveries(uuid,uuid) from public, anon, authenticated;
 revoke all on function public.complete_order_gift_card_delivery(uuid,integer) from public, anon, authenticated;
-revoke all on function public.fail_order_gift_card_delivery(uuid,integer) from public, anon, authenticated;
+revoke all on function public.fail_order_gift_card_delivery(uuid,integer,text) from public, anon, authenticated;
 grant execute on function public.prepare_order_gift_card_deliveries(uuid,uuid) to service_role;
 grant execute on function public.complete_order_gift_card_delivery(uuid,integer) to service_role;
-grant execute on function public.fail_order_gift_card_delivery(uuid,integer) to service_role;
+grant execute on function public.fail_order_gift_card_delivery(uuid,integer,text) to service_role;
