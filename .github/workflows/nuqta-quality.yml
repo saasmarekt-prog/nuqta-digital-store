@@ -37,6 +37,13 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
+      - name: Prepare Next.js server-only test marker
+        run: |
+          mkdir -p node_modules/server-only
+          printf '%s\n' '{"name":"server-only","exports":{"react-server":"./empty.js","default":"./index.js"}}' > node_modules/server-only/package.json
+          : > node_modules/server-only/empty.js
+          printf '%s\n' "throw new Error('server-only module imported outside a React server context')" > node_modules/server-only/index.js
+
       - name: Run gift-card crypto regression tests
         run: npm test
 
