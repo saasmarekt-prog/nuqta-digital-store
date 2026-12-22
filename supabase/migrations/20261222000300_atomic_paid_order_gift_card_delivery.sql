@@ -49,10 +49,13 @@ begin
       select ri.order_item_id, count(*)::integer as consumed_count
       from public.inventory_reservation_items ri
       join public.inventory_reservations r on r.id = ri.reservation_id
+      join public.gift_cards gc on gc.id = ri.gift_card_id
+      join app_private.gift_card_secrets s on s.gift_card_id = gc.id
       where r.order_id = p_order_id
         and r.user_id = p_user_id
         and r.status = 'confirmed'
         and ri.status = 'consumed'
+        and gc.status = 'sold'
       group by ri.order_item_id
     ) consumed on consumed.order_item_id = oi.id
     where oi.order_id = p_order_id
