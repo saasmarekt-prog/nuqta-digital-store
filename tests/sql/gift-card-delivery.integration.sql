@@ -100,6 +100,16 @@ begin
   select * into v_row from public.prepare_order_gift_card_deliveries(
     '20000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000002'
   );
+  begin
+    perform public.fail_order_gift_card_delivery(v_row.delivery_id,v_row.attempt_number,null);
+    raise exception 'null failure reason unexpectedly accepted';
+  exception when sqlstate '22023' then null;
+  end;
+  begin
+    perform public.fail_order_gift_card_delivery(v_row.delivery_id,v_row.attempt_number,'arbitrary_error');
+    raise exception 'unapproved failure reason unexpectedly accepted';
+  exception when sqlstate '22023' then null;
+  end;
   v_failed := public.fail_order_gift_card_delivery(v_row.delivery_id,v_row.attempt_number,'completion_failed');
   if not v_failed then raise exception 'failure transition returned false'; end if;
   if not exists (
