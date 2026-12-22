@@ -31,7 +31,7 @@ create table if not exists public.gift_card_deliveries (
     references public.orders(id, user_id) on delete restrict,
   constraint gift_card_deliveries_order_item_fk
     foreign key (order_item_id, order_id, variant_id)
-    references public.order_items(id, order_id, variant_id) on delete restrict,
+    references public.order_items(id, order_id, variant_id) match full on delete restrict,
   constraint gift_card_deliveries_card_variant_fk
     foreign key (gift_card_id, variant_id)
     references public.gift_cards(id, variant_id) on delete restrict,
