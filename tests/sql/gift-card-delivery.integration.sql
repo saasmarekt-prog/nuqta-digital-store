@@ -85,12 +85,42 @@ begin
   if not exists (select 1 from public.gift_card_deliveries where id=v_row.delivery_id and status='delivered') then
     raise exception 'delivery not marked delivered';
   end if;
+  -- An immediate repeat reveal is blocked without incrementing counters or audit rows.
+  begin
+    perform * from public.prepare_order_gift_card_deliveries(
+      '20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001'
+    );
+    raise exception 'immediate replay unexpectedly accepted';
+  exception when sqlstate '55P03' then
+    if sqlerrm <> 'delivery_replay_rate_limited' then raise; end if;
+  end;
+  if (select attempt_count from public.gift_card_deliveries where id=v_row.delivery_id) <> 1 then
+    raise exception 'rate-limited replay changed attempt count';
+  end if;
+  if exists (select 1 from public.gift_card_delivery_attempts where delivery_id=v_row.delivery_id and outcome='replayed') then
+    raise exception 'rate-limited replay wrote an audit row';
+  end if;
+
+  -- Simulate the cooldown elapsing, then allow exactly one audited replay.
+  update public.gift_card_deliveries
+  set last_attempt_at = now() - interval '11 seconds'
+  where id = v_row.delivery_id;
   select * into v_row from public.prepare_order_gift_card_deliveries(
     '20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001'
   );
   if v_row.attempt_number <> 2 or not v_row.already_delivered then raise exception 'replay must return delivered card'; end if;
   select count(*) into v_count from public.gift_card_delivery_attempts where delivery_id=v_row.delivery_id and outcome='replayed';
   if v_count <> 1 then raise exception 'replay audit row missing'; end if;
+
+  -- The next immediate replay is blocked again.
+  begin
+    perform * from public.prepare_order_gift_card_deliveries(
+      '20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001'
+    );
+    raise exception 'second immediate replay unexpectedly accepted';
+  exception when sqlstate '55P03' then
+    if sqlerrm <> 'delivery_replay_rate_limited' then raise; end if;
+  end;
 end $$;
 
 -- Failed delivery can be retried; stale attempts cannot complete.
