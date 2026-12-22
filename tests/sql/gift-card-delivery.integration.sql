@@ -100,8 +100,17 @@ begin
   select * into v_row from public.prepare_order_gift_card_deliveries(
     '20000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000002'
   );
-  v_failed := public.fail_order_gift_card_delivery(v_row.delivery_id,v_row.attempt_number);
+  v_failed := public.fail_order_gift_card_delivery(v_row.delivery_id,v_row.attempt_number,'completion_failed');
   if not v_failed then raise exception 'failure transition returned false'; end if;
+  if not exists (
+    select 1 from public.gift_card_deliveries
+    where id=v_row.delivery_id and status='failed' and last_error_code='completion_failed'
+  ) then raise exception 'delivery failure reason was not preserved'; end if;
+  if not exists (
+    select 1 from public.gift_card_delivery_attempts
+    where delivery_id=v_row.delivery_id and attempt_number=1
+      and outcome='failed' and error_code='completion_failed'
+  ) then raise exception 'attempt audit failure reason was not preserved'; end if;
   select * into v_row from public.prepare_order_gift_card_deliveries(
     '20000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000002'
   );
