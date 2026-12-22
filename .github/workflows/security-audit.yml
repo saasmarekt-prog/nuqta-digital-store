@@ -7,6 +7,12 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/security-audit.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/security-audit.yml'
   workflow_dispatch:
 
 # This workflow only reads source and dependency metadata. It must never push
