@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 
 type Batch = { id: string; reference: string; status: string }
 
@@ -9,6 +10,7 @@ export function GiftCardImportForm({ batches }: { batches: Batch[] }) {
   const [codes, setCodes] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const router = useRouter()
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -37,6 +39,7 @@ export function GiftCardImportForm({ batches }: { batches: Batch[] }) {
       }
       setCodes('')
       setMessage(`تم استيراد ${result.imported ?? rows.length} بطاقة مشفرة. حالتها الآن: محجورة للمراجعة.`)
+      router.refresh()
     } catch {
       setMessage('تعذر الاتصال بالخادم. تحقق من سجل المخزون قبل إعادة المحاولة.')
     } finally {
