@@ -96,6 +96,20 @@ begin
     and gc.status = 'sold'
   on conflict on constraint gift_card_deliveries_order_card_unique do nothing;
 
+  -- Rate-limit repeat reveals at the order level. The order row is already
+  -- locked above, so concurrent requests for this order serialize here.
+  -- The check runs before any replay counters or audit rows are changed.
+  if exists (
+    select 1
+    from public.gift_card_deliveries d
+    where d.order_id = p_order_id
+      and d.user_id = p_user_id
+      and d.status = 'delivered'
+      and d.last_attempt_at > now() - interval '10 seconds'
+  ) then
+    raise exception 'delivery_replay_rate_limited' using errcode = '55P03';
+  end if;
+
   for v_delivery in
     select d.*
     from public.gift_card_deliveries d
@@ -174,7 +188,7 @@ begin
   end if;
 
   update public.gift_card_deliveries
-  set status = 'delivered', delivered_at = now(),
+  set status = 'delivered', delivered_at = now(), last_attempt_at = now(),
       last_error_code = null, updated_at = now()
   where id = p_delivery_id;
 
