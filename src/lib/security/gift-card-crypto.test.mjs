@@ -5,7 +5,7 @@ import {
   decryptGiftCardCode,
   encryptGiftCardCode,
   verifyGiftCardCode,
-} from './gift-card-crypto.ts'
+} from './gift-card-crypto-core.ts'
 
 const encryptionKey = '0'.repeat(64)
 const hmacSecret = '1'.repeat(64)
