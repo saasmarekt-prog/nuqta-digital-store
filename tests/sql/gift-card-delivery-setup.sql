@@ -13,8 +13,17 @@ end $;
 grant usage on schema app_private to service_role;
 
 create or replace function auth.jwt()
-returns jsonb language sql stable
-as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $$;
+returns jsonb
+language plpgsql
+stable
+as $function$
+begin
+  return coalesce(
+    nullif(current_setting('request.jwt.claims', true), '')::jsonb,
+    '{}'::jsonb
+  );
+end;
+$function$;
 
 create table public.orders (
   id uuid primary key,
