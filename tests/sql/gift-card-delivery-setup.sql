@@ -2,6 +2,7 @@
 -- This file is used only by the GitHub Actions postgres service.
 create schema if not exists auth;
 create schema if not exists app_private;
+grant usage on schema app_private to service_role;
 
 do $$
 begin
