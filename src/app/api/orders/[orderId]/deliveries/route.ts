@@ -46,6 +46,7 @@ export async function POST(
     if (message.includes('order_not_found')) return response({ ok: false, error: 'order_not_found' }, 404)
     if (message.includes('order_not_paid')) return response({ ok: false, error: 'order_not_paid' }, 409)
     if (message.includes('delivery_attempt_in_progress')) return response({ ok: false, error: 'delivery_in_progress' }, 409)
+    if (message.includes('delivery_replay_rate_limited')) return response({ ok: false, error: 'delivery_replay_rate_limited' }, 429)
     return response({ ok: false, error: 'delivery_not_available' }, 409)
   }
 
