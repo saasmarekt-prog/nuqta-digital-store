@@ -34,6 +34,7 @@ export function DeliveryCards({ orderId }: { orderId: string }) {
         const errors: Record<string, string> = {
           order_not_paid: 'لم يكتمل تأكيد الدفع لهذا الطلب بعد.',
           delivery_in_progress: 'يجري تجهيز البطاقات الآن. انتظر قليلاً ثم أعد المحاولة.',
+          delivery_replay_rate_limited: 'لحماية أكوادك، انتظر 10 ثوانٍ قبل إعادة عرض البطاقات.',
           delivery_decryption_failed: 'تعذر فك تشفير إحدى البطاقات. تم تسجيل المحاولة للمراجعة.',
           delivery_completion_failed: 'تعذر إكمال التسليم بأمان. لم نعرض الأكواد؛ حاول مرة أخرى لاحقاً.',
         }
