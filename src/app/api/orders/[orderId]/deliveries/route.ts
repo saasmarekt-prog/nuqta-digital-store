@@ -49,31 +49,47 @@ export async function POST(
     return response({ ok: false, error: 'delivery_not_available' }, 409)
   }
 
-  const delivered: Array<{ deliveryId: string; orderItemId: string; code: string; last4: string }> = []
-  for (const row of rows) {
-    let code: string
-    try {
-      code = decryptGiftCardCode({
-        ciphertext: row.ciphertext,
-        nonce: row.nonce,
-        keyVersion: row.key_version,
+  // Decrypt every card before marking any new delivery complete.
+  const prepared: Array<{
+    row: (typeof rows)[number]
+    code: string
+  }> = []
+  try {
+    for (const row of rows) {
+      prepared.push({
+        row,
+        code: decryptGiftCardCode({
+          ciphertext: row.ciphertext,
+          nonce: row.nonce,
+          keyVersion: row.key_version,
+        }),
       })
-    } catch {
-      if (!row.already_delivered) {
-        await service.rpc('fail_order_gift_card_delivery', {
-          p_delivery_id: row.delivery_id,
-          p_attempt_number: row.attempt_number,
-        })
-      }
-      return response({ ok: false, error: 'delivery_decryption_failed' }, 503)
     }
+  } catch {
+    await Promise.all(rows.filter(row => !row.already_delivered).map(row =>
+      service.rpc('fail_order_gift_card_delivery', {
+        p_delivery_id: row.delivery_id,
+        p_attempt_number: row.attempt_number,
+      }),
+    ))
+    return response({ ok: false, error: 'delivery_decryption_failed' }, 503)
+  }
 
+  const delivered: Array<{ deliveryId: string; orderItemId: string; code: string; last4: string }> = []
+  for (let index = 0; index < prepared.length; index++) {
+    const { row, code } = prepared[index]
     if (!row.already_delivered) {
       const { data: completed, error: completionError } = await service.rpc('complete_order_gift_card_delivery', {
         p_delivery_id: row.delivery_id,
         p_attempt_number: row.attempt_number,
       })
       if (completionError || completed !== true) {
+        await Promise.all(prepared.slice(index).filter(item => !item.row.already_delivered).map(item =>
+          service.rpc('fail_order_gift_card_delivery', {
+            p_delivery_id: item.row.delivery_id,
+            p_attempt_number: item.row.attempt_number,
+          }),
+        ))
         return response({ ok: false, error: 'delivery_completion_failed' }, 503)
       }
     }
