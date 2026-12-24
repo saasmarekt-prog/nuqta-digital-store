@@ -1,0 +1,41 @@
+export type LimitedJsonResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; reason: 'invalid_json' | 'payload_too_large' }
+
+export async function readJsonLimited<T>(request: Request, maxBytes: number): Promise<LimitedJsonResult<T>> {
+  if (!request.body) return { ok: false, reason: 'invalid_json' }
+
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      total += value.byteLength
+      if (total > maxBytes) {
+        await reader.cancel()
+        return { ok: false, reason: 'payload_too_large' }
+      }
+      chunks.push(value)
+    }
+  } catch {
+    return { ok: false, reason: 'invalid_json' }
+  } finally {
+    reader.releaseLock()
+  }
+
+  const bytes = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+
+  try {
+    return { ok: true, data: JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as T }
+  } catch {
+    return { ok: false, reason: 'invalid_json' }
+  }
+}
