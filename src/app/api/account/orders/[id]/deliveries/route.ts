@@ -61,7 +61,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         deliveryId: row.delivery_id,
         attemptNumber: Number(row.attempt_number),
         codeLast4: String(row.code_last4 ?? ''),
-        code: decryptWalletCardCode({ ciphertext: row.ciphertext, nonce: row.nonce, keyVersion: row.key_version }),
+        code: decryptWalletCardCode({ ciphertext: row.ciphertext, nonce: row.nonce }),
       })
     }
   } catch {
