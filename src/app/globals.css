@@ -720,3 +720,46 @@ body{background:var(--bg);color:var(--text)}
   .brand-mark:before{width:13px;height:13px;left:calc(50% - 6.5px)}
   .brand-mark:after{left:4px;right:4px;height:23px;border-width:4px}
 }
+
+
+/* Final auth-page override: keep login/signup/recovery aligned with Nuqta neon theme.
+   These rules intentionally come last to supersede legacy light auth styles above. */
+.auth-wrap{
+  color:var(--text)!important;
+  background:
+    radial-gradient(ellipse at 50% 8%,rgba(39,134,242,.2),transparent 46%),
+    radial-gradient(ellipse at 88% 78%,rgba(41,212,189,.09),transparent 38%),
+    #0b1730!important;
+}
+.auth-card{
+  color:#edf8ff!important;
+  background:linear-gradient(145deg,#142746 0%,#0e1d36 100%)!important;
+  border:1px solid rgba(117,190,255,.2)!important;
+  box-shadow:0 28px 80px rgba(0,0,0,.38),0 0 34px rgba(41,212,189,.06)!important;
+}
+.auth-card h1{color:#f0f8ff!important}
+.auth-card p,.auth-card small{color:#9aacc8!important}
+.auth-card label{color:#bdd0e7!important}
+.auth-card input{
+  color:#edf8ff!important;
+  color-scheme:dark!important;
+  background:#09172e!important;
+  border:1px solid rgba(115,176,225,.25)!important;
+}
+.auth-card input::placeholder{color:#7188a7}
+.auth-card input:focus{
+  border-color:#38d1c4!important;
+  box-shadow:0 0 0 3px rgba(56,209,196,.12)!important;
+}
+.auth-card small a,.auth-forgot a{color:#78e9df!important}
+.auth-divider{color:#8fa8c5!important}
+.auth-divider:before,.auth-divider:after{background:rgba(117,190,255,.16)!important}
+.auth-card .brand>b{color:#eef8ff!important}
+.auth-card .brand-mark{filter:drop-shadow(0 0 9px rgba(41,212,189,.2))}
+.auth-card .google-btn{
+  color:#202938!important;
+  background:#fff!important;
+  border-color:rgba(255,255,255,.28)!important;
+}
+.auth-card .error-text{color:#ff9aa8!important}
+.auth-card .notice-text{color:#70e5bb!important}
