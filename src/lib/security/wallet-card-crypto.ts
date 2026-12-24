@@ -35,7 +35,7 @@ function currentEncryptionKeyVersion(): string {
 }
 
 function normalizeCardCode(value: string): string {
-  const normalized = value.trim().replace(/[\\s-]/g, '').toUpperCase()
+  const normalized = value.trim().replace(/[\s-]/g, '').toUpperCase()
   if (
     normalized.length < CARD_CODE_MIN_LENGTH ||
     normalized.length > CARD_CODE_MAX_LENGTH ||
@@ -48,7 +48,7 @@ function normalizeCardCode(value: string): string {
 
 function asByteaBuffer(value: string | Buffer, field: string): Buffer {
   if (Buffer.isBuffer(value)) return value
-  if (typeof value !== 'string' || !/^\\\\x(?:[0-9a-fA-F]{2})+$/.test(value)) {
+  if (typeof value !== 'string' || !/^\\x(?:[0-9a-fA-F]{2})+$/.test(value)) {
     throw new Error('Invalid encrypted wallet card ' + field + ' format.')
   }
   return Buffer.from(value.slice(2), 'hex')
@@ -78,8 +78,8 @@ export function encryptWalletCardCode(code: string): EncryptedWalletCardCode {
     cipher.getAuthTag(),
   ])
   return {
-    ciphertext: '\\\\x' + encrypted.toString('hex'),
-    nonce: '\\\\x' + nonce.toString('hex'),
+    ciphertext: '\\x' + encrypted.toString('hex'),
+    nonce: '\\x' + nonce.toString('hex'),
     keyVersion: currentEncryptionKeyVersion(),
   }
 }
