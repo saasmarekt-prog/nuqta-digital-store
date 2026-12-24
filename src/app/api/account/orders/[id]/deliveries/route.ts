@@ -76,14 +76,21 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   // Only mark delivery complete after every code has decrypted successfully.
-  const completions = await Promise.all(decrypted.map(item =>
-    service.rpc('complete_order_gift_card_delivery', {
+  let completionFailed = false
+  // Complete sequentially so the final completion observes all prior committed rows
+  // before transitioning the order to fulfilled.
+  for (const item of decrypted) {
+    const result = await service.rpc('complete_order_gift_card_delivery', {
       p_delivery_id: item.deliveryId,
       p_attempt_number: item.attemptNumber,
-    }),
-  ))
+    })
+    if (result.error || result.data !== true) {
+      completionFailed = true
+      break
+    }
+  }
 
-  if (completions.some(result => result.error || result.data !== true)) {
+  if (completionFailed) {
     await Promise.all(decrypted.map(item =>
       service.rpc('fail_order_gift_card_delivery', {
         p_delivery_id: item.deliveryId,
