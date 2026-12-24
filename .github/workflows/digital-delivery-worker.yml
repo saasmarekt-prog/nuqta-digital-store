@@ -1,0 +1,30 @@
+name: Digital delivery worker
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nuqta-digital-delivery-worker
+  cancel-in-progress: false
+jobs:
+  run-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Invoke Preview delivery worker
+        env:
+          WORKER_URL: ${{ vars.NUQTA_PREVIEW_WORKER_URL }}
+          CRON_SECRET: ${{ secrets.NUQTA_PREVIEW_CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$WORKER_URL"
+          test -n "$CRON_SECRET"
+          case "$WORKER_URL" in
+            https://nuqta-digital-store-*.vercel.app/api/internal/digital-delivery/worker) ;;
+            *) echo "Worker URL must be the approved Preview deployment URL" >&2; exit 1 ;;
+          esac
+          curl --fail --silent --show-error --max-time 55 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$WORKER_URL"
