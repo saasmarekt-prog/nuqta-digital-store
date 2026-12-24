@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
               nonce: row.nonce as string,
               keyVersion: row.key_version as string,
             })
-            if (!/^[A-Z0-9]{8,128}$/.test(code)) throw new Error('invalid_decrypted_code')
+            if (typeof code !== 'string' || code.length === 0 || code.length > 4096) throw new Error('invalid_decrypted_code')
             decrypted.push({
               deliveryId: String(row.delivery_id),
               attemptNumber: Number(row.attempt_number),
