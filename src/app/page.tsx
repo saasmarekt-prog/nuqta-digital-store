@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { localized } from '@/lib/admin'
+import PreviewCartTest from '@/app/qa-preview/PreviewCartTest'
 
 export const dynamic = 'force-dynamic'
 
@@ -126,6 +127,7 @@ export default async function Home() {
           </div>
         )}
       </section>
+      {process.env.VERCEL_ENV === 'preview' ? <PreviewCartTest /> : null}
       <footer className="store-footer"><span className="brand"><span className="brand-mark">ن</span><b>نقطة</b></span><p>تجربة رقمية أكثر وضوحاً وأناقة.</p><small>© {new Date().getFullYear()} نقطة — منصة تجارة رقمية</small></footer>
     </main>
   )
