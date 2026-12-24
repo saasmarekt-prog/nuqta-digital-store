@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { hashWalletCardCode } from '@/lib/security/wallet-card-crypto'
+import { readJsonLimited } from '@/lib/security/read-json-limited'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -19,8 +20,13 @@ export async function POST(request: NextRequest) {
   const { data: { user }, error: authError } = await session.auth.getUser()
   if (authError || !user) return json({ ok: false, error: 'unauthorized' }, 401)
 
-  let body: { code?: unknown; idempotencyKey?: unknown }
-  try { body = await request.json() as typeof body } catch { return json({ ok: false, error: 'invalid_request' }, 400) }
+  const parsed = await readJsonLimited<{ code?: unknown; idempotencyKey?: unknown }>(request, 16384)
+  if (!parsed.ok) {
+    return parsed.reason === 'payload_too_large'
+      ? json({ ok: false, error: 'request_payload_too_large' }, 413)
+      : json({ ok: false, error: 'invalid_request' }, 400)
+  }
+  const body = parsed.data
 
   if (typeof body.code !== 'string' || body.code.trim().length < 8 || body.code.length > 128 ||
       typeof body.idempotencyKey !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.idempotencyKey)) {

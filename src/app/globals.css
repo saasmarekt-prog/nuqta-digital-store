@@ -564,3 +564,300 @@ th{font-weight:700;letter-spacing:.1px}
 .reward-redeem-panel .wallet-redeem-form input:focus{border-color:var(--gold)}
 .reward-redeem-panel .wallet-redeem-form button{width:100%;margin-top:4px}
 @media(max-width:560px){.reward-rate-row{grid-template-columns:1fr}.reward-estimate{align-items:flex-start;flex-direction:column}}
+
+
+/* NUQTA NEON IDENTITY — based on the approved visual reference */
+:root{
+  color-scheme:dark;
+  --bg:#0b1730;
+  --panel:#101f3a;
+  --panel2:#142746;
+  --line:rgba(117,190,255,.16);
+  --text:#edf8ff;
+  --muted:#9aacc8;
+  --gold:#29c8c2;
+  --gold2:#75e7dc;
+  --green:#61dcb6;
+  --red:#ff8797;
+  --nuqta-blue:#2786f2;
+  --nuqta-cyan:#29d4bd;
+  --nuqta-glow:rgba(41,212,189,.22);
+}
+html{color-scheme:dark}
+body{background:var(--bg);color:var(--text)}
+.store-page{
+  color:var(--text);
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(37,105,191,.17),transparent 46%),
+    radial-gradient(ellipse at 92% 42%,rgba(31,197,183,.08),transparent 38%),
+    var(--bg);
+}
+.store-nav,.topbar{background:rgba(10,22,45,.9);border-color:var(--line);backdrop-filter:blur(16px)}
+.store-nav>div{color:#c5d8f0}
+.nav-cta{color:#8df2e6;border-color:rgba(55,211,197,.55);background:rgba(30,179,183,.08)}
+.eyebrow,.hero .eyebrow,.store-section .eyebrow{color:#5ddbd1}
+.hero{color:var(--text);background:radial-gradient(ellipse at 18% 45%,rgba(37,134,242,.12),transparent 44%)}
+.hero h1,.hero h1 em{color:#f1f8ff}
+.hero h1 em{background:linear-gradient(100deg,#48a1ff,#39dfc6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p,.muted,.block-muted,.product-tile p,.product-detail-card>p{color:var(--muted)}
+.hero-orbit{
+  color:transparent;
+  border:2px solid rgba(55,194,220,.34);
+  box-shadow:0 0 45px rgba(39,134,242,.12),inset 0 0 45px rgba(41,212,189,.07);
+}
+.hero-orbit:before,.hero-orbit:after{border-color:rgba(80,196,225,.25)}
+.primary-btn,.wallet-entry-button{
+  color:#061a32;
+  background:linear-gradient(110deg,#398cf4 0%,#28cfc1 100%);
+  box-shadow:0 8px 28px rgba(37,160,220,.2);
+}
+.primary-btn:hover,.wallet-entry-button:hover{filter:brightness(1.08);box-shadow:0 10px 32px rgba(41,212,189,.28)}
+.hero-secondary-link{color:#c9e6ff;border-color:rgba(95,175,238,.32);background:rgba(30,73,119,.18)}
+.hero-secondary-link:hover{color:#8df2e6;border-color:#37cfc2;background:rgba(35,186,184,.09)}
+.category-chip,.nuqta-card-category{color:#c5d8f0;background:#122541;border-color:var(--line)}
+.category-chip:hover,.nuqta-card-category.active{color:#83eee2;border-color:rgba(41,212,189,.5);background:rgba(41,212,189,.1)}
+.product-tile,.product-detail-card,.cart-line,.cart-summary,.panel,.stat-card,.auth-card{
+  color:var(--text);
+  background:linear-gradient(145deg,#142746,#0e1d36);
+  border:1px solid var(--line);
+  box-shadow:0 12px 34px rgba(0,0,0,.16);
+}
+.product-tile:hover,.stat-card:hover{border-color:rgba(55,211,197,.48);box-shadow:0 16px 38px rgba(0,0,0,.24),0 0 24px rgba(41,212,189,.07)}
+.product-tile h3,.panel h2,.auth-card h1,.page-heading h1{color:#f0f8ff}
+.product-symbol,.nuqta-trust-strip article>span,.nuqta-how-grid article>i{
+  color:#75e7dc;background:linear-gradient(145deg,rgba(39,134,242,.22),rgba(41,212,189,.16));
+  border:1px solid rgba(89,194,231,.17);
+}
+.product-tile small,.catalog-price,.product-detail-price strong,.cart-line-end>strong,.cart-summary-total strong,.stat-card strong{color:#72e9df}
+.empty-state,.nuqta-catalog-empty,.nuqta-how-grid article,.nuqta-trust-strip{
+  color:var(--muted);background:linear-gradient(145deg,#132644,#0e1d36);border-color:var(--line);
+}
+.empty-state h3,.nuqta-how-grid h3,.nuqta-trust-strip b{color:#edf8ff}
+.nuqta-trust-strip article+article{border-color:var(--line)}
+.nuqta-trust-strip small,.nuqta-how-grid p{color:var(--muted)}
+.nuqta-empty-orbit{color:#70e8df;border-color:rgba(41,212,189,.38);background:radial-gradient(circle,#173b5a,#10213c)}
+.store-footer{color:var(--muted);background:rgba(8,18,38,.55);border-color:var(--line)}
+.store-footer .brand{color:#edf8ff}
+.wallet-entry-card{
+  background:linear-gradient(115deg,#142b4c 0%,#102544 58%,#123b4c 100%);
+  border:1px solid rgba(75,191,220,.34);
+  box-shadow:0 20px 55px rgba(0,0,0,.22),0 0 34px rgba(41,212,189,.07);
+}
+.wallet-entry-copy h2{color:#e9fbff}
+.wallet-entry-copy p{color:#a9c0d9}
+.wallet-entry-art{
+  color:#071b35;border:1px solid rgba(149,246,233,.7);
+  background:linear-gradient(145deg,#3b92f5,#26d0bd);
+  box-shadow:0 0 35px rgba(41,212,189,.24);
+}
+.wallet-entry-glow{background:rgba(41,212,189,.18)}
+.sidebar{background:#09162e;border-color:var(--line)}
+.nav-link{color:#b5c9e2}
+.nav-link:hover{color:#82eee2;background:rgba(41,212,189,.09)}
+.nav-link svg{color:#83a9d0}
+.side-label,.stat-card span,.stat-card small{color:#8ea5c3}
+.topbar,.admin-content{color:var(--text)}
+.top-link,.panel .text-link,.text-link{color:#78e9df}
+.status-pill{color:#68e0bd;border-color:rgba(97,220,182,.3);background:rgba(97,220,182,.07)}
+.live-dot,.status-pill i{background:var(--green);box-shadow:0 0 12px rgba(97,220,182,.55)}
+.form-grid label,.auth-card label{color:#bdd0e7}
+.form-grid input,.form-grid select,.auth-card input,.wallet-redeem-form input{
+  color:#edf8ff;background:#09172e;border-color:rgba(115,176,225,.25);
+}
+.form-grid input:focus,.form-grid select:focus,.auth-card input:focus,.wallet-redeem-form input:focus{
+  border-color:#38d1c4;box-shadow:0 0 0 3px rgba(56,209,196,.12);
+}
+.form-grid select option{background:#10213c;color:#edf8ff}
+.table-wrap,.table-wrap table,.table-wrap th{background:#10213c;color:#dbeafa}
+.table-wrap{border-color:var(--line)}
+.table-wrap th{color:#9bb3d0;border-color:var(--line)}
+.table-wrap td{color:#d6e6f7;border-color:rgba(255,255,255,.06)}
+.table-wrap tbody tr:hover{background:rgba(41,212,189,.06)}
+.product-detail-option{background:#0b1b34;border-color:var(--line)}
+.cart-summary{background:linear-gradient(145deg,#173052,#10213c);border-color:rgba(41,212,189,.28)}
+.cart-summary-row,.cart-summary-total{color:#b3c8df;border-color:var(--line)}
+.secondary-btn{color:#d9efff;background:#102541;border-color:var(--line)}
+.secondary-btn:hover{color:#85eee2;border-color:#35cfc2;background:#14324c}
+.auth-wrap{background:radial-gradient(ellipse at 50% 8%,rgba(39,134,242,.19),transparent 48%),#0b1730}
+.auth-card{box-shadow:0 28px 80px rgba(0,0,0,.34)}
+.auth-card p,.auth-card small{color:var(--muted)}
+.google-btn{border-color:rgba(255,255,255,.15)}
+.tag{color:#83eee2;border-color:rgba(41,212,189,.28);background:rgba(41,212,189,.07)}
+.warning-panel{border-color:rgba(255,190,90,.3);background:linear-gradient(145deg,rgba(75,52,20,.34),#10213c)}
+.reward-redeem-panel{background:linear-gradient(135deg,rgba(39,134,242,.14),rgba(16,31,58,.98) 55%);border-color:rgba(41,212,189,.22)}
+.reward-rate-row>div{background:rgba(255,255,255,.035);border-color:var(--line)}
+.reward-rate-row strong{color:#7ce9df}
+.reward-estimate{background:rgba(97,220,182,.07);border-color:rgba(97,220,182,.22)}
+.nuqta-unavailable-note{background:#2b2630;border-color:rgba(255,190,90,.32);color:#f4d7a1}
+.nuqta-buy-disabled{background:#18304a!important;color:#9bdedb!important;border-color:rgba(41,212,189,.25)!important}
+.store-nav a:focus-visible,.store-page a:focus-visible,.store-page button:focus-visible,.admin-frame a:focus-visible,.admin-frame button:focus-visible,.store-page input:focus-visible,.store-page select:focus-visible{outline:3px solid rgba(65,211,207,.55);outline-offset:3px}
+
+/* Recreate the reference's blue-to-turquoise circuit emblem in the existing wordmark slot */
+.brand-mark{
+  position:relative;display:inline-grid;place-items:center;flex:0 0 46px;
+  width:46px;height:46px;border-radius:50%;font-size:0!important;
+  color:transparent!important;background:transparent!important;box-shadow:none!important;
+}
+.brand-mark:before{
+  content:"";position:absolute;top:0;left:calc(50% - 8px);width:16px;height:16px;
+  border:3px solid #b9fff5;border-radius:50%;
+  background:linear-gradient(135deg,#2786f2,#29d4bd);
+  box-shadow:0 0 15px rgba(41,212,189,.55);
+}
+.brand-mark:after{
+  content:"";position:absolute;left:5px;right:5px;bottom:1px;height:27px;
+  border:5px solid transparent;border-bottom-color:#39d5d0;
+  border-left-color:#398ff1;border-right-color:#29cbbd;
+  border-radius:0 0 28px 28px;
+  filter:drop-shadow(0 0 5px rgba(41,212,189,.32));
+}
+.brand{gap:10px}
+.brand>b{color:#eef8ff}
+.hero-orbit{font-size:0}
+.hero-orbit:after{border-style:solid}
+@media(max-width:680px){
+  .brand-mark{flex-basis:40px;width:40px;height:40px}
+  .brand-mark:before{width:13px;height:13px;left:calc(50% - 6.5px)}
+  .brand-mark:after{left:4px;right:4px;height:23px;border-width:4px}
+}
+
+
+/* Final auth-page override: keep login/signup/recovery aligned with Nuqta neon theme.
+   These rules intentionally come last to supersede legacy light auth styles above. */
+.auth-wrap{
+  color:var(--text)!important;
+  background:
+    radial-gradient(ellipse at 50% 8%,rgba(39,134,242,.2),transparent 46%),
+    radial-gradient(ellipse at 88% 78%,rgba(41,212,189,.09),transparent 38%),
+    #0b1730!important;
+}
+.auth-card{
+  color:#edf8ff!important;
+  background:linear-gradient(145deg,#142746 0%,#0e1d36 100%)!important;
+  border:1px solid rgba(117,190,255,.2)!important;
+  box-shadow:0 28px 80px rgba(0,0,0,.38),0 0 34px rgba(41,212,189,.06)!important;
+}
+.auth-card h1{color:#f0f8ff!important}
+.auth-card p,.auth-card small{color:#9aacc8!important}
+.auth-card label{color:#bdd0e7!important}
+.auth-card input{
+  color:#edf8ff!important;
+  color-scheme:dark!important;
+  background:#09172e!important;
+  border:1px solid rgba(115,176,225,.25)!important;
+}
+.auth-card input::placeholder{color:#7188a7}
+.auth-card input:focus{
+  border-color:#38d1c4!important;
+  box-shadow:0 0 0 3px rgba(56,209,196,.12)!important;
+}
+.auth-card small a,.auth-forgot a{color:#78e9df!important}
+.auth-divider{color:#8fa8c5!important}
+.auth-divider:before,.auth-divider:after{background:rgba(117,190,255,.16)!important}
+.auth-card .brand>b{color:#eef8ff!important}
+.auth-card .brand-mark{filter:drop-shadow(0 0 9px rgba(41,212,189,.2))}
+.auth-card .google-btn{
+  color:#202938!important;
+  background:#fff!important;
+  border-color:rgba(255,255,255,.28)!important;
+}
+.auth-card .error-text{color:#ff9aa8!important}
+.auth-card .notice-text{color:#70e5bb!important}
+
+
+/* Account and authenticated customer pages — final Nuqta dark palette overrides */
+.store-page .store-nav,
+.store-page .topbar{
+  color:#edf8ff!important;
+  background:rgba(10,22,45,.96)!important;
+  border-color:rgba(117,190,255,.16)!important;
+}
+.store-page .store-nav>div,
+.store-page .store-nav a:not(.brand){color:#c5d8f0!important}
+.store-page .store-nav a:not(.brand):hover{color:#75e7dc!important}
+.store-page .brand>b,.store-page .store-footer .brand{color:#edf8ff!important}
+.store-page .brand-mark{
+  color:transparent!important;background:transparent!important;
+  border-color:transparent!important;box-shadow:none!important;
+}
+.store-page .store-section{color:#edf8ff!important}
+.store-page .section-head h1,
+.store-page .section-head h2,
+.store-page .panel h2,
+.store-page .panel h3,
+.store-page .empty-state h3{color:#f0f8ff!important}
+.store-page .panel,
+.store-page .panel-grid>.panel,
+.store-page .store-section>.panel{
+  color:#edf8ff!important;
+  background:linear-gradient(145deg,#142746 0%,#0e1d36 100%)!important;
+  border:1px solid rgba(117,190,255,.18)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.2),0 0 22px rgba(41,212,189,.035)!important;
+}
+.store-page .panel p,
+.store-page .panel .block-muted,
+.store-page .section-head .muted,
+.store-page .muted{color:#9aacc8!important}
+.store-page .eyebrow{color:#5ddbd1!important}
+.store-page .text-link,
+.store-page .panel .text-link,
+.store-page .auth-forgot a,
+.store-page .auth-card small a{color:#78e9df!important}
+.store-page .text-link:hover,
+.store-page .panel .text-link:hover{color:#b1fff3!important}
+.store-page .form-grid label{color:#bdd0e7!important}
+.store-page .form-grid input,
+.store-page .form-grid select,
+.store-page .form-grid textarea,
+.store-page input:not([type=checkbox]):not([type=radio]){
+  color:#edf8ff!important;
+  background:#09172e!important;
+  border-color:rgba(115,176,225,.25)!important;
+}
+.store-page .form-grid input:focus,
+.store-page .form-grid select:focus,
+.store-page input:focus{
+  border-color:#38d1c4!important;
+  box-shadow:0 0 0 3px rgba(56,209,196,.12)!important;
+}
+.store-page .table-wrap{
+  color:#dbeafa!important;
+  background:#10213c!important;
+  border-color:rgba(117,190,255,.18)!important;
+}
+.store-page .table-wrap table{background:transparent!important}
+.store-page .table-wrap th{
+  color:#9bb3d0!important;background:#142746!important;
+  border-color:rgba(117,190,255,.16)!important;
+}
+.store-page .table-wrap td{
+  color:#d6e6f7!important;border-color:rgba(255,255,255,.07)!important;
+}
+.store-page .table-wrap tbody tr:hover{background:rgba(41,212,189,.06)!important}
+.store-page .empty-state{
+  color:#9aacc8!important;
+  background:linear-gradient(145deg,#132644,#0e1d36)!important;
+  border-color:rgba(117,190,255,.2)!important;
+}
+.store-page .empty-state span{color:#75e7dc!important}
+.store-page .primary-btn{
+  color:#061a32!important;
+  background:linear-gradient(110deg,#398cf4 0%,#28cfc1 100%)!important;
+  border:0!important;
+}
+.store-page .secondary-btn{
+  color:#d9efff!important;background:#102541!important;
+  border-color:rgba(117,190,255,.2)!important;
+}
+.store-page .store-footer{
+  color:#9aacc8!important;background:rgba(8,18,38,.72)!important;
+  border-color:rgba(117,190,255,.16)!important;
+}
+.store-page .store-footer p,
+.store-page .store-footer small{color:#9aacc8!important}
+.store-page .success-text{color:#70e5bb!important}
+.store-page .error-text{color:#ff9aa8!important}
+.store-page .warning-panel{
+  color:#f0f8ff!important;background:linear-gradient(145deg,#26324a,#10213c)!important;
+  border-color:rgba(255,190,90,.25)!important;
+}

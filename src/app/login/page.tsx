@@ -22,7 +22,7 @@ export default function LoginPage() {
       setBusy(false)
       return
     }
-    window.location.href = '/account'
+    window.location.replace(new URL('/account', window.location.origin).toString())
   }
 
   async function signInWithGoogle() {

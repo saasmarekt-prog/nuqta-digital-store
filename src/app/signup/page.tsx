@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { getSiteUrl } from '@/lib/site-url'
 import Link from 'next/link'
 
 export default function SignupPage() {
@@ -23,7 +22,7 @@ export default function SignupPage() {
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { display_name: name.trim() }, emailRedirectTo: `${getSiteUrl()}/auth/callback?next=/account` },
+      options: { data: { display_name: name.trim() }, emailRedirectTo: `${window.location.origin}/auth/callback?next=/account` },
     })
     if (error) setError('تعذر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.')
     else setMessage('تم إرسال رسالة تأكيد إلى بريدك الإلكتروني إذا كان تأكيد البريد مفعلاً.')
@@ -36,7 +35,7 @@ export default function SignupPage() {
     const supabase = createClient()
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${getSiteUrl()}/auth/callback?next=/account` },
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=/account` },
     })
     if (error) {
       setError('تعذر بدء التسجيل عبر Google. تحقق من تفعيل مزود Google في إعدادات المنصة.')
