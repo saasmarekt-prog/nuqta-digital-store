@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { timingSafeEqual } from 'node:crypto'
 import { createServiceClient } from '@/lib/supabase/service'
 import { decryptWalletCardCode } from '@/lib/security/wallet-card-crypto'
 
@@ -22,7 +23,7 @@ function authorized(request: NextRequest) {
   // Constant-time comparison without exposing the configured secret.
   const a = Buffer.from(authorization)
   const b = Buffer.from(expected)
-  return a.length === b.length && require('node:crypto').timingSafeEqual(a, b)
+  return a.length === b.length && timingSafeEqual(a, b)
 }
 
 export async function GET(request: NextRequest) {
