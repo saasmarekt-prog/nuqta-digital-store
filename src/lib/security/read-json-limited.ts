@@ -15,7 +15,9 @@ export async function readJsonLimited<T>(request: Request, maxBytes: number): Pr
       if (done) break
       total += value.byteLength
       if (total > maxBytes) {
-        await reader.cancel()
+        // Cancellation is best-effort: a stream may already be errored or closed.
+        // Do not let a cancellation failure downgrade an oversized body to invalid JSON.
+        try { await reader.cancel() } catch { /* ignore cancellation errors */ }
         return { ok: false, reason: 'payload_too_large' }
       }
       chunks.push(value)
