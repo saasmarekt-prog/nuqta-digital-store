@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto'
 import { createClient as createSessionClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { encryptWalletCardCode, hashWalletCardCode } from '@/lib/security/wallet-card-crypto'
+import { readJsonLimited } from '@/lib/security/read-json-limited'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -47,12 +48,9 @@ export async function POST(request: NextRequest) {
     return json({ ok: false, error: 'wallet_card_security_not_configured' }, 503)
   }
 
-  let body: IssueRequest
-  try {
-    body = await request.json() as IssueRequest
-  } catch {
-    return json({ ok: false, error: 'invalid_request_body' }, 400)
-  }
+  const parsed = await readJsonLimited<IssueRequest>(request, 16 * 1024)
+  if (!parsed.ok) return json({ ok: false, error: parsed.reason === 'payload_too_large' ? 'payload_too_large' : 'invalid_request_body' }, parsed.reason === 'payload_too_large' ? 413 : 400)
+  const body = parsed.data
 
   const amountText = typeof body.amount === 'string' || typeof body.amount === 'number'
     ? String(body.amount).trim()
