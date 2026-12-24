@@ -34,7 +34,11 @@ export async function readJsonLimited<T>(request: Request, maxBytes: number): Pr
   }
 
   try {
-    return { ok: true, data: JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as T }
+    const parsed: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ok: false, reason: 'invalid_json' }
+    }
+    return { ok: true, data: parsed as T }
   } catch {
     return { ok: false, reason: 'invalid_json' }
   }
