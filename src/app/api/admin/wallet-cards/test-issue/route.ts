@@ -18,6 +18,10 @@ function makeCardCode() {
 }
 
 export async function POST(request: NextRequest) {
+  // Test wallet-card issuance is restricted to explicitly enabled Preview deployments.
+  if (process.env.VERCEL_ENV !== 'preview' || process.env.MOCK_PAYMENT_ENABLED !== 'true') {
+    return json({ ok: false, error: 'preview_only' }, 404)
+  }
   const origin = request.headers.get('origin')
   if (origin && origin !== request.nextUrl.origin) return json({ ok: false, error: 'invalid_origin' }, 403)
   if (request.headers.get('sec-fetch-site') === 'cross-site') return json({ ok: false, error: 'invalid_origin' }, 403)
