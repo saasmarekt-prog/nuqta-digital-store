@@ -33,8 +33,8 @@ export async function POST(request: NextRequest) {
   const { data: isAdmin, error: adminError } = await session.rpc('current_user_is_admin')
   if (adminError || isAdmin !== true) return json({ ok: false, error: 'forbidden' }, 403)
 
-  const encryptionKey = process.env.WALLET_CARD_ENCRYPTION_KEY?.trim() ?? ''
-  const hmacKey = process.env.WALLET_CARD_HMAC_SECRET?.trim() ?? ''
+  const encryptionKey = process.env.GIFT_CARD_ENCRYPTION_KEY?.trim() ?? ''
+  const hmacKey = process.env.GIFT_CARD_HMAC_SECRET?.trim() ?? ''
   if (!/^[0-9a-fA-F]{64}$/.test(encryptionKey) || !/^[0-9a-fA-F]{64}$/.test(hmacKey)) {
     return json({ ok: false, error: 'digital_card_crypto_not_configured' }, 503)
   }
