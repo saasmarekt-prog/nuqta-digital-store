@@ -974,12 +974,3 @@ body{background:var(--bg);color:var(--text)}
 .wallet-topup-stack{gap:18px}
 .wallet-topup-stack>.panel,.wallet-topup-stack>section{min-width:0}
 
-
-/* Lightweight route transition feedback */
-.route-loading{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;background:linear-gradient(180deg,#fff 0%,#f5f7fb 100%);color:#17263b}
-.route-loading-brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700}
-.route-loading-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#e5c987,#c69a4c);color:#17263b;font-size:23px}
-.route-loading-spinner{width:25px;height:25px;border:2px solid #e8dfcb;border-top-color:#b88a35;border-radius:50%;animation:nuqta-route-spin .75s linear infinite}
-.route-loading p{margin:0;color:#66758a;font-size:12px}
-@keyframes nuqta-route-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.route-loading-spinner{animation:none}}
