@@ -2,6 +2,7 @@ import { requireAdmin } from '@/lib/admin'
 import { BatchForm } from '@/components/Forms'
 import { PreviewInventorySeeder } from '@/components/PreviewInventorySeeder'
 import { PreviewInventoryImporter } from '@/components/PreviewInventoryImporter'
+import { PreviewInventoryApproval } from '@/components/PreviewInventoryApproval'
 
 export default async function InventoryPage({
   searchParams,
@@ -26,6 +27,11 @@ export default async function InventoryPage({
       batch.metadata?.purpose === 'QA_ONLY'
     )
     .map((batch) => ({ id: batch.id, batch_reference: batch.batch_reference }))
+
+  const previewQaBatchId = previewImportBatches[0]?.id ?? ''
+  const previewQuarantineCards = (cards ?? [])
+    .filter((card) => card.batch_id === previewQaBatchId && card.status === 'quarantined')
+    .map((card) => ({ id: card.id, code_last4: card.code_last4 ?? '----', status: card.status }))
 
   return (
     <>
@@ -69,6 +75,7 @@ export default async function InventoryPage({
       {process.env.VERCEL_ENV === 'preview' && (
         <>
           <PreviewInventoryImporter batches={previewImportBatches} />
+          <PreviewInventoryApproval batchId={previewQaBatchId} cards={previewQuarantineCards} />
           <PreviewInventorySeeder />
         </>
       )}
