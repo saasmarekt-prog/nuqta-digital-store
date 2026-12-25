@@ -76,7 +76,7 @@ export default async function AccountPage({ searchParams }: { searchParams?: Pro
           <div className="section-head"><div><span className="eyebrow">INVITE & EARN</span><h2>ادعُ أصدقاءك واكسب نقاطاً</h2><p>شارك رابطك. تسجل الدعوة بعد إنشاء الحساب، وتُمنح المكافآت بعد أول طلب مؤهل مكتمل.</p></div></div>
           <div className="referral-code-display"><small>رمز دعوتك</small><strong>{referralCode || 'غير متاح حالياً'}</strong></div>
           {referralCode ? <ReferralShare code={referralCode} /> : null}
-          {params.referral === 'claimed' ? <p className="success-text" role="status">تم تسجيل رمز الدعوة بنجاح. ستُحتسب المكافأة بعد أول طلب مؤهل.</p> : null}
+          {params.referral === 'claimed' ? <div className="referral-success-toast" role="status"><span aria-hidden="true">✓</span><div><strong>تم تسجيل الدعوة بنجاح!</strong><small>شكراً لمشاركتك نقطة. ستُحتسب المكافأة بعد أول طلب مؤهل مكتمل.</small></div></div> : null}
           {params.referral_error === 'invalid' ? <p className="error-text" role="alert">صيغة رمز الدعوة غير صحيحة.</p> : null}
           {params.referral_error === 'disabled' ? <p className="error-text" role="alert">برنامج الإحالات غير مفعّل حالياً.</p> : null}
           {params.referral_error === 'self' ? <p className="error-text" role="alert">لا يمكنك استخدام رمز الدعوة الخاص بك.</p> : null}
