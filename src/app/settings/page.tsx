@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { signOutUser } from '@/app/account/actions'
+import CustomerNavigation from '@/components/CustomerNavigation'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,10 +13,7 @@ export default async function SettingsPage() {
   const { data: profile } = await supabase.from('profiles').select('display_name,locale,account_status').eq('id', user.id).maybeSingle()
 
   return <main className="store-page" dir="rtl">
-    <nav className="store-nav">
-      <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
-      <div><Link href="/">المتجر</Link><Link href="/account">حسابي</Link><Link href="/wallet">المحفظة</Link></div>
-    </nav>
+    <CustomerNavigation active="account" authenticated />
     <section className="store-section">
       <div className="section-head"><div><span className="eyebrow">ACCOUNT PREFERENCES</span><h1>الإعدادات</h1></div></div>
       <div className="panel-grid">

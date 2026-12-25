@@ -16,19 +16,21 @@ export default async function PaymentReturnPage({ searchParams }: { searchParams
   const data = Array.isArray(statusRows) ? statusRows[0] : statusRows
   const paid = data?.status === 'succeeded' && data?.order_status === 'paid'
   const manualReview = data?.status === 'succeeded' && data?.order_status !== 'paid'
-  const settled = data?.status === 'succeeded' || data?.status === 'failed'
+  const settled = ['succeeded', 'failed', 'cancelled'].includes(data?.status ?? '')
+  const rejected = data?.status === 'failed' || data?.status === 'cancelled'
   return <main className="store-page" dir="rtl">
     <PaymentReturnCleanup settled={settled} />
     <section className="store-section">
-      <div className="panel">
+      <div className={`transaction-result ${paid ? 'transaction-success' : rejected ? 'transaction-failed' : ''}`}>
+        <div className="transaction-result-icon" aria-hidden="true">{paid ? '✓' : manualReview ? '◷' : rejected ? '!' : '…'}</div>
         <span className="eyebrow">PAYMENT STATUS</span>
-        <h1>{paid ? 'تم تأكيد طلبك' : manualReview ? 'تم استلام الدفع والطلب قيد المراجعة' : data?.status === 'failed' ? 'لم تكتمل عملية الدفع' : 'جارٍ التحقق من الدفع'}</h1>
+        <h1>{paid ? 'تم تأكيد طلبك' : manualReview ? 'تم استلام الدفع والطلب قيد المراجعة' : rejected ? 'لم تكتمل عملية الدفع' : 'جارٍ التحقق من الدفع'}</h1>
         <p>{paid
           ? 'تم التحقق من العملية وتأكيد طلبك. ستظهر تفاصيل الطلب في حسابك.'
           : manualReview
             ? 'تم تأكيد استلام المبلغ، لكن تعذر تأكيد المخزون تلقائياً. لن يُسلّم المنتج حتى تتم مراجعة الطلب من فريق نقطة.'
-            : data?.status === 'failed'
-              ? 'لم تكتمل عملية الدفع، ولم يتم تأكيد الطلب. يمكنك العودة إلى المتجر والمحاولة من جديد.'
+            : rejected
+              ? 'تم تسجيل نتيجة الاختبار كعملية غير مكتملة، وأُطلق حجز المخزون. يمكنك العودة إلى المتجر وبدء طلب جديد.'
               : 'لم يصل تأكيد نهائي بعد. حدّث الصفحة بعد قليل لمراجعة الحالة. لا تعتمد صفحة الرجوع وحدها كإثبات للدفع.'}</p>
         <div className="checkout-actions">
           <Link className="primary-btn" href="/account">الذهاب إلى حسابي</Link>

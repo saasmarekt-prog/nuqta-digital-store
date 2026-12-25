@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { readJsonLimited } from '@/lib/security/read-json-limited'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -17,8 +18,9 @@ export async function POST(request: NextRequest) {
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   if (authError || !user) return json({ ok: false, error: 'unauthorized' }, 401)
 
-  let body: { points?: unknown; requestId?: unknown }
-  try { body = await request.json() as typeof body } catch { return json({ ok: false, error: 'invalid_request' }, 400) }
+  const parsed = await readJsonLimited<{ points?: unknown; requestId?: unknown }>(request, 8 * 1024)
+  if (!parsed.ok) return json({ ok: false, error: parsed.reason === 'payload_too_large' ? 'payload_too_large' : 'invalid_request' }, parsed.reason === 'payload_too_large' ? 413 : 400)
+  const body = parsed.data
 
   if (typeof body.points !== 'number' || !Number.isSafeInteger(body.points) ||
       body.points < 500 || body.points > 2147483647 ||

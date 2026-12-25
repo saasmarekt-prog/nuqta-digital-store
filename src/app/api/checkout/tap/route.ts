@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
+import { readJsonLimited } from '@/lib/security/read-json-limited'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -31,7 +32,13 @@ export async function POST(request: NextRequest) {
   if (!idempotencyKey || !/^[A-Za-z0-9_-]{16,100}$/.test(idempotencyKey)) {
     return json({ ok: false, error: 'idempotency_key_required' }, 400)
   }
-  const body = await request.json().catch(() => null) as { attemptKey?: unknown } | null
+  const parsed = await readJsonLimited<{ attemptKey?: unknown }>(request, 16384)
+  if (!parsed.ok) {
+    return parsed.reason === 'payload_too_large'
+      ? json({ ok: false, error: 'request_payload_too_large' }, 413)
+      : json({ ok: false, error: 'invalid_request' }, 400)
+  }
+  const body = parsed.data
   if (typeof body?.attemptKey !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.attemptKey)) {
     return json({ ok: false, error: 'payment_attempt_key_required' }, 400)
   }
