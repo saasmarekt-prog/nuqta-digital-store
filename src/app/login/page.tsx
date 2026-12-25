@@ -31,7 +31,17 @@ export default function LoginPage() {
     }
     const referralCode = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase()
     if (referralCode && /^[A-F0-9]{12}$/.test(referralCode)) {
-      window.location.replace(new URL('/auth/callback?next=/account&ref=' + encodeURIComponent(referralCode), window.location.origin).toString())
+      const { error: referralError } = await supabase.rpc('claim_referral_code', { p_code: referralCode })
+      if (referralError) {
+        const message = referralError.message || ''
+        const reason = message.includes('referral_program_disabled') ? 'disabled'
+          : message.includes('self_referral_not_allowed') ? 'self'
+          : message.includes('referral_already_claimed') ? 'claimed'
+          : message.includes('invalid_referral_code') ? 'invalid' : 'notfound'
+        window.location.replace('/account?referral_error=' + reason)
+        return
+      }
+      window.location.replace('/account?referral=claimed')
       return
     }
     window.location.replace(new URL('/account', window.location.origin).toString())
