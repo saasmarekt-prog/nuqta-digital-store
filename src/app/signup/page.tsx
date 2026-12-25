@@ -42,7 +42,7 @@ export default function SignupPage() {
     } else if (data.session && referralCode) {
       const { error: referralError } = await supabase.rpc('claim_referral_code', { p_code: referralCode })
       setMessage(referralError ? 'تم إنشاء الحساب، لكن تعذر تسجيل الدعوة. يمكنك إدخال الرمز من صفحة حسابك.' : 'تم إنشاء الحساب وتسجيل الدعوة بنجاح.')
-      if (!referralError) window.location.assign('/account?referral=claimed')
+      if (!referralError) window.location.assign('/account?tab=rewards&referral=claimed')
     } else {
       setMessage('تم إرسال رسالة تأكيد إلى بريدك الإلكتروني إذا كان تأكيد البريد مفعلاً.')
     }
