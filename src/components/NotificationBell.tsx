@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
+import type { MouseEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 
@@ -68,7 +69,7 @@ export default function NotificationBell({ userId, initialCount }: { userId: str
     setLoading(false)
   }
 
-  const openNotice = async (event: React.MouseEvent<HTMLAnchorElement>, notice: Notice) => {
+  const openNotice = async (event: MouseEvent<HTMLAnchorElement>, notice: Notice) => {
     event.preventDefault()
     if (!notice.read_at) {
       const supabase = createClient()
