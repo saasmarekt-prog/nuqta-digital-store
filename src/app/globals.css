@@ -1059,3 +1059,13 @@ body{background:var(--bg);color:var(--text)}
 .notification-dot{position:absolute;top:18px;left:18px;width:7px;height:7px;border-radius:50%;background:var(--green)}
 .notification-card.read .notification-dot{display:none}
 @media(max-width:680px){.affiliate-stats{grid-template-columns:1fr}.notification-card{padding:14px;gap:10px}.notification-meta{flex-direction:column}.affiliate-code strong{font-size:23px}}
+
+/* Live unread notification counter */
+.customer-tab,.customer-mobile-tab{position:relative}
+.notification-count-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#e75d66;color:#fff;font-size:10px;font-weight:900;line-height:1;direction:ltr;box-shadow:0 0 0 2px #0b1930}
+.customer-mobile-tab .notification-count-badge{position:absolute;top:2px;right:calc(50% - 25px);min-width:16px;height:16px;font-size:9px;box-shadow:0 0 0 2px #081327}
+.notification-page .section-head{align-items:center}
+.notification-card{transition:border-color .18s,background .18s,transform .18s}
+.notification-card:hover{border-color:#d8b46a88;transform:translateY(-1px)}
+.notification-content time{white-space:nowrap}
+@media(max-width:680px){.notification-meta{flex-wrap:wrap}.notification-content time{font-size:9px}.notification-count-badge{min-width:16px;height:16px}}
