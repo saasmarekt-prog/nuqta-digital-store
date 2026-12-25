@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { createServiceClient } from '@/lib/supabase/service'
 import UnavailableAction from '@/components/UnavailableAction'
+import CustomerNavigation from '@/components/CustomerNavigation'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,10 +36,7 @@ export default async function NuqtaCardsPage() {
   const availableCount = cards.filter((card) => card.status === 'sold').length
 
   return <main className="store-page nuqta-cards-page" dir="rtl">
-    <nav className="store-nav">
-      <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
-      <div><Link href="/">المتجر</Link><Link href="/cart">السلة</Link><Link href="/wallet">محفظتي</Link></div>
-    </nav>
+    <CustomerNavigation active="store" />
     <section className="nuqta-cards-hero">
       <div className="nuqta-cards-hero-copy">
         <span className="eyebrow">NUQTA EXCLUSIVE · DIGITAL GIFT CARDS</span>
