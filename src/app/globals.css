@@ -1052,3 +1052,5 @@ body{background:var(--bg);color:var(--text)}
 .notification-dot{position:absolute;top:18px;left:18px;width:7px;height:7px;border-radius:50%;background:var(--green)}
 .notification-card.read .notification-dot{display:none}
 @media(max-width:680px){.notification-card{padding:14px;gap:10px}.notification-meta{flex-wrap:wrap}.notification-meta time{font-size:9px}.notification-count-badge{min-width:16px;height:16px}}
+
+@media(max-width:760px){.customer-mobile-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}}
