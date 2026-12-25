@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 type CustomerNavigationProps = {
-  active: 'store' | 'orders' | 'wallet' | 'cart' | 'account'
+  active: 'store' | 'orders' | 'wallet' | 'cart' | 'account' | 'notifications'
   authenticated?: boolean
   isAdmin?: boolean
 }
