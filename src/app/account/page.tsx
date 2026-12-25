@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { claimReferralCode, signOutUser } from '@/app/account/actions'
+import ReferralShare from '@/components/ReferralShare'
 
 const statusLabels: Record<string,string> = {
   pending: 'قيد الانتظار', awaiting_payment: 'بانتظار الدفع', paid: 'مدفوع',
@@ -44,6 +45,7 @@ export default async function AccountPage({ searchParams }: { searchParams?: Pro
         <div className="section-head"><div><span className="eyebrow">INVITE & EARN</span><h2>ادعُ أصدقاءك واكسب نقاطاً</h2></div></div>
         <p>رمز دعوتك الخاص:</p>
         <p><code style={{fontSize:22,letterSpacing:3,fontWeight:700}}>{referralCode || 'غير متاح حالياً'}</code></p>
+        {referralCode ? <ReferralShare code={referralCode} /> : null}
         <p className="block-muted">شارك الرمز مع صديقك. بعد تسجيله، يدخل الرمز في حسابه. تُمنح المكافأتان بعد إتمام أول طلب مؤهل، إذا كان البرنامج مفعّلاً.</p>
         {params.referral === 'claimed' ? <p className="success-text">تم تسجيل رمز الدعوة بنجاح. ستُحتسب المكافأة بعد أول طلب مؤهل.</p> : null}
         {params.referral_error === 'invalid' ? <p className="error-text">صيغة رمز الدعوة غير صحيحة.</p> : null}
