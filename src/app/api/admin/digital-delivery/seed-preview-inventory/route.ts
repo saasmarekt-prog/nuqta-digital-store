@@ -58,8 +58,8 @@ export async function POST(request: NextRequest) {
     return {
       codeHmac: hashWalletCardCode(code),
       codeLast4: code.slice(-4),
-      ciphertextHex: encrypted.ciphertext.replace(/^\\\\x/, ''),
-      nonceHex: encrypted.nonce.replace(/^\\\\x/, ''),
+      ciphertextHex: encrypted.ciphertext.replace(/^\\x/, ''),
+      nonceHex: encrypted.nonce.replace(/^\\x/, ''),
       keyVersion: encrypted.keyVersion,
     }
   })
