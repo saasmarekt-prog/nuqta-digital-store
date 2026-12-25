@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { claimReferralCode, signOutUser } from '@/app/account/actions'
 import ReferralShare from '@/components/ReferralShare'
+import CustomerNavigation from '@/components/CustomerNavigation'
 
 const statusLabels: Record<string,string> = {
   pending: 'قيد الانتظار', awaiting_payment: 'بانتظار الدفع', paid: 'مدفوع',
@@ -28,10 +29,7 @@ export default async function AccountPage({ searchParams }: { searchParams?: Pro
   ])
 
   return <main className="store-page" dir="rtl">
-    <nav className="store-nav">
-      <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
-      <div><Link href="/">المتجر</Link><Link href="/wallet">المحفظة</Link><Link href="/settings">الإعدادات</Link><form action={signOutUser} style={{display:"inline"}}><button type="submit" className="text-link" style={{background:"none",border:0,cursor:"pointer"}}>تسجيل الخروج</button></form></div>
-    </nav>
+    <CustomerNavigation active="account" authenticated />
     <section className="store-section">
       <div className="section-head"><div><span className="eyebrow">CUSTOMER ACCOUNT</span><h1>حسابي</h1></div><span className="muted">{user.email}</span></div>
       <div className="panel-grid">
