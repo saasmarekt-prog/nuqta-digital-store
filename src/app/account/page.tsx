@@ -39,7 +39,7 @@ export default async function AccountPage({ searchParams }: { searchParams?: Pro
   ])
 
   return <main className="store-page" dir="rtl">
-    <CustomerNavigation active="account" authenticated />
+    <CustomerNavigation active={activeTab === 'orders' ? 'orders' : 'account'} authenticated />
     <section className="store-section account-workspace">
       <div className="account-welcome">
         <div><span className="eyebrow">YOUR NUQTA SPACE</span><h1>أهلاً بك، {profile?.display_name || 'في نقطة'}</h1><p>كل ما تحتاجه لحسابك وطلباتك ومكافآتك في مكان واحد.</p></div>
