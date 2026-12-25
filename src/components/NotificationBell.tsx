@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 
 type Notice = {
@@ -20,6 +21,7 @@ export default function NotificationBell({ userId, initialCount }: { userId: str
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const router = useRouter()
 
   useEffect(() => {
     const supabase = createClient()
@@ -66,7 +68,8 @@ export default function NotificationBell({ userId, initialCount }: { userId: str
     setLoading(false)
   }
 
-  const openNotice = async (notice: Notice) => {
+  const openNotice = async (event: React.MouseEvent<HTMLAnchorElement>, notice: Notice) => {
+    event.preventDefault()
     if (!notice.read_at) {
       const supabase = createClient()
       const { error } = await supabase.from('notifications').update({ read_at: new Date().toISOString() })
@@ -77,6 +80,7 @@ export default function NotificationBell({ userId, initialCount }: { userId: str
       }
     }
     setOpen(false)
+    router.push(notice.action_url || '/notifications')
   }
 
   const markAll = async () => {
@@ -103,7 +107,7 @@ export default function NotificationBell({ userId, initialCount }: { userId: str
         </div>
         {loading ? <p className="notification-bell-empty">جارٍ تحميل الإشعارات…</p> : items.length ? <div className="notification-bell-list">
           {items.map(item => <Link key={item.id} href={item.action_url || '/notifications'} className={item.read_at ? 'notification-bell-item' : 'notification-bell-item unread'}
-            onClick={() => { void openNotice(item) }}>
+            onClick={(event) => { void openNotice(event, item) }}>
             <span className="notification-bell-item-icon">{item.category === 'order' ? '▤' : item.category === 'wallet' ? '◈' : item.category === 'security' ? '⌑' : '✦'}</span>
             <span className="notification-bell-item-copy"><strong>{item.title}</strong><small>{item.body}</small><time>{new Date(item.created_at).toLocaleString('ar-SA')}</time></span>
             {!item.read_at ? <i aria-label="غير مقروء"/> : null}
