@@ -21,7 +21,8 @@ export default async function PaymentReturnPage({ searchParams }: { searchParams
   return <main className="store-page" dir="rtl">
     <PaymentReturnCleanup settled={settled} />
     <section className="store-section">
-      <div className="panel">
+      <div className={`transaction-result ${paid ? 'transaction-success' : rejected ? 'transaction-failed' : ''}`}>
+        <div className="transaction-result-icon" aria-hidden="true">{paid ? '✓' : manualReview ? '◷' : rejected ? '!' : '…'}</div>
         <span className="eyebrow">PAYMENT STATUS</span>
         <h1>{paid ? 'تم تأكيد طلبك' : manualReview ? 'تم استلام الدفع والطلب قيد المراجعة' : rejected ? 'لم تكتمل عملية الدفع' : 'جارٍ التحقق من الدفع'}</h1>
         <p>{paid
