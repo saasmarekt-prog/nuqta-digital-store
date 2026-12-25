@@ -25,6 +25,14 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
+      if (/^[A-F0-9]{10}$/.test(affiliateCode)) {
+        const { error: affiliateError } = await supabase.rpc('claim_affiliate_referral', { p_code: affiliateCode })
+        if (affiliateError) {
+          const target = new URL(next, origin)
+          target.searchParams.set('affiliate_error', affiliateError.message.includes('self_referral') ? 'self' : affiliateError.message.includes('already_exists') ? 'claimed' : 'invalid')
+          return NextResponse.redirect(target)
+        }
+      }
       if (/^[A-F0-9]{12}$/.test(referralCode)) {
         const { data: { user } } = await supabase.auth.getUser()
         if (user) {
@@ -38,14 +46,6 @@ export async function GET(request: NextRequest) {
           const target = new URL(next, origin)
           target.searchParams.set('tab', 'rewards')
           target.searchParams.set('referral', 'claimed')
-          return NextResponse.redirect(target)
-        }
-      }
-      if (/^[A-F0-9]{10}$/.test(affiliateCode)) {
-        const { error: affiliateError } = await supabase.rpc('claim_affiliate_referral', { p_code: affiliateCode })
-        if (affiliateError) {
-          const target = new URL(next, origin)
-          target.searchParams.set('affiliate_error', affiliateError.message.includes('self_referral') ? 'self' : affiliateError.message.includes('already_exists') ? 'claimed' : 'invalid')
           return NextResponse.redirect(target)
         }
       }
