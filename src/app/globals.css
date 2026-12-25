@@ -974,3 +974,56 @@ body{background:var(--bg);color:var(--text)}
 .wallet-topup-stack{gap:18px}
 .wallet-topup-stack>.panel,.wallet-topup-stack>section{min-width:0}
 
+
+
+/* Premium digital delivery experience */
+.delivery-experience{margin-top:22px}
+.delivery-intro{text-align:center;padding:clamp(24px,5vw,46px);background:radial-gradient(circle at 50% 0%,#f2dfb555,transparent 48%),#fff;border-color:#e7d7b5}
+.delivery-intro-icon{width:66px;height:66px;margin:0 auto 18px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(145deg,#f4e4bf,#d5ae63);color:#76531d;font-size:34px;box-shadow:0 12px 30px #b88a3528}
+.delivery-intro h2,.delivery-celebration h2{margin:8px 0;font-size:clamp(22px,4vw,30px);color:#17263b}
+.delivery-intro p,.delivery-celebration p{max-width:530px;margin:0 auto 20px;color:#66758a;font-size:13px;line-height:2}
+.delivery-intro small{display:block;margin-top:13px;color:#8290a2;font-size:10px}
+.delivery-celebration{position:relative;overflow:hidden;text-align:center;padding:30px 20px 25px;border:1px solid #e9dfca;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#f2dfb877,transparent 65%),#fff}
+.delivery-celebration:before,.delivery-celebration:after{content:'✦';position:absolute;color:#d4ad62;opacity:.55;font-size:20px;animation:nuqta-sparkle 2.8s ease-in-out infinite}
+.delivery-celebration:before{top:22px;right:9%}.delivery-celebration:after{bottom:22px;left:10%;animation-delay:.8s}
+.delivery-celebration-spark{display:block;color:#b88a35;font-size:31px;margin-bottom:8px;animation:nuqta-sparkle 2s ease-in-out infinite}
+.delivery-celebration small{display:inline-block;margin-top:4px;color:#9a712a;font-size:10px;letter-spacing:1.5px}
+.delivery-card-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px;margin-top:18px}
+.digital-product-card{--card-a:#172b45;--card-b:#284766;--card-accent:#e6c77f;position:relative;isolation:isolate;overflow:hidden;min-height:330px;padding:23px;border:1px solid #d4bd83;border-radius:22px;background:radial-gradient(circle at 88% 12%,#ffffff22,transparent 34%),linear-gradient(135deg,var(--card-a),var(--card-b));color:#fff;box-shadow:0 18px 42px #17263b24;animation:nuqta-card-in .55s cubic-bezier(.2,.8,.2,1) both}
+.digital-product-card.theme-gaming{--card-a:#171b35;--card-b:#35345e;--card-accent:#b6a7ff}
+.digital-product-card.theme-streaming{--card-a:#241b35;--card-b:#53314f;--card-accent:#f1b6d9}
+.digital-product-card.theme-mobile{--card-a:#123a3a;--card-b:#24645e;--card-accent:#a9e4cf}
+.digital-card-shine{position:absolute;z-index:-1;inset:-65% -35%;background:linear-gradient(115deg,transparent 42%,#ffffff12 49%,transparent 56%);transform:translateX(-35%);animation:nuqta-card-shine 5s ease-in-out infinite}
+.digital-card-top,.digital-card-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.digital-card-brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:2px}
+.digital-card-brand i{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:linear-gradient(145deg,#f1dba8,#b88a35);color:#1d2b40;font-size:18px;font-style:normal}
+.digital-card-status{display:flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #ffffff38;border-radius:30px;color:#f5e9c9;font-size:10px}
+.digital-card-status b{width:6px;height:6px;border-radius:50%;background:#78e1ae;box-shadow:0 0 9px #78e1ae}
+.digital-card-art{position:absolute;top:62px;left:27px;width:116px;height:116px;border:1px solid color-mix(in srgb,var(--card-accent) 55%,transparent);border-radius:50%;display:grid;place-items:center;color:var(--card-accent);font-size:68px;opacity:.25}
+.digital-card-art:before,.digital-card-art:after{content:'';position:absolute;inset:11px;border:1px solid currentColor;border-radius:50%}.digital-card-art:after{inset:-9px;border-style:dashed}
+.digital-card-copy{position:relative;margin:35px 0 22px;max-width:72%}
+.digital-card-copy small,.digital-card-code-wrap small{display:block;color:var(--card-accent);font-size:9px;letter-spacing:1.4px}
+.digital-card-copy h3{font-size:20px;line-height:1.5;margin:7px 0;color:#fff}
+.digital-card-sku{display:inline-block;color:#ffffff9c;font-size:10px;letter-spacing:1px}
+.digital-card-code-wrap{position:relative;padding:14px;border:1px solid #ffffff35;border-radius:14px;background:#07111d66;backdrop-filter:blur(8px)}
+.digital-card-last4{display:block;margin-top:5px;color:#ffffffa8;font-size:11px;letter-spacing:2px}
+.digital-card-code-wrap code{display:block;margin-top:12px;padding:11px 10px;border-radius:9px;background:#fff;color:#18263a;font-size:clamp(12px,2.5vw,15px);font-weight:800;line-height:1.8;overflow-wrap:anywhere;user-select:all}
+.digital-card-copy-btn{width:100%;margin-top:9px;padding:9px;border:1px solid color-mix(in srgb,var(--card-accent) 60%,transparent);border-radius:9px;background:color-mix(in srgb,var(--card-accent) 18%,transparent);color:#fff;font-weight:700;font-size:11px;cursor:pointer;transition:background .2s}
+.digital-card-copy-btn:hover{background:color-mix(in srgb,var(--card-accent) 32%,transparent)}
+.digital-card-footer{margin-top:16px;color:#ffffff8c;font-size:8px;letter-spacing:1.2px}
+.delivery-security-note{text-align:center;color:#77869a;font-size:11px;line-height:1.9;margin:16px auto}
+.transaction-result{position:relative;overflow:hidden;text-align:center;padding:clamp(25px,5vw,48px);border:1px solid #e8dfcc;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#f1dfba88,transparent 58%),#fff;box-shadow:0 18px 50px #17263b0b}
+.transaction-result.transaction-success{border-color:#d9c79f}
+.transaction-result.transaction-failed{background:linear-gradient(145deg,#fff,#fff8f7);border-color:#efd6d6}
+.transaction-result-icon{width:68px;height:68px;margin:0 auto 16px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#f4e5c3,#d8b66f);color:#634817;font-size:32px;box-shadow:0 10px 25px #b88a3526}
+.transaction-result h1{margin:8px 0 12px;color:#17263b;font-size:clamp(23px,4vw,32px)}
+.transaction-result p{max-width:580px;margin:0 auto 22px;color:#66758a;line-height:2;font-size:13px}
+.referral-success-toast{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:16px 0;padding:15px 17px;border:1px solid #c9e8d9;border-radius:14px;background:linear-gradient(110deg,#f0fbf5,#fff);color:#176847;box-shadow:0 9px 24px #16845b0d;animation:nuqta-card-in .4s ease-out both}
+.referral-success-toast>span{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#d8f2e4;color:#16845b;font-size:18px}
+.referral-success-toast strong{display:block;font-size:12px}
+.referral-success-toast small{display:block;margin-top:3px;color:#56806b;font-size:10px;line-height:1.7}
+@keyframes nuqta-card-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes nuqta-card-shine{0%,35%{transform:translateX(-45%)}70%,100%{transform:translateX(45%)}}
+@keyframes nuqta-sparkle{0%,100%{transform:scale(.85) rotate(0);opacity:.35}50%{transform:scale(1.2) rotate(18deg);opacity:.9}}
+@media(max-width:560px){.digital-product-card{min-height:315px;padding:18px;border-radius:18px}.digital-card-art{width:94px;height:94px;top:65px;left:18px;font-size:55px}.digital-card-copy{max-width:78%;margin-top:31px}.digital-card-copy h3{font-size:17px}.delivery-celebration{padding:25px 15px 20px}}
+@media(prefers-reduced-motion:reduce){.digital-product-card,.delivery-celebration:before,.delivery-celebration:after,.delivery-celebration-spark,.digital-card-shine,.referral-success-toast{animation:none}}
