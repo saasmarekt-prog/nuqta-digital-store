@@ -42,14 +42,24 @@ export async function POST(request: NextRequest) {
   const service = createServiceClient()
   const { data: batch, error: batchError } = await service
     .from('gift_card_batches')
-    .select('id,batch_reference,status,metadata')
+    .select('id,batch_reference,status,metadata,variant_id')
     .eq('batch_reference', 'NUQTA-QA-CART-BATCH-2026')
     .eq('status', 'approved')
     .maybeSingle()
 
-  if (batchError || !batch || batch.metadata?.preview_only !== true ||
-      batch.metadata?.contains_real_codes !== false || batch.metadata?.purpose !== 'QA_ONLY') {
+  if (batchError || !batch || batch.variant_id !== 'fd51852f-a4f1-4283-ba18-472d6b041f0f' ||
+      batch.metadata?.preview_only !== true || batch.metadata?.contains_real_codes !== false ||
+      batch.metadata?.purpose !== 'QA_ONLY') {
     return json({ ok: false, error: 'approved_preview_qa_batch_not_found' }, 409)
+  }
+
+  // The known QA batch starts with exactly three placeholder cards. Refuse repeat runs.
+  const { count: existingCardCount, error: countError } = await service
+    .from('gift_cards')
+    .select('id', { count: 'exact', head: true })
+    .eq('batch_id', batch.id)
+  if (countError || existingCardCount !== 3) {
+    return json({ ok: false, error: 'qa_batch_already_modified_or_unexpected' }, 409)
   }
 
   const codes = Array.from({ length: 2 }, makeSyntheticCode)
