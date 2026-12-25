@@ -20,6 +20,7 @@ const bucketLabels: Record<string, string> = {
   refund: 'رصيد المستردات',
   promotional: 'الرصيد الترويجي',
   reserved: 'الرصيد المحجوز',
+  affiliate: 'عمولات التسويق بالعمولة',
 }
 const transactionLabels: Record<string, string> = {
   wallet_funding: 'شحن المحفظة',
@@ -29,6 +30,8 @@ const transactionLabels: Record<string, string> = {
   adjustment: 'تسوية',
   supplier_settlement: 'تسوية مورد',
   fee: 'رسوم',
+  affiliate_commission: 'إضافة عمولة تسويق',
+  affiliate_commission_reversal: 'عكس عمولة تسويق',
 }
 
 export default async function WalletPage({ searchParams }: { searchParams?: Promise<{ tab?: string }> }) {
