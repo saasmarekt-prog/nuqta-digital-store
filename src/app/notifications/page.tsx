@@ -21,7 +21,7 @@ export default async function NotificationsPage() {
   const unread = (notifications ?? []).filter(n => !n.read_at).length
 
   return <main className="store-page" dir="rtl">
-    <CustomerNavigation active="account" authenticated />
+    <CustomerNavigation active="notifications" authenticated />
     <section className="store-section notification-page">
       <div className="section-head">
         <div><span className="eyebrow">YOUR NOTIFICATION CENTER</span><h1>مركز الإشعارات</h1><p className="muted">تابع تحديثات طلباتك ومحفظتك ونشاطك في نقطة.</p></div>
