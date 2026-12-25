@@ -1,0 +1,10 @@
+revoke all on function public.ensure_wallet_currency(uuid,text) from public,anon,authenticated;
+grant execute on function public.ensure_wallet_currency(uuid,text) to service_role;
+create index if not exists affiliate_attributions_click_id_idx on public.affiliate_attributions(click_id);
+create index if not exists affiliate_rules_created_by_idx on public.affiliate_commission_rules(created_by);
+create index if not exists affiliate_commissions_referred_user_idx on public.affiliate_commissions(referred_user_id);
+create index if not exists affiliate_commissions_reversal_tx_idx on public.affiliate_commissions(reversal_transaction_id);
+create index if not exists affiliate_commissions_rule_id_idx on public.affiliate_commissions(rule_id);
+create index if not exists affiliate_commissions_wallet_tx_idx on public.affiliate_commissions(wallet_transaction_id);
+create index if not exists affiliate_payout_reviewed_by_idx on public.affiliate_payout_requests(reviewed_by);
+create index if not exists affiliate_payout_wallet_tx_idx on public.affiliate_payout_requests(wallet_transaction_id);

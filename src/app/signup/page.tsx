@@ -8,6 +8,8 @@ function authCallbackUrl() {
   const params = new URLSearchParams({ next: '/account' })
   const referralCode = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase()
   if (referralCode && /^[A-F0-9]{12}$/.test(referralCode)) params.set('ref', referralCode)
+  const affiliateCode = new URLSearchParams(window.location.search).get('aff')?.trim().toUpperCase()
+  if (affiliateCode && /^[A-F0-9]{10}$/.test(affiliateCode)) params.set('aff', affiliateCode)
   return window.location.origin + '/auth/callback?' + params.toString()
 }
 
@@ -20,10 +22,13 @@ export default function SignupPage() {
   const [busy, setBusy] = useState(false)
   const [googleBusy, setGoogleBusy] = useState(false)
   const [referralCode, setReferralCode] = useState('')
+  const [affiliateCode, setAffiliateCode] = useState('')
 
   useEffect(() => {
     const value = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase() || ''
     if (/^[A-F0-9]{12}$/.test(value)) setReferralCode(value)
+    const affiliate = new URLSearchParams(window.location.search).get('aff')?.trim().toUpperCase() || ''
+    if (/^[A-F0-9]{10}$/.test(affiliate)) setAffiliateCode(affiliate)
   }, [])
 
   async function submit(e: React.FormEvent) {
@@ -39,10 +44,18 @@ export default function SignupPage() {
     })
     if (error) {
       setError('تعذر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.')
-    } else if (data.session && referralCode) {
-      const { error: referralError } = await supabase.rpc('claim_referral_code', { p_code: referralCode })
-      setMessage(referralError ? 'تم إنشاء الحساب، لكن تعذر تسجيل الدعوة. يمكنك إدخال الرمز من صفحة حسابك.' : 'تم إنشاء الحساب وتسجيل الدعوة بنجاح.')
-      if (!referralError) window.location.assign('/account?tab=rewards&referral=claimed')
+    } else if (data.session && (referralCode || affiliateCode)) {
+      let feedback = 'تم إنشاء الحساب بنجاح.'
+      if (referralCode) {
+        const { error: referralError } = await supabase.rpc('claim_referral_code', { p_code: referralCode })
+        if (referralError) feedback += ' تعذر تسجيل دعوة النقاط.'
+      }
+      if (affiliateCode) {
+        const { error: affiliateError } = await supabase.rpc('claim_affiliate_referral', { p_code: affiliateCode })
+        if (affiliateError) feedback += ' تعذر تسجيل إحالة المسوق.'
+      }
+      setMessage(feedback)
+      window.location.assign('/account')
     } else {
       setMessage('تم إرسال رسالة تأكيد إلى بريدك الإلكتروني إذا كان تأكيد البريد مفعلاً.')
     }
@@ -69,7 +82,8 @@ export default function SignupPage() {
         <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
         <span className="eyebrow">CREATE ACCOUNT</span>
         <h1>إنشاء حساب</h1>
-        {referralCode ? <p className="notice-text" role="status">وصلت عبر دعوة صديق. سنسجل رمز الدعوة بعد إكمال إنشاء الحساب.</p> : null}
+        {referralCode ? <p className="notice-text" role="status">وصلت عبر دعوة نقاط صديق.</p> : null}
+        {affiliateCode ? <p className="notice-text" role="status">وصلت عبر رابط مسوق نقطة. ستُسجل الإحالة بعد إنشاء الحساب.</p> : null}
         <label>الاسم<input autoComplete="name" value={name} onChange={e => setName(e.target.value)} required /></label>
         <label>البريد الإلكتروني<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
         <label>كلمة المرور<input type="password" autoComplete="new-password" minLength={10} value={password} onChange={e => setPassword(e.target.value)} required /></label>

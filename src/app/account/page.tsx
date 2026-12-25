@@ -61,7 +61,7 @@ export default async function AccountPage({ searchParams }: { searchParams?: Pro
         </div>
         <section className="panel account-quick-panel">
           <div><span className="eyebrow">QUICK ACCESS</span><h2>ابدأ من حيث تريد</h2><p>اختر القسم المطلوب مباشرة دون التنقل بين صفحات كثيرة.</p></div>
-          <div className="account-quick-links"><Link href="/">تصفح المتجر</Link><Link href="/cart">سلة المشتريات</Link><Link href="/wallet">المحفظة</Link><Link href="/settings">إعدادات الحساب</Link></div>
+          <div className="account-quick-links"><Link href="/">تصفح المتجر</Link><Link href="/cart">سلة المشتريات</Link><Link href="/wallet">المحفظة</Link><Link href="/settings">إعدادات الحساب</Link><Link href="/affiliates">التسويق بالعمولة</Link><Link href="/notifications">مركز الإشعارات</Link></div>
         </section>
       </div> : null}
 

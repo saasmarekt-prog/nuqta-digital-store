@@ -19,11 +19,20 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get('code')
   const next = safeNext(searchParams.get('next'))
   const referralCode = searchParams.get('ref')?.trim().toUpperCase() ?? ''
+  const affiliateCode = searchParams.get('aff')?.trim().toUpperCase() ?? ''
 
   if (code) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
+      if (/^[A-F0-9]{10}$/.test(affiliateCode)) {
+        const { error: affiliateError } = await supabase.rpc('claim_affiliate_referral', { p_code: affiliateCode })
+        if (affiliateError) {
+          const target = new URL(next, origin)
+          target.searchParams.set('affiliate_error', affiliateError.message.includes('self_referral') ? 'self' : affiliateError.message.includes('already_exists') ? 'claimed' : 'invalid')
+          return NextResponse.redirect(target)
+        }
+      }
       if (/^[A-F0-9]{12}$/.test(referralCode)) {
         const { data: { user } } = await supabase.auth.getUser()
         if (user) {

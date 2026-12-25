@@ -1,7 +1,9 @@
 import Link from 'next/link'
+import { createClient } from '@/lib/supabase/server'
+import NotificationBadge from '@/components/NotificationBadge'
 
 type CustomerNavigationProps = {
-  active: 'store' | 'orders' | 'wallet' | 'cart' | 'account'
+  active: 'store' | 'orders' | 'wallet' | 'cart' | 'account' | 'notifications'
   authenticated?: boolean
   isAdmin?: boolean
 }
@@ -12,13 +14,28 @@ const customerTabs = [
   { id: 'wallet', href: '/wallet', label: 'المحفظة', icon: '◈' },
   { id: 'cart', href: '/cart', label: 'السلة', icon: '🛒' },
   { id: 'account', href: '/account', label: 'حسابي', icon: '◎' },
+  { id: 'notifications', href: '/notifications', label: 'الإشعارات', icon: '♧' },
 ] as const
 
-export default function CustomerNavigation({
+export default async function CustomerNavigation({
   active,
   authenticated = false,
   isAdmin = false,
 }: CustomerNavigationProps) {
+  let userId: string | null = null
+  let unreadCount = 0
+  if (authenticated) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    userId = user?.id ?? null
+    if (userId) {
+      const { count } = await supabase.from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', userId).is('read_at', null)
+      unreadCount = count ?? 0
+    }
+  }
+
   return (
     <>
       <header className="customer-header">
@@ -30,6 +47,7 @@ export default function CustomerNavigation({
             {customerTabs.map(tab => (
               <Link key={tab.id} href={tab.href} className={active === tab.id ? 'customer-tab active' : 'customer-tab'} aria-current={active === tab.id ? 'page' : undefined}>
                 <span aria-hidden="true">{tab.icon}</span>{tab.label}
+                {tab.id === 'notifications' && userId ? <NotificationBadge userId={userId} initialCount={unreadCount} /> : null}
               </Link>
             ))}
           </nav>
@@ -49,6 +67,7 @@ export default function CustomerNavigation({
           {customerTabs.map(tab => (
             <Link key={tab.id} href={tab.href} className={active === tab.id ? 'customer-mobile-tab active' : 'customer-mobile-tab'} aria-current={active === tab.id ? 'page' : undefined}>
               <span aria-hidden="true">{tab.icon}</span><small>{tab.label}</small>
+              {tab.id === 'notifications' && userId ? <NotificationBadge userId={userId} initialCount={unreadCount} /> : null}
             </Link>
           ))}
         </nav>
