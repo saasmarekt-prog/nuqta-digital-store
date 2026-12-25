@@ -1027,3 +1027,28 @@ body{background:var(--bg);color:var(--text)}
 @keyframes nuqta-sparkle{0%,100%{transform:scale(.85) rotate(0);opacity:.35}50%{transform:scale(1.2) rotate(18deg);opacity:.9}}
 @media(max-width:560px){.digital-product-card{min-height:315px;padding:18px;border-radius:18px}.digital-card-art{width:94px;height:94px;top:65px;left:18px;font-size:55px}.digital-card-copy{max-width:78%;margin-top:31px}.digital-card-copy h3{font-size:17px}.delivery-celebration{padding:25px 15px 20px}}
 @media(prefers-reduced-motion:reduce){.digital-product-card,.delivery-celebration:before,.delivery-celebration:after,.delivery-celebration-spark,.digital-card-shine,.referral-success-toast{animation:none}}
+
+/* Nuqta notification center */
+.customer-tab,.customer-mobile-tab{position:relative}
+.notification-count-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#e64d5a;color:#fff;font-size:10px;font-weight:900;line-height:1;direction:ltr;box-shadow:0 0 0 2px #fff}
+.customer-mobile-tab .notification-count-badge{position:absolute;top:2px;right:calc(50% - 25px);min-width:16px;height:16px;font-size:9px;box-shadow:0 0 0 2px #fff}
+.notification-page{max-width:1050px}
+.notification-summary{display:flex;align-items:center;gap:12px;padding:14px 18px;margin-bottom:18px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.notification-summary strong{font-size:24px;color:var(--gold)}
+.notification-summary span{font-size:12px;color:var(--muted)}
+.notification-list{display:grid;gap:12px}
+.notification-card{position:relative;display:flex;gap:15px;padding:18px;border:1px solid var(--line);border-radius:15px;background:#fff;transition:border-color .18s,transform .18s}
+.notification-card:hover{border-color:#d4ad62;transform:translateY(-1px)}
+.notification-card.unread{border-color:#d4ad62;background:linear-gradient(145deg,#fffdf8,#fff)}
+.notification-icon{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#d4ad6222;color:#9c7126;font-size:21px}
+.notification-content{min-width:0;flex:1}
+.notification-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px}
+.notification-meta time{white-space:nowrap}
+.notification-content h2{font-size:15px;margin:9px 0 4px;color:var(--text)}
+.notification-content p{font-size:12px;color:var(--muted);line-height:1.9;margin:0}
+.notification-actions{display:flex;align-items:center;gap:16px;margin-top:12px;font-size:11px}
+.notification-actions a,.notification-actions button{color:#9c7126;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.notification-actions small{color:var(--muted)}
+.notification-dot{position:absolute;top:18px;left:18px;width:7px;height:7px;border-radius:50%;background:var(--green)}
+.notification-card.read .notification-dot{display:none}
+@media(max-width:680px){.notification-card{padding:14px;gap:10px}.notification-meta{flex-wrap:wrap}.notification-meta time{font-size:9px}.notification-count-badge{min-width:16px;height:16px}}
