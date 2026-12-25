@@ -38,10 +38,10 @@ export default function LoginPage() {
           : message.includes('self_referral_not_allowed') ? 'self'
           : message.includes('referral_already_claimed') ? 'claimed'
           : message.includes('invalid_referral_code') ? 'invalid' : 'notfound'
-        window.location.replace('/account?referral_error=' + reason)
+        window.location.replace('/account?tab=rewards&referral_error=' + reason)
         return
       }
-      window.location.replace('/account?referral=claimed')
+      window.location.replace('/account?tab=rewards&referral=claimed')
       return
     }
     window.location.replace(new URL('/account', window.location.origin).toString())
