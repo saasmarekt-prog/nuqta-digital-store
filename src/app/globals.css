@@ -1027,3 +1027,35 @@ body{background:var(--bg);color:var(--text)}
 @keyframes nuqta-sparkle{0%,100%{transform:scale(.85) rotate(0);opacity:.35}50%{transform:scale(1.2) rotate(18deg);opacity:.9}}
 @media(max-width:560px){.digital-product-card{min-height:315px;padding:18px;border-radius:18px}.digital-card-art{width:94px;height:94px;top:65px;left:18px;font-size:55px}.digital-card-copy{max-width:78%;margin-top:31px}.digital-card-copy h3{font-size:17px}.delivery-celebration{padding:25px 15px 20px}}
 @media(prefers-reduced-motion:reduce){.digital-product-card,.delivery-celebration:before,.delivery-celebration:after,.delivery-celebration-spark,.digital-card-shine,.referral-success-toast{animation:none}}
+
+
+/* Affiliate program and notification center */
+.affiliate-page,.notification-page{max-width:1050px}
+.affiliate-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}
+.affiliate-stat{padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#14243a,#0e1a2a);display:grid;gap:9px}
+.affiliate-stat small{color:var(--muted);font-size:12px}
+.affiliate-stat strong{font-size:28px;color:var(--gold2)}
+.affiliate-link-panel{padding:clamp(20px,4vw,34px)}
+.affiliate-code{display:grid;gap:6px;margin:20px 0;padding:18px;border:1px solid #d8b46a44;border-radius:14px;background:#d8b46a0b}
+.affiliate-code small,.affiliate-url-label{color:var(--muted);font-size:11px}
+.affiliate-code strong{font-size:28px;letter-spacing:4px;color:var(--gold2);direction:ltr;text-align:right}
+.affiliate-url-label{display:grid;gap:8px}
+.affiliate-url-label textarea{width:100%;resize:vertical;min-height:62px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#091525;color:var(--text);font:12px ui-monospace,monospace;direction:ltr;text-align:left}
+.affiliate-disclaimer{margin-top:18px;padding:13px;border:1px solid #d8b46a35;border-radius:10px;color:#c9b98f;font-size:11px;line-height:1.9}
+.notification-summary{display:flex;align-items:center;gap:12px;padding:14px 18px;margin-bottom:18px;border:1px solid var(--line);border-radius:13px;background:#101d30}
+.notification-summary strong{font-size:24px;color:var(--gold2)}
+.notification-summary span{font-size:12px;color:var(--muted)}
+.notification-list{display:grid;gap:12px}
+.notification-card{position:relative;display:flex;gap:15px;padding:18px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#14243a,#0d1929)}
+.notification-card.unread{border-color:#d8b46a66;background:linear-gradient(145deg,#1c2a3d,#101d30)}
+.notification-icon{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#d8b46a18;color:var(--gold2);font-size:21px}
+.notification-content{min-width:0;flex:1}
+.notification-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px}
+.notification-content h2{font-size:15px;margin:9px 0 4px}
+.notification-content p{font-size:12px;color:var(--muted);line-height:1.9;margin:0}
+.notification-actions{display:flex;align-items:center;gap:16px;margin-top:12px;font-size:11px}
+.notification-actions a,.notification-actions button{color:var(--gold2);background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.notification-actions small{color:var(--muted)}
+.notification-dot{position:absolute;top:18px;left:18px;width:7px;height:7px;border-radius:50%;background:var(--green)}
+.notification-card.read .notification-dot{display:none}
+@media(max-width:680px){.affiliate-stats{grid-template-columns:1fr}.notification-card{padding:14px;gap:10px}.notification-meta{flex-direction:column}.affiliate-code strong{font-size:23px}}
