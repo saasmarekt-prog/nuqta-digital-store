@@ -30,13 +30,27 @@ export async function GET(request: NextRequest) {
   if (!authorized(request)) return response({ ok: false, error: 'unauthorized' }, 401)
 
   const service = createServiceClient()
+
+  // Release expired inventory holds on the same protected five-minute worker schedule.
+  // This RPC is executable only by service_role; no reservation or customer data is returned.
+  const { data: expiredReservations, error: expirationError } = await service.rpc('expire_inventory_reservations', {
+    p_limit: 100,
+  })
+
   const { data: jobs, error: claimError } = await service.rpc('claim_digital_delivery_jobs', {
     p_limit: 10,
     p_lease_seconds: 120,
   })
   if (claimError) return response({ ok: false, error: 'worker_claim_failed' }, 503)
 
-  const summary = { claimed: Array.isArray(jobs) ? jobs.length : 0, completed: 0, retried: 0, failed: 0 }
+  const summary = {
+    claimed: Array.isArray(jobs) ? jobs.length : 0,
+    completed: 0,
+    retried: 0,
+    failed: 0,
+    expiredReservations: expirationError ? 0 : Number(expiredReservations ?? 0),
+    reservationExpirationFailed: Boolean(expirationError),
+  }
   for (const job of Array.isArray(jobs) ? jobs : []) {
     let rows: Array<Record<string, unknown>> = []
     let failure: 'delivery_not_ready' | 'decryption_failed' | 'completion_failed' | 'worker_error' | null = null
