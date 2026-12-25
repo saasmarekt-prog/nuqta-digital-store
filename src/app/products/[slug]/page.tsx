@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { localized } from '@/lib/admin'
 import CartAddButton from '../CartAddButton'
+import CustomerNavigation from '@/components/CustomerNavigation'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,10 +39,7 @@ export default async function ProductDetails({ params }: { params: Promise<{ slu
   const product = items[0]
   return (
     <main className="store-page" dir="rtl">
-      <nav className="store-nav">
-        <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
-        <div><Link href="/cart">السلة</Link><Link href="/account">حسابي</Link><Link href="/login">دخول</Link></div>
-      </nav>
+      <CustomerNavigation active="store" />
       <section className="store-section product-detail">
         <Link href="/" className="muted">← العودة إلى الكتالوج</Link>
         <div className="product-detail-card">
