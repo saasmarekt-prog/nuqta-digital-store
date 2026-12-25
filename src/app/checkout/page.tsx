@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { localized } from '@/lib/admin'
 import CheckoutActions from './CheckoutActions'
+import CustomerNavigation from '@/components/CustomerNavigation'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,10 +36,7 @@ export default async function CheckoutPage() {
   const mockConfigured = process.env.VERCEL_ENV === 'preview' && process.env.MOCK_PAYMENT_ENABLED === 'true'
 
   return <main className="store-page" dir="rtl">
-    <nav className="store-nav">
-      <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
-      <div><Link href="/">المتجر</Link><Link href="/cart">السلة</Link><Link href="/account">حسابي</Link></div>
-    </nav>
+    <CustomerNavigation active="cart" authenticated />
     <section className="store-section cart-section">
       <div className="section-head"><div><span className="eyebrow">SECURE CHECKOUT</span><h1>إتمام الطلب</h1></div><span className="muted">الدفع الآمن</span></div>
       <div className="cart-layout">
