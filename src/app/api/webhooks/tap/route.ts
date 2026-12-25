@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/service'
+import { readJsonLimited } from '@/lib/security/read-json-limited'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -41,10 +42,14 @@ export async function POST(request: NextRequest) {
   const secret = process.env.TAP_SECRET_KEY
   if (!secret) return json({ ok: false, error: 'webhook_not_configured' }, 503)
 
-  const contentLength = Number(request.headers.get('content-length') || 0)
-  if (contentLength > 65536) return json({ ok: false, error: 'webhook_payload_too_large' }, 413)
+  const parsed = await readJsonLimited<TapCharge>(request, 65536)
+  if (!parsed.ok) {
+    return parsed.reason === 'payload_too_large'
+      ? json({ ok: false, error: 'webhook_payload_too_large' }, 413)
+      : json({ ok: false, error: 'invalid_webhook_payload' }, 400)
+  }
   const providedHash = request.headers.get('hashstring') || ''
-  const payload = await request.json().catch(() => null) as TapCharge | null
+  const payload = parsed.data
   if (!payload?.id || !verifyHash(payload, providedHash, secret)) {
     return json({ ok: false, error: 'invalid_webhook_signature' }, 401)
   }

@@ -3,8 +3,14 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnabled: boolean; walletEnabled: boolean }) {
-  const [busy, setBusy] = useState<'tap' | 'wallet' | null>(null)
+type MockOutcome = 'succeeded' | 'failed' | 'cancelled'
+
+export default function CheckoutActions({ tapEnabled, walletEnabled, mockEnabled }: {
+  tapEnabled: boolean
+  walletEnabled: boolean
+  mockEnabled: boolean
+}) {
+  const [busy, setBusy] = useState<'tap' | 'wallet' | 'mock' | null>(null)
   const [message, setMessage] = useState('')
   const router = useRouter()
 
@@ -22,6 +28,15 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
     if (!key) {
       key = crypto.randomUUID()
       sessionStorage.setItem('nuqta_tap_attempt_key', key)
+    }
+    return key
+  }
+
+  function getMockAttemptKey() {
+    let key = sessionStorage.getItem('nuqta_mock_attempt_key')
+    if (!key) {
+      key = crypto.randomUUID()
+      sessionStorage.setItem('nuqta_mock_attempt_key', key)
     }
     return key
   }
@@ -57,6 +72,34 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
     }
   }
 
+  async function startMockPayment(outcome: MockOutcome) {
+    if (busy || !mockEnabled) return
+    setBusy('mock')
+    setMessage('')
+    try {
+      const response = await fetch('/api/checkout/mock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': getOrderKey() },
+        body: JSON.stringify({ attemptKey: getMockAttemptKey(), outcome }),
+      })
+      const result = await response.json()
+      if (!response.ok || !result.ok || !result.paymentIntentId) {
+        setMessage(result.error === 'insufficient_inventory' || result.error === 'cart_item_unavailable'
+          ? 'المخزون التجريبي غير كافٍ لهذا المنتج. أضف أكواداً تجريبية من لوحة الإدارة ثم أعد المحاولة.'
+          : result.error === 'reservation_expired'
+            ? 'انتهت مهلة حجز المخزون. أعد تحميل السلة وابدأ طلباً جديداً.'
+            : 'تعذر تنفيذ سيناريو الدفع التجريبي. لم يتم اعتماد الطلب.')
+        setBusy(null)
+        return
+      }
+      router.push('/payment/return?payment_intent_id=' + encodeURIComponent(result.paymentIntentId))
+      router.refresh()
+    } catch {
+      setMessage('تعذر الاتصال بخدمة الدفع التجريبي. راجع حالة الطلب قبل إعادة المحاولة.')
+      setBusy(null)
+    }
+  }
+
   async function payFromWallet() {
     if (busy) return
     if (!walletEnabled) { setMessage('الدفع من محفظة نقطة غير متاح حالياً حتى اكتمال الموافقات المالية وتفعيل مسار الدفع. لم يتم خصم أي رصيد.'); return }
@@ -82,6 +125,7 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
       }
       sessionStorage.removeItem('nuqta_checkout_order_key')
       sessionStorage.removeItem('nuqta_tap_attempt_key')
+      sessionStorage.removeItem('nuqta_mock_attempt_key')
       router.push('/payment/return?payment_intent_id=' + encodeURIComponent(result.result.payment_intent_id))
       router.refresh()
     } catch {
@@ -97,6 +141,15 @@ export default function CheckoutActions({ tapEnabled, walletEnabled }: { tapEnab
     <button className="secondary-btn cart-checkout" type="button" onClick={payFromWallet} disabled={busy !== null} aria-disabled={!walletEnabled || busy !== null}>
       {busy === 'wallet' ? 'جارٍ خصم الرصيد…' : walletEnabled ? 'الدفع من محفظة نقطة' : 'الدفع من المحفظة غير مفعّل'}
     </button>
+    {mockEnabled ? <section className="mock-payment-panel" aria-label="اختبارات الدفع التجريبي">
+      <p className="eyebrow">PREVIEW ONLY · MOCK PAYMENT</p>
+      <p>اختبارات محصورة ببيئة المعاينة، دون خصم أموال حقيقية.</p>
+      <button className="secondary-btn cart-checkout" type="button" onClick={() => startMockPayment('succeeded')} disabled={busy !== null}>
+        {busy === 'mock' ? 'جارٍ تنفيذ الاختبار…' : 'اختبار نجاح الدفع'}
+      </button>
+      <button className="secondary-btn cart-checkout" type="button" onClick={() => startMockPayment('failed')} disabled={busy !== null}>اختبار رفض الدفع</button>
+      <button className="secondary-btn cart-checkout" type="button" onClick={() => startMockPayment('cancelled')} disabled={busy !== null}>اختبار إلغاء الدفع</button>
+    </section> : null}
     {message ? <p className="error-text" role="alert">{message}</p> : null}
   </div>
 }

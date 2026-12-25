@@ -1,9 +1,15 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { getSiteUrl } from '@/lib/site-url'
 import Link from 'next/link'
+
+function authCallbackUrl() {
+  const params = new URLSearchParams({ next: '/account' })
+  const referralCode = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase()
+  if (referralCode && /^[A-F0-9]{12}$/.test(referralCode)) params.set('ref', referralCode)
+  return window.location.origin + '/auth/callback?' + params.toString()
+}
 
 export default function SignupPage() {
   const [email, setEmail] = useState('')
@@ -13,6 +19,12 @@ export default function SignupPage() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [googleBusy, setGoogleBusy] = useState(false)
+  const [referralCode, setReferralCode] = useState('')
+
+  useEffect(() => {
+    const value = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase() || ''
+    if (/^[A-F0-9]{12}$/.test(value)) setReferralCode(value)
+  }, [])
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -20,13 +32,20 @@ export default function SignupPage() {
     setMessage('')
     setError('')
     const supabase = createClient()
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { display_name: name.trim() }, emailRedirectTo: `${getSiteUrl()}/auth/callback?next=/account` },
+      options: { data: { display_name: name.trim() }, emailRedirectTo: authCallbackUrl() },
     })
-    if (error) setError('تعذر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.')
-    else setMessage('تم إرسال رسالة تأكيد إلى بريدك الإلكتروني إذا كان تأكيد البريد مفعلاً.')
+    if (error) {
+      setError('تعذر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.')
+    } else if (data.session && referralCode) {
+      const { error: referralError } = await supabase.rpc('claim_referral_code', { p_code: referralCode })
+      setMessage(referralError ? 'تم إنشاء الحساب، لكن تعذر تسجيل الدعوة. يمكنك إدخال الرمز من صفحة حسابك.' : 'تم إنشاء الحساب وتسجيل الدعوة بنجاح.')
+      if (!referralError) window.location.assign('/account?tab=rewards&referral=claimed')
+    } else {
+      setMessage('تم إرسال رسالة تأكيد إلى بريدك الإلكتروني إذا كان تأكيد البريد مفعلاً.')
+    }
     setBusy(false)
   }
 
@@ -36,7 +55,7 @@ export default function SignupPage() {
     const supabase = createClient()
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${getSiteUrl()}/auth/callback?next=/account` },
+      options: { redirectTo: authCallbackUrl() },
     })
     if (error) {
       setError('تعذر بدء التسجيل عبر Google. تحقق من تفعيل مزود Google في إعدادات المنصة.')
@@ -50,6 +69,7 @@ export default function SignupPage() {
         <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
         <span className="eyebrow">CREATE ACCOUNT</span>
         <h1>إنشاء حساب</h1>
+        {referralCode ? <p className="notice-text" role="status">وصلت عبر دعوة صديق. سنسجل رمز الدعوة بعد إكمال إنشاء الحساب.</p> : null}
         <label>الاسم<input autoComplete="name" value={name} onChange={e => setName(e.target.value)} required /></label>
         <label>البريد الإلكتروني<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
         <label>كلمة المرور<input type="password" autoComplete="new-password" minLength={10} value={password} onChange={e => setPassword(e.target.value)} required /></label>
@@ -60,7 +80,7 @@ export default function SignupPage() {
         <button type="button" className="google-btn" onClick={signInWithGoogle} disabled={busy || googleBusy}>
           <span className="google-g" aria-hidden="true">G</span>{googleBusy ? 'جارٍ التحويل إلى Google…' : 'التسجيل باستخدام Google'}
         </button>
-        <small>لديك حساب؟ <Link href="/login">تسجيل الدخول</Link></small>
+        <small>لديك حساب؟ <Link href={referralCode ? '/login?ref=' + referralCode : '/login'}>تسجيل الدخول</Link></small>
       </form>
     </main>
   )

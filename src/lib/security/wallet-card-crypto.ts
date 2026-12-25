@@ -18,12 +18,20 @@ export type EncryptedWalletCardCode = {
   keyVersion: string
 }
 
-function readHexKey(name: 'WALLET_CARD_HMAC_SECRET' | 'WALLET_CARD_ENCRYPTION_KEY'): Buffer {
+function readHexKey(name: 'GIFT_CARD_HMAC_SECRET' | 'GIFT_CARD_ENCRYPTION_KEY'): Buffer {
   const value = process.env[name]?.trim()
   if (!value || !/^[0-9a-fA-F]{64}$/.test(value)) {
     throw new Error(name + ' must be configured as exactly 64 hexadecimal characters (32 bytes).')
   }
   return Buffer.from(value, 'hex')
+}
+
+function currentEncryptionKeyVersion(): string {
+  const version = process.env.GIFT_CARD_ENCRYPTION_KEY_VERSION?.trim() || 'v1'
+  if (!/^v[1-9][0-9]*$/.test(version)) {
+    throw new Error('GIFT_CARD_ENCRYPTION_KEY_VERSION must use the format v1, v2, etc.')
+  }
+  return version
 }
 
 function normalizeCardCode(value: string): string {
@@ -48,7 +56,7 @@ function asByteaBuffer(value: string | Buffer, field: string): Buffer {
 
 /** Store only this deterministic HMAC in wallet_topup_cards.code_hmac. */
 export function hashWalletCardCode(code: string): string {
-  const key = readHexKey('WALLET_CARD_HMAC_SECRET')
+  const key = readHexKey('GIFT_CARD_HMAC_SECRET')
   return createHmac('sha256', key).update(normalizeCardCode(code), 'utf8').digest('hex')
 }
 
@@ -61,7 +69,7 @@ export function verifyWalletCardCode(code: string, storedHmacHex: string): boole
 
 /** AES-256-GCM; ciphertext includes the 16-byte authentication tag. */
 export function encryptWalletCardCode(code: string): EncryptedWalletCardCode {
-  const key = readHexKey('WALLET_CARD_ENCRYPTION_KEY')
+  const key = readHexKey('GIFT_CARD_ENCRYPTION_KEY')
   const nonce = randomBytes(NONCE_BYTES)
   const cipher = createCipheriv(ALGORITHM, key, nonce)
   const encrypted = Buffer.concat([
@@ -72,15 +80,23 @@ export function encryptWalletCardCode(code: string): EncryptedWalletCardCode {
   return {
     ciphertext: '\\x' + encrypted.toString('hex'),
     nonce: '\\x' + nonce.toString('hex'),
-    keyVersion: process.env.WALLET_CARD_ENCRYPTION_KEY_VERSION?.trim() || 'v1',
+    keyVersion: currentEncryptionKeyVersion(),
   }
 }
 
-/** Decrypt only in trusted server code; never return plaintext to a browser. */
+/**
+ * Decrypt only in trusted server code. This deployment intentionally supports
+ * only the configured active key version; unknown/retired versions fail closed.
+ * Multi-key rotation requires a version-to-secret keyring before old keys rotate.
+ */
 export function decryptWalletCardCode(
-  encrypted: Pick<EncryptedWalletCardCode, 'ciphertext' | 'nonce'>,
+  encrypted: Pick<EncryptedWalletCardCode, 'ciphertext' | 'nonce'> & { keyVersion: string },
 ): string {
-  const key = readHexKey('WALLET_CARD_ENCRYPTION_KEY')
+  if (!/^v[1-9][0-9]*$/.test(encrypted.keyVersion) ||
+      encrypted.keyVersion !== currentEncryptionKeyVersion()) {
+    throw new Error('Unsupported wallet card encryption key version.')
+  }
+  const key = readHexKey('GIFT_CARD_ENCRYPTION_KEY')
   const ciphertext = asByteaBuffer(encrypted.ciphertext, 'ciphertext')
   const nonce = asByteaBuffer(encrypted.nonce, 'nonce')
   if (nonce.length !== NONCE_BYTES || ciphertext.length <= AUTH_TAG_BYTES) {

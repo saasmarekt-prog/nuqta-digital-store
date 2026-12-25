@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { readJsonLimited } from '@/lib/security/read-json-limited'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,8 +28,9 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
   const { supabase, user } = await getSession()
   if (!user) return json({ ok: false, error: 'unauthorized' }, 401)
 
-  let body: { quantity?: unknown }
-  try { body = await request.json() as typeof body } catch { return json({ ok: false, error: 'invalid_request' }, 400) }
+  const parsed = await readJsonLimited<{ quantity?: unknown }>(request, 4 * 1024)
+  if (!parsed.ok) return json({ ok: false, error: parsed.reason === 'payload_too_large' ? 'payload_too_large' : 'invalid_request' }, parsed.reason === 'payload_too_large' ? 413 : 400)
+  const body = parsed.data
   if (!Number.isInteger(body.quantity) || Number(body.quantity) < 1 || Number(body.quantity) > 20) return json({ ok: false, error: 'invalid_quantity' }, 400)
 
   const { data, error } = await supabase.from('cart_items')

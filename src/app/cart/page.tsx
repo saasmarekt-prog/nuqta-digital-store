@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { localized } from '@/lib/admin'
 import CartLineActions from './CartLineActions'
 import UnavailableAction from '@/components/UnavailableAction'
+import CustomerNavigation from '@/components/CustomerNavigation'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,10 +34,7 @@ export default async function CartPage() {
   const hasUnavailable = items.some(item => item.sale_price == null || !item.product_name || item.available_quantity < item.quantity)
 
   return <main className="store-page" dir="rtl">
-    <nav className="store-nav">
-      <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
-      <div><Link href="/">المتجر</Link><Link href="/account">حسابي</Link></div>
-    </nav>
+    <CustomerNavigation active="cart" authenticated />
     <section className="store-section cart-section">
       <div className="section-head"><div><span className="eyebrow">YOUR CART</span><h1>سلة المشتريات</h1></div><span className="muted">{items.length} منتج</span></div>
       {error ? <p className="error-text">تعذر تحميل السلة. أعد المحاولة.</p> : !items.length ? (
