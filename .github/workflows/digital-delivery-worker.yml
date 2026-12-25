@@ -31,6 +31,11 @@ jobs:
             https://nuqta-digital-store-*.vercel.app/api/internal/digital-delivery/worker) ;;
             *) echo "Worker URL must be the approved Preview deployment URL" >&2; exit 1 ;;
           esac
-          curl --fail --silent --show-error --max-time 55 \
+          RESPONSE="$(curl --fail --silent --show-error --max-time 55 \
             -H "Authorization: Bearer $CRON_SECRET" \
-            "$WORKER_URL"
+            "$WORKER_URL")"
+          if printf '%s' "$RESPONSE" | grep -qi "Protected by Vercel Authentication"; then
+            echo "Vercel Deployment Protection blocked the worker request." >&2
+            exit 1
+          fi
+          printf '%s\\n' "$RESPONSE"
