@@ -28,10 +28,10 @@ export default async function ProductDetails({ params }: { params: Promise<{ slu
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) notFound()
 
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('get_public_store_catalog', {
+  const [{ data, error }, { data: { user } }] = await Promise.all([supabase.rpc('get_public_store_catalog', {
     p_market_code: 'SA',
     p_currency: 'SAR',
-  })
+  }), supabase.auth.getUser()])
   if (error) throw new Error('تعذر تحميل كتالوج المنتجات')
   const items = ((data ?? []) as CatalogItem[]).filter(item => item.product_slug === slug)
   if (!items.length) notFound()
@@ -39,7 +39,7 @@ export default async function ProductDetails({ params }: { params: Promise<{ slu
   const product = items[0]
   return (
     <main className="store-page" dir="rtl">
-      <CustomerNavigation active="store" />
+      <CustomerNavigation active="store" authenticated={!!user} />
       <section className="store-section product-detail">
         <Link href="/" className="muted">← العودة إلى الكتالوج</Link>
         <div className="product-detail-card">
