@@ -1,3 +1,12 @@
+-- Composite unique indexes bind each delivery to the correct order owner and variant.
+-- These are safe on existing rows and required by the delivery foreign keys.
+create unique index if not exists orders_id_user_delivery_uidx
+  on public.orders(id, user_id);
+create unique index if not exists order_items_id_order_variant_delivery_uidx
+  on public.order_items(id, order_id, variant_id);
+create unique index if not exists gift_cards_id_variant_delivery_uidx
+  on public.gift_cards(id, variant_id);
+
 -- Secure, idempotent delivery state for paid digital gift-card orders.
 -- This migration restores the delivery foundation that exists in Preview but
 -- was missing from the tracked migration set. No plaintext card code is stored.
