@@ -5,7 +5,7 @@ import CustomerNavigation from '@/components/CustomerNavigation'
 
 export const dynamic = 'force-dynamic'
 
-const statusLabels: Record<string,string> = {pending:'معلقة',approved:'معتمدة',rejected:'مرفوضة',reversed:'معكوسة',credited:'أضيفت للمحفظة'}
+const statusLabels: Record<string,string> = {pending:'معلقة',approved:'معتمدة',rejected:'مرفوضة',reversed:'معكوسة',credited:'أضيفت للمحفظة',reversal_pending:'تحتاج مراجعة تسوية'}
 
 export default async function AffiliatesPage() {
   const supabase = await createClient()
