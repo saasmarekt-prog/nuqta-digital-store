@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
 
   const service = createServiceClient()
 
-  // Release expired inventory holds on the same protected five-minute worker schedule.
+  // Release expired inventory holds on the same protected scheduled worker cadence.
   // This RPC is executable only by service_role; no reservation or customer data is returned.
   const { data: expiredReservations, error: expirationError } = await service.rpc('expire_inventory_reservations', {
     p_limit: 100,
