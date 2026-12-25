@@ -968,3 +968,8 @@ body{background:var(--bg);color:var(--text)}
   .account-profile-list{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.account-tab-content{animation:none}.account-summary-card{transition:none}}
+
+
+.wallet-tabs{margin-top:4px}
+.wallet-topup-stack{gap:18px}
+.wallet-topup-stack>.panel,.wallet-topup-stack>section{min-width:0}
