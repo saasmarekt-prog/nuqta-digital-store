@@ -6,8 +6,6 @@ import { readJsonLimited } from '@/lib/security/read-json-limited'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-type MockOutcome = 'succeeded' | 'failed' | 'cancelled'
-
 function json(data: unknown, status = 200) {
   return NextResponse.json(data, {
     status,
@@ -114,6 +112,8 @@ export async function POST(request: NextRequest) {
     }
     paymentIntentId = inserted.id
   }
+
+  if (!paymentIntentId) return json({ ok: false, error: 'mock_payment_intent_creation_failed' }, 500)
 
   const eventId = `mock_${paymentIntentId.replaceAll('-', '')}_${outcome}`
   const { data: result, error: processError } = await service.rpc('process_mock_payment', {
