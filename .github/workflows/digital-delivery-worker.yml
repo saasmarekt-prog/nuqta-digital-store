@@ -21,7 +21,7 @@ jobs:
     steps:
       - name: Invoke Preview delivery worker
         env:
-          WORKER_URL: https://nuqta-digital-store-qbkyrn4b2-saasmarekt-prog.vercel.app/api/internal/digital-delivery/worker
+          WORKER_URL: https://nuqta-digital-store-git-feature-preview-af5669-saasmarekt-prog.vercel.app/api/internal/digital-delivery/worker
           CRON_SECRET: ${{ secrets.NUQTA_PREVIEW_CRON_SECRET }}
         run: |
           set -euo pipefail
