@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { createServiceClient } from '@/lib/supabase/service'
+import { createClient } from '@/lib/supabase/server'
 import UnavailableAction from '@/components/UnavailableAction'
 import CustomerNavigation from '@/components/CustomerNavigation'
 
@@ -8,6 +9,8 @@ export const dynamic = 'force-dynamic'
 type SaleCard = { amount: number | string; currency: string; expires_at: string | null; status: string; metadata?: Record<string, unknown> | null }
 
 export default async function NuqtaCardsPage() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
   let cards: SaleCard[] = []
   let unavailable = false
   try {
@@ -36,7 +39,7 @@ export default async function NuqtaCardsPage() {
   const availableCount = cards.filter((card) => card.status === 'sold').length
 
   return <main className="store-page nuqta-cards-page" dir="rtl">
-    <CustomerNavigation active="store" />
+    <CustomerNavigation active="store" authenticated={!!user} />
     <section className="nuqta-cards-hero">
       <div className="nuqta-cards-hero-copy">
         <span className="eyebrow">NUQTA EXCLUSIVE · DIGITAL GIFT CARDS</span>
