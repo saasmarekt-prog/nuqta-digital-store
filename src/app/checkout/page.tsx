@@ -32,6 +32,7 @@ export default async function CheckoutPage() {
     process.env.PAYMENT_PROVIDER === 'tap' &&
     Boolean(process.env.TAP_SECRET_KEY && process.env.TAP_MERCHANT_ID)
   const walletConfigured = process.env.WALLET_CHECKOUT_ENABLED === 'true'
+  const mockConfigured = process.env.VERCEL_ENV === 'preview' && process.env.MOCK_PAYMENT_ENABLED === 'true'
 
   return <main className="store-page" dir="rtl">
     <nav className="store-nav">
@@ -63,8 +64,8 @@ export default async function CheckoutPage() {
             <p>{walletConfigured ? 'يُخصم الرصيد الترويجي أولاً ثم الرصيد المشترى، مع تسجيل الحركة في دفتر القيود.' : 'تم تجهيز خصم الرصيد وربطه بدفتر القيود. خيار الدفع بالمحفظة ينتظر اعتماد التشغيل.'}</p>
           </div>
           {unavailable ? <p className="error-text">يوجد منتج غير متاح أو كمية غير متوفرة. ارجع إلى السلة لتعديل الطلب.</p> :
-            <CheckoutActions tapEnabled={tapConfigured} walletEnabled={walletConfigured} />}
-          <p className="muted">لا يتم اعتبار الطلب مدفوعاً إلا بعد التحقق من Tap عبر إشعار الخادم.</p>
+            <CheckoutActions tapEnabled={tapConfigured} walletEnabled={walletConfigured} mockEnabled={mockConfigured} />}
+          <p className="muted">لا يتم اعتبار الطلب مدفوعاً إلا بعد التحقق من مزود الدفع أو من محاكي الدفع المحمي في المعاينة فقط.</p>
           <Link href="/cart" className="cart-continue">العودة إلى السلة ←</Link>
         </aside>
       </div>
