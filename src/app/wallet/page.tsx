@@ -31,7 +31,9 @@ const transactionLabels: Record<string, string> = {
   fee: 'رسوم',
 }
 
-export default async function WalletPage() {
+export default async function WalletPage({ searchParams }: { searchParams?: Promise<{ tab?: string }> }) {
+  const params = searchParams ? await searchParams : {}
+  const activeTab = ['balance', 'topup', 'activity'].includes(params.tab ?? '') ? params.tab! : 'balance'
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login?next=/wallet')
@@ -73,11 +75,18 @@ export default async function WalletPage() {
         <div><span className="eyebrow">CUSTOMER WALLET</span><h1>محفظتي</h1></div>
         <span className="muted">{user.email}</span>
       </div>
-      <RedeemWalletCard />
-      <RedeemRewardPoints pointsBalance={Number(rewardPoints ?? 0)} />
-      {accountsError || balancesError ? <p className="error-text">تعذر تحميل بيانات المحفظة حالياً.</p> : (
+      <nav className="account-tabs wallet-tabs" aria-label="أقسام المحفظة">
+        <Link href="/wallet?tab=balance" className={activeTab === 'balance' ? 'account-tab active' : 'account-tab'} aria-current={activeTab === 'balance' ? 'page' : undefined}><span>◈</span>الأرصدة</Link>
+        <Link href="/wallet?tab=topup" className={activeTab === 'topup' ? 'account-tab active' : 'account-tab'} aria-current={activeTab === 'topup' ? 'page' : undefined}><span>＋</span>الشحن والاستبدال</Link>
+        <Link href="/wallet?tab=activity" className={activeTab === 'activity' ? 'account-tab active' : 'account-tab'} aria-current={activeTab === 'activity' ? 'page' : undefined}><span>▤</span>سجل الحركات</Link>
+      </nav>
+      {activeTab === 'topup' ? <div className="account-tab-content wallet-topup-stack">
+        <RedeemWalletCard />
+        <RedeemRewardPoints pointsBalance={Number(rewardPoints ?? 0)} />
+      </div> : null}
+      {activeTab === 'balance' ? (accountsError || balancesError ? <p className="error-text">تعذر تحميل بيانات المحفظة حالياً.</p> : (
         <section className="panel">
-          <div className="section-head"><div><span className="eyebrow">WALLET BALANCES</span><h2>أرصدة المحفظة</h2></div></div>
+          <div className="section-head"><div><span className="eyebrow">WALLET BALANCES</span><h2>أرصدة المحفظة</h2><p>الأرصدة المتاحة حسب نوعها وعملتها.</p></div></div>
           {!accounts?.length ? <div className="empty-state"><span>✦</span><h3>لم تُنشأ حسابات رصيد بعد</h3><p>ستظهر أنواع الرصيد هنا بعد تهيئة المحفظة.</p></div> :
             <div className="product-grid">{accounts.map(account => {
               const balance = balanceByAccount.get(account.id)
@@ -90,9 +99,9 @@ export default async function WalletPage() {
               </article>
             })}</div>}
         </section>
-      )}
-      <section className="panel">
-        <div className="section-head"><div><span className="eyebrow">LEDGER ACTIVITY</span><h2>سجل القيود</h2></div><span className="muted">آخر 50 قيداً</span></div>
+      )) : null}
+      {activeTab === 'activity' ? <section className="panel">
+        <div className="section-head"><div><span className="eyebrow">LEDGER ACTIVITY</span><h2>سجل الحركات</h2><p>آخر 50 حركة مسجلة في محفظتك.</p></div></div>
         {entriesError ? <p className="error-text">تعذر تحميل سجل المحفظة.</p> : !entries?.length ? <div className="empty-state"><span>✦</span><h3>لا توجد حركات مسجلة</h3><p>ستظهر الحركات المعتمدة هنا بعد بدء العمليات المالية رسمياً.</p></div> :
           <div className="table-wrap"><table><thead><tr><th>العملية</th><th>نوع الرصيد</th><th>قيمة القيد</th><th>المرجع</th><th>التاريخ</th></tr></thead><tbody>
             {entries.map(entry => {
@@ -107,7 +116,7 @@ export default async function WalletPage() {
               </tr>
             })}
           </tbody></table></div>}
-      </section>
+      </section> : null}
       <Link href="/account" className="text-link">العودة إلى حسابي ←</Link>
     </section>
     <footer className="store-footer">© {new Date().getFullYear()} نقطة — منصة تجارة رقمية</footer>
