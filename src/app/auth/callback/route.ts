@@ -30,10 +30,12 @@ export async function GET(request: NextRequest) {
           const { error: referralError } = await supabase.rpc('claim_referral_code', { p_code: referralCode })
           if (referralError) {
             const target = new URL(next, origin)
+            target.searchParams.set('tab', 'rewards')
             target.searchParams.set('referral_error', referralErrorCode(referralError.message || ''))
             return NextResponse.redirect(target)
           }
           const target = new URL(next, origin)
+          target.searchParams.set('tab', 'rewards')
           target.searchParams.set('referral', 'claimed')
           return NextResponse.redirect(target)
         }
