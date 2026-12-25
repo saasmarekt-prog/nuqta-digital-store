@@ -4,6 +4,13 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
 
+function authCallbackUrl() {
+  const params = new URLSearchParams({ next: '/account' })
+  const referralCode = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase()
+  if (referralCode && /^[A-F0-9]{12}$/.test(referralCode)) params.set('ref', referralCode)
+  return window.location.origin + '/auth/callback?' + params.toString()
+}
+
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -22,6 +29,11 @@ export default function LoginPage() {
       setBusy(false)
       return
     }
+    const referralCode = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase()
+    if (referralCode && /^[A-F0-9]{12}$/.test(referralCode)) {
+      window.location.replace(new URL('/auth/callback?next=/account&ref=' + encodeURIComponent(referralCode), window.location.origin).toString())
+      return
+    }
     window.location.replace(new URL('/account', window.location.origin).toString())
   }
 
@@ -31,7 +43,7 @@ export default function LoginPage() {
     const supabase = createClient()
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=/account` },
+      options: { redirectTo: authCallbackUrl() },
     })
     if (error) {
       setError('تعذر بدء تسجيل الدخول عبر Google. تحقق من تفعيل مزود Google في إعدادات المنصة.')
