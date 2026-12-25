@@ -36,7 +36,7 @@ export default async function CustomerNavigation({active,authenticated=false,isA
       {authenticated ? <nav className="customer-desktop-tabs" aria-label="التنقل الرئيسي">
         {customerTabs.map(tab=><Link key={tab.id} href={tab.href} className={active===tab.id?'customer-tab active':'customer-tab'} aria-current={active===tab.id?'page':undefined}>
           <span aria-hidden="true">{tab.icon}</span>{tab.label}
-          {tab.id==='notifications'&&userId?<NotificationBadge userId={userId} initialCount={unreadCount}/>:null}
+          {tab.id==='notifications'&&userId&&unreadCount>0?<span className="notification-count-badge" aria-label={unreadCount+' إشعارات غير مقروءة'}>{unreadCount>99?'99+':unreadCount}</span>:null}
         </Link>)}
       </nav> : <nav className="customer-desktop-tabs" aria-label="التنقل الرئيسي">
         <Link href="/" className="customer-tab active">المتجر</Link><Link href="/nuqta-cards" className="customer-tab">بطاقات نقطة</Link>
