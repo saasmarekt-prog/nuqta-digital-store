@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import RedeemWalletCard from './RedeemWalletCard'
 import RedeemRewardPoints from './RedeemRewardPoints'
+import CustomerNavigation from '@/components/CustomerNavigation'
 
 export const dynamic = 'force-dynamic'
 
@@ -66,10 +67,7 @@ export default async function WalletPage() {
   const balanceByAccount = new Map(balanceRows.map((item: WalletBalanceRow) => [item.ledger_account_id, item]))
 
   return <main className="store-page" dir="rtl">
-    <nav className="store-nav">
-      <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
-      <div><Link href="/">المتجر</Link><Link href="/account">حسابي</Link></div>
-    </nav>
+    <CustomerNavigation active="wallet" authenticated />
     <section className="store-section">
       <div className="section-head">
         <div><span className="eyebrow">CUSTOMER WALLET</span><h1>محفظتي</h1></div>
