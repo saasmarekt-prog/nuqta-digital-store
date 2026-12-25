@@ -26,6 +26,14 @@ function readHexKey(name: 'WALLET_CARD_HMAC_SECRET' | 'WALLET_CARD_ENCRYPTION_KE
   return Buffer.from(value, 'hex')
 }
 
+function currentEncryptionKeyVersion(): string {
+  const version = process.env.WALLET_CARD_ENCRYPTION_KEY_VERSION?.trim() || 'v1'
+  if (!/^v[1-9][0-9]*$/.test(version)) {
+    throw new Error('WALLET_CARD_ENCRYPTION_KEY_VERSION must use the format v1, v2, etc.')
+  }
+  return version
+}
+
 function normalizeCardCode(value: string): string {
   const normalized = value.trim().replace(/[\s-]/g, '').toUpperCase()
   if (
@@ -72,14 +80,22 @@ export function encryptWalletCardCode(code: string): EncryptedWalletCardCode {
   return {
     ciphertext: '\\x' + encrypted.toString('hex'),
     nonce: '\\x' + nonce.toString('hex'),
-    keyVersion: process.env.WALLET_CARD_ENCRYPTION_KEY_VERSION?.trim() || 'v1',
+    keyVersion: currentEncryptionKeyVersion(),
   }
 }
 
-/** Decrypt only in trusted server code; never return plaintext to a browser. */
+/**
+ * Decrypt only in trusted server code. This deployment intentionally supports
+ * only the configured active key version; unknown/retired versions fail closed.
+ * Multi-key rotation requires a version-to-secret keyring before old keys rotate.
+ */
 export function decryptWalletCardCode(
-  encrypted: Pick<EncryptedWalletCardCode, 'ciphertext' | 'nonce'>,
+  encrypted: Pick<EncryptedWalletCardCode, 'ciphertext' | 'nonce'> & { keyVersion: string },
 ): string {
+  if (!/^v[1-9][0-9]*$/.test(encrypted.keyVersion) ||
+      encrypted.keyVersion !== currentEncryptionKeyVersion()) {
+    throw new Error('Unsupported wallet card encryption key version.')
+  }
   const key = readHexKey('WALLET_CARD_ENCRYPTION_KEY')
   const ciphertext = asByteaBuffer(encrypted.ciphertext, 'ciphertext')
   const nonce = asByteaBuffer(encrypted.nonce, 'nonce')
