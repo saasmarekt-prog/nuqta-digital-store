@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { localized } from '@/lib/admin'
 import PreviewCartTest from '@/app/qa-preview/PreviewCartTest'
+import CustomerNavigation from '@/components/CustomerNavigation'
 
 export const dynamic = 'force-dynamic'
 
@@ -45,10 +46,7 @@ export default async function Home() {
 
   return (
     <main className="store-page" dir="rtl">
-      <nav className="store-nav">
-        <Link href="/" className="brand"><span className="brand-mark">ن</span><b>نقطة</b></Link>
-        <div><Link href="/nuqta-cards">بطاقات نقطة</Link><Link href="/cart">السلة</Link>{user ? <><Link href="/wallet">المحفظة</Link><Link href="/account">حسابي</Link><Link href="/settings">الإعدادات</Link>{isAdmin ? <Link href="/admin">الإدارة</Link> : null}</> : <><Link href="/login">دخول</Link><Link href="/signup" className="nav-cta">إنشاء حساب</Link></>}</div>
-      </nav>
+      <CustomerNavigation active="store" authenticated={!!user} isAdmin={isAdmin} />
       <section className="hero">
         <span className="eyebrow">NUQTA · DIGITAL COMMERCE</span>
         <h1>عالمك الرقمي،<br/><em>أصبح أقرب.</em></h1>
