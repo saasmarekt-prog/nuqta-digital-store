@@ -17,7 +17,7 @@ jobs:
   run-worker:
     runs-on: ubuntu-latest
     environment: Preview
-    timeout-minutes: 2
+    timeout-minutes: 3
     steps:
       - name: Invoke Preview delivery worker
         env:
@@ -31,11 +31,22 @@ jobs:
             https://nuqta-digital-store-*.vercel.app/api/internal/digital-delivery/worker) ;;
             *) echo "Worker URL must be the approved Preview deployment URL" >&2; exit 1 ;;
           esac
-          RESPONSE="$(curl --fail --silent --show-error --max-time 55 \
+
+          RESPONSE_FILE="$(mktemp)"
+          trap 'rm -f "$RESPONSE_FILE"' EXIT
+          HTTP_STATUS="$(curl --silent --show-error --max-time 55 \
+            --retry 3 --retry-delay 5 --retry-max-time 45 \
             -H "Authorization: Bearer $CRON_SECRET" \
-            "$WORKER_URL")"
+            -o "$RESPONSE_FILE" -w "%{http_code}" "$WORKER_URL")"
+
+          RESPONSE="$(cat "$RESPONSE_FILE")"
           if printf '%s' "$RESPONSE" | grep -qi "Protected by Vercel Authentication"; then
             echo "Vercel Deployment Protection blocked the worker request." >&2
             exit 1
           fi
-          printf '%s\\n' "$RESPONSE"
+          if [[ ! "$HTTP_STATUS" =~ ^2[0-9][0-9]$ ]]; then
+            echo "Delivery worker returned HTTP $HTTP_STATUS." >&2
+            printf '%s\n' "$RESPONSE" | head -c 1200 >&2
+            exit 1
+          fi
+          printf '%s\n' "$RESPONSE"
