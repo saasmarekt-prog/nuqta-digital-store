@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import CustomerNavigation from '@/components/CustomerNavigation'
+import NotificationLiveRefresh from '@/components/NotificationLiveRefresh'
 import { markAllNotificationsRead, markNotificationRead } from './actions'
 
 export const dynamic = 'force-dynamic'
@@ -22,6 +23,7 @@ export default async function NotificationsPage() {
 
   return <main className="store-page" dir="rtl">
     <CustomerNavigation active="notifications" authenticated />
+    <NotificationLiveRefresh userId={user.id} />
     <section className="store-section notification-page">
       <div className="section-head">
         <div><span className="eyebrow">YOUR NOTIFICATION CENTER</span><h1>مركز الإشعارات</h1><p className="muted">تابع تحديثات طلباتك ومحفظتك ونشاطك في نقطة.</p></div>
