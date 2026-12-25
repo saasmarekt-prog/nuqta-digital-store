@@ -16,7 +16,8 @@ export default async function AffiliatesPage() {
     supabase.from('affiliate_commissions').select('id,commission_amount,currency,status,created_at').eq('affiliate_user_id',user.id).order('created_at',{ascending:false}).limit(30),
     supabase.from('affiliate_attributions').select('id',{count:'exact',head:true}).eq('affiliate_user_id',user.id),
   ])
-  const code = profile?.referral_code
+  const affiliateProfile = profile as { referral_code: string; status: string; created_at: string } | null
+  const code = affiliateProfile?.referral_code
   const referralUrl = code ? '/signup?aff='+encodeURIComponent(code) : ''
   const total = (commissions ?? []).filter(c=>c.status==='approved'||c.status==='credited').reduce((sum,c)=>sum+Number(c.commission_amount),0)
   const pending = (commissions ?? []).filter(c=>c.status==='pending').reduce((sum,c)=>sum+Number(c.commission_amount),0)
@@ -25,7 +26,7 @@ export default async function AffiliatesPage() {
     <CustomerNavigation active="account" authenticated />
     <section className="store-section affiliate-page">
       <div className="section-head"><div><span className="eyebrow">NUQTA AFFILIATES</span><h1>اربح مع نقطة</h1><p className="muted">شارك منتجات نقطة واكسب عمولة عن المبيعات المؤهلة.</p></div><span className="tag">برنامج مفتوح</span></div>
-      {profileError || !profile ? <div className="panel"><p className="error-text">تعذر تفعيل ملف التسويق بالعمولة حالياً. حاول مرة أخرى لاحقاً.</p></div> : <>
+      {profileError || !affiliateProfile ? <div className="panel"><p className="error-text">تعذر تفعيل ملف التسويق بالعمولة حالياً. حاول مرة أخرى لاحقاً.</p></div> : <>
         <div className="affiliate-stats">
           <article className="affiliate-stat"><small>العملاء المحالون</small><strong>{referrals?.length ?? 0}</strong></article>
           <article className="affiliate-stat"><small>العمولات المعلقة</small><strong>{pending.toFixed(2)}</strong></article>
