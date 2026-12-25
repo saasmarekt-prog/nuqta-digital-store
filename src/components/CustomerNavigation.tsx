@@ -12,6 +12,7 @@ const customerTabs = [
   { id: 'wallet', href: '/wallet', label: 'المحفظة', icon: '◈' },
   { id: 'cart', href: '/cart', label: 'السلة', icon: '🛒' },
   { id: 'account', href: '/account', label: 'حسابي', icon: '◎' },
+  { id: 'notifications', href: '/notifications', label: 'الإشعارات', icon: '♧' },
 ] as const
 
 export default function CustomerNavigation({
