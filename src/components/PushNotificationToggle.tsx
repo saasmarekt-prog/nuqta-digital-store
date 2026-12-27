@@ -3,9 +3,12 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
+type FirebaseMessagingApi = { getToken(options: { vapidKey: string; serviceWorkerRegistration: ServiceWorkerRegistration }): Promise<string> }
+type FirebaseCompatApi = { apps: unknown[]; initializeApp(config: typeof firebaseConfig): void; messaging(): FirebaseMessagingApi }
+
 declare global {
   interface Window {
-    firebase?: any
+    firebase?: FirebaseCompatApi
   }
 }
 
