@@ -39,7 +39,16 @@ export default function NotificationBell({ userId, initialCount }: { userId: str
       }
     }
     const channel = supabase.channel('notification-bell:' + userId)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + userId }, refresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + userId }, (payload) => {
+        void refresh()
+        if (payload.eventType === 'INSERT' && payload.new && typeof payload.new === 'object' && 'id' in payload.new) {
+          void fetch('/api/notifications/push', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ notificationId: payload.new.id }),
+          }).catch(() => undefined)
+        }
+      })
       .subscribe()
     return () => { active = false; void supabase.removeChannel(channel) }
   }, [userId])
