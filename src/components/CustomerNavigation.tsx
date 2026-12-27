@@ -8,12 +8,15 @@ type CustomerNavigationProps = {
   isAdmin?: boolean
 }
 
-const customerTabs = [
+const topTabs = [
   { id: 'store', href: '/', label: 'المتجر', icon: '⌂' },
-  { id: 'orders', href: '/account?tab=orders', label: 'طلباتي', icon: '▤' },
-  { id: 'wallet', href: '/wallet', label: 'المحفظة', icon: '◈' },
   { id: 'cart', href: '/cart', label: 'السلة', icon: '🛒' },
   { id: 'account', href: '/account', label: 'حسابي', icon: '◎' },
+] as const
+
+const bottomTabs = [
+  { id: 'orders', href: '/account?tab=orders', label: 'طلباتي', icon: '▤' },
+  { id: 'wallet', href: '/wallet', label: 'المحفظة', icon: '◈' },
 ] as const
 
 export default async function CustomerNavigation({active,authenticated=false,isAdmin=false}:CustomerNavigationProps) {
@@ -33,7 +36,7 @@ export default async function CustomerNavigation({active,authenticated=false,isA
     <header className="customer-header">
       <Link href="/" className="brand" aria-label="نقطة - الرئيسية"><span className="brand-mark">ن</span><b>نقطة</b></Link>
       {authenticated ? <nav className="customer-desktop-tabs" aria-label="التنقل الرئيسي">
-        {customerTabs.map(tab=><Link key={tab.id} href={tab.href} className={active===tab.id?'customer-tab active':'customer-tab'} aria-current={active===tab.id?'page':undefined}>
+        {topTabs.map(tab=><Link key={tab.id} href={tab.href} className={active===tab.id?'customer-tab active':'customer-tab'} aria-current={active===tab.id?'page':undefined}>
           <span aria-hidden="true">{tab.icon}</span>{tab.label}
         </Link>)}
       </nav> : <nav className="customer-desktop-tabs" aria-label="التنقل الرئيسي">
@@ -45,7 +48,7 @@ export default async function CustomerNavigation({active,authenticated=false,isA
       {authenticated&&isAdmin?<Link href="/admin" className="customer-admin-link">لوحة الإدارة</Link>:null}
     </header>
     {authenticated?<nav className="customer-mobile-tabs" aria-label="التنقل السريع">
-      {customerTabs.map(tab=><Link key={tab.id} href={tab.href} className={active===tab.id?'customer-mobile-tab active':'customer-mobile-tab'} aria-current={active===tab.id?'page':undefined}>
+      {bottomTabs.map(tab=><Link key={tab.id} href={tab.href} className={active===tab.id?'customer-mobile-tab active':'customer-mobile-tab'} aria-current={active===tab.id?'page':undefined}>
         <span aria-hidden="true">{tab.icon}</span><small>{tab.label}</small>
       </Link>)}
     </nav>:null}
