@@ -62,8 +62,18 @@ export async function POST(request: NextRequest) {
   if (devicesError) return NextResponse.json({ error: 'device_lookup_failed' }, { status: 500 })
   if (!devices?.length) return NextResponse.json({ ok: true, sent: 0 })
 
+  const { error: claimError } = await service.from('push_delivery_events')
+    .insert({ notification_id: notice.id, user_id: user.id, status: 'processing' })
+  if (claimError) {
+    if (claimError.code === '23505') return NextResponse.json({ ok: true, sent: 0, duplicate: true })
+    return NextResponse.json({ error: 'push_delivery_claim_failed' }, { status: 500 })
+  }
+
   const rawAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON
-  if (!rawAccount) return NextResponse.json({ error: 'push_not_configured' }, { status: 503 })
+  if (!rawAccount) {
+    await service.from('push_delivery_events').delete().eq('notification_id', notice.id)
+    return NextResponse.json({ error: 'push_not_configured' }, { status: 503 })
+  }
 
   try {
     const account = JSON.parse(rawAccount) as ServiceAccount
@@ -97,8 +107,12 @@ export async function POST(request: NextRequest) {
     if (invalidTokens.length) {
       await service.from('push_devices').delete().in('fcm_token', invalidTokens)
     }
+    await service.from('push_delivery_events').update({
+      status: 'sent', sent_count: sent, updated_at: new Date().toISOString(),
+    }).eq('notification_id', notice.id)
     return NextResponse.json({ ok: true, sent, removedInvalidTokens: invalidTokens.length })
   } catch {
+    await service.from('push_delivery_events').delete().eq('notification_id', notice.id)
     return NextResponse.json({ error: 'push_delivery_failed' }, { status: 502 })
   }
 }
