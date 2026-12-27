@@ -40,10 +40,14 @@ export async function POST(request: NextRequest) {
   const { data: isAdmin, error: adminError } = await sessionClient.rpc('current_user_is_admin')
   if (adminError || isAdmin !== true) return json({ ok: false, error: 'forbidden' }, 403)
 
-  const hmacKey = process.env.WALLET_CARD_HMAC_SECRET?.trim() ?? ''
-  const encryptionKey = process.env.WALLET_CARD_ENCRYPTION_KEY?.trim() ?? ''
+  // Keep this check aligned with wallet-card-crypto.ts, which consumes GIFT_CARD_*.
+  // Checking the legacy WALLET_CARD_* family can pass with unrelated keys and fail at encryption.
+  const hmacKey = process.env.GIFT_CARD_HMAC_SECRET?.trim() ?? ''
+  const encryptionKey = process.env.GIFT_CARD_ENCRYPTION_KEY?.trim() ?? ''
+  const keyVersion = process.env.GIFT_CARD_ENCRYPTION_KEY_VERSION?.trim() || 'v1'
   if (!/^[0-9a-fA-F]{64}$/.test(hmacKey) ||
       !/^[0-9a-fA-F]{64}$/.test(encryptionKey) ||
+      !/^v[1-9][0-9]*$/.test(keyVersion) ||
       !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return json({ ok: false, error: 'wallet_card_security_not_configured' }, 503)
   }
