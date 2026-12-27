@@ -21,6 +21,10 @@ export default function LegalPage({ title, intro, children }: { title: string; i
       </header>
       <article className="legal-page">
         <span className="eyebrow">NUQTA · CUSTOMER INFORMATION</span>
+        <aside role="note" aria-label="تنبيه بيانات تجريبية" style={{ border: '1px solid #d69e36', background: '#fff8e8', color: '#684b12', borderRadius: 12, padding: '12px 16px', marginBottom: 20 }}>
+          <strong>نسخة معاينة ببيانات تجريبية قابلة للتعديل</strong>
+          <p style={{ margin: '6px 0 0' }}>هذه البيانات افتراضية لا تمثل بيانات منشأة حقيقية، ولا يجوز اعتماد هذه الصفحات قانونياً أو استخدامها لاستقبال المدفوعات قبل استبدالها والتحقق منها.</p>
+        </aside>
         <h1>{title}</h1>
         <p className="legal-intro">{intro}</p>
         <div className="legal-content">{children}</div>
