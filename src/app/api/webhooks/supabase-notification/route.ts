@@ -1,6 +1,5 @@
 import { createSign, timingSafeEqual } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 
 export const runtime = 'nodejs'
@@ -58,16 +57,19 @@ export async function POST(request: NextRequest) {
   }
 
   const service = createServiceClient()
-  const [{ data: notice }, { data: devices, error: devicesError }] = await Promise.all([
-    service.from('notifications').select('id,user_id,title,body,action_url').eq('id', payload.record!.id).eq('user_id', payload.record!.user_id || '').maybeSingle(),
-    service.from('push_devices').select('fcm_token').eq('user_id', user.id),
-  ])
+  const { data: notice } = await service.from('notifications')
+    .select('id,user_id,title,body,action_url')
+    .eq('id', payload.record.id)
+    .eq('user_id', payload.record.user_id || '')
+    .maybeSingle()
   if (!notice) return NextResponse.json({ error: 'notification_not_found' }, { status: 404 })
+  const { data: devices, error: devicesError } = await service.from('push_devices')
+    .select('fcm_token').eq('user_id', notice.user_id)
   if (devicesError) return NextResponse.json({ error: 'device_lookup_failed' }, { status: 500 })
   if (!devices?.length) return NextResponse.json({ ok: true, sent: 0 })
 
   const { error: claimError } = await service.from('push_delivery_events')
-    .insert({ notification_id: notice.id, user_id: user.id, status: 'processing' })
+    .insert({ notification_id: notice.id, user_id: notice.user_id, status: 'processing' })
   if (claimError) {
     if (claimError.code === '23505') return NextResponse.json({ ok: true, sent: 0, duplicate: true })
     return NextResponse.json({ error: 'push_delivery_claim_failed' }, { status: 500 })
