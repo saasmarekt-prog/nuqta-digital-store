@@ -126,7 +126,7 @@ export default async function Home() {
         )}
       </section>
       {process.env.VERCEL_ENV === 'preview' ? <PreviewCartTest /> : null}
-      <footer className="store-footer"><span className="brand"><span className="brand-mark">ن</span><b>نقطة</b></span><p>تجربة رقمية أكثر وضوحاً وأناقة.</p><small>© {new Date().getFullYear()} نقطة — منصة تجارة رقمية</small></footer>
+      <footer className="store-footer"><span className="brand"><span className="brand-mark">ن</span><b>نقطة</b></span><p>تجربة رقمية أكثر وضوحاً وأناقة.</p><nav aria-label="معلومات المتجر" style={{display:"flex",gap:14,justifyContent:"center",flexWrap:"wrap",margin:"14px 0"}}><Link href="/about">من نحن</Link><Link href="/contact">الدعم والتواصل</Link><Link href="/terms">الشروط والأحكام</Link><Link href="/refunds">الاسترجاع والإلغاء</Link><Link href="/privacy">الخصوصية</Link></nav><small>الدعم: <a href="mailto:mtjrnqth@gmail.com">mtjrnqth@gmail.com</a></small><small>© {new Date().getFullYear()} نقطة — منصة تجارة رقمية</small></footer>
     </main>
   )
 }
