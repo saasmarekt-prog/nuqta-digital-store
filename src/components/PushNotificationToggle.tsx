@@ -40,7 +40,7 @@ function loadScript(src: string) {
   })
 }
 
-export default function PushNotificationToggle({ userId }: { userId: string }) {
+export default function PushNotificationToggle({ userId, onEnabled }: { userId: string; onEnabled?: () => void }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -71,6 +71,7 @@ export default function PushNotificationToggle({ userId }: { userId: string }) {
       }, { onConflict: 'fcm_token' })
       if (error) throw new Error('تعذر حفظ الجهاز: ' + error.message)
       setMessage('تم تفعيل الإشعارات لهذا الجهاز بنجاح.')
+      onEnabled?.()
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'حدث خطأ أثناء تفعيل الإشعارات.')
     } finally {
