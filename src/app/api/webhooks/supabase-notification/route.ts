@@ -7,6 +7,15 @@ export const dynamic = 'force-dynamic'
 
 type ServiceAccount = { project_id: string; client_email: string; private_key: string; token_uri?: string }
 
+function safeInternalPath(value: string | null) {
+  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\\\')) return '/notifications'
+  try {
+    const parsed = new URL(value, 'https://nuqta.invalid')
+    if (parsed.origin !== 'https://nuqta.invalid') return '/notifications'
+    return parsed.pathname + parsed.search + parsed.hash
+  } catch { return '/notifications' }
+}
+
 function encode(value: unknown) {
   return Buffer.from(JSON.stringify(value)).toString('base64url')
 }
@@ -86,8 +95,9 @@ export async function POST(request: NextRequest) {
     if (!account.project_id || !account.client_email || !account.private_key) throw new Error('invalid_service_account')
     const accessToken = await getAccessToken(account)
     const endpoint = `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`
-    const data = { url: notice.action_url || '/notifications', tag: notice.id }
+    const data = { url: safeInternalPath(notice.action_url), tag: notice.id }
     let sent = 0
+    let failed = 0
     const invalidTokens: string[] = []
     for (const device of devices) {
       const response = await fetch(endpoint, {
@@ -106,6 +116,7 @@ export async function POST(request: NextRequest) {
       })
       if (response.ok) sent++
       else {
+        failed++;
         const failure = await response.json().catch(() => ({})) as { error?: { details?: Array<{ errorCode?: string }> } }
         if (response.status === 404 || failure.error?.details?.some(item => item.errorCode === 'UNREGISTERED')) invalidTokens.push(device.fcm_token)
       }
@@ -114,9 +125,9 @@ export async function POST(request: NextRequest) {
       await service.from('push_devices').delete().in('fcm_token', invalidTokens)
     }
     await service.from('push_delivery_events').update({
-      status: 'sent', sent_count: sent, updated_at: new Date().toISOString(),
+      status: sent > 0 ? 'sent' : 'failed', sent_count: sent, updated_at: new Date().toISOString(),
     }).eq('notification_id', notice.id)
-    return NextResponse.json({ ok: true, sent, removedInvalidTokens: invalidTokens.length })
+    return NextResponse.json({ ok: sent > 0, sent, failed, removedInvalidTokens: invalidTokens.length }, { status: sent > 0 ? 200 : 502 })
   } catch {
     await service.from('push_delivery_events').delete().eq('notification_id', notice.id)
     return NextResponse.json({ error: 'push_delivery_failed' }, { status: 502 })
