@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import PushNotificationToggle from '@/components/PushNotificationToggle'
 
 type Notice = {
   id: string
@@ -102,6 +103,7 @@ export default function NotificationBell({ userId, initialCount }: { userId: str
         {count > 0 ? <span className="notification-bell-count">{count > 99 ? '99+' : count}</span> : null}
       </button>
       {open ? <section className="notification-bell-popover" role="dialog" aria-label="آخر الإشعارات" dir="rtl">
+        <PushNotificationToggle userId={userId} />
         <div className="notification-bell-heading">
           <div><strong>الإشعارات</strong><small>{count ? count + ' غير مقروءة' : 'لا توجد إشعارات غير مقروءة'}</small></div>
           {count > 0 ? <button type="button" onClick={markAll}>قراءة الكل</button> : null}
