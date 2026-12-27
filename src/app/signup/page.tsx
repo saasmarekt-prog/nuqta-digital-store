@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
 
 function authCallbackUrl() {
-  const params = new URLSearchParams({ next: '/account' })
+  const params = new URLSearchParams({ next: '/account?pushPrompt=1' })
   const referralCode = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase()
   if (referralCode && /^[A-F0-9]{12}$/.test(referralCode)) params.set('ref', referralCode)
   return window.location.origin + '/auth/callback?' + params.toString()
@@ -42,9 +42,10 @@ export default function SignupPage() {
     } else if (data.session && referralCode) {
       const { error: referralError } = await supabase.rpc('claim_referral_code', { p_code: referralCode })
       setMessage(referralError ? 'تم إنشاء الحساب، لكن تعذر تسجيل الدعوة. يمكنك إدخال الرمز من صفحة حسابك.' : 'تم إنشاء الحساب وتسجيل الدعوة بنجاح.')
-      if (!referralError) window.location.assign('/account?tab=rewards&referral=claimed')
+      if (!referralError) window.location.assign('/account?tab=rewards&referral=claimed&pushPrompt=1')
     } else {
-      setMessage('تم إرسال رسالة تأكيد إلى بريدك الإلكتروني إذا كان تأكيد البريد مفعلاً.')
+      if (data.session) window.location.assign('/account?pushPrompt=1')
+      else setMessage('تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. بعد تأكيد الحساب ستظهر لك دعوة اختيارية لتفعيل إشعارات نقطة.')
     }
     setBusy(false)
   }

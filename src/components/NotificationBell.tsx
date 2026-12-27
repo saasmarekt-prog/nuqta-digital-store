@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import PushNotificationToggle from '@/components/PushNotificationToggle'
 
 type Notice = {
   id: string
@@ -38,7 +39,16 @@ export default function NotificationBell({ userId, initialCount }: { userId: str
       }
     }
     const channel = supabase.channel('notification-bell:' + userId)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + userId }, refresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + userId }, (payload) => {
+        void refresh()
+        if (payload.eventType === 'INSERT' && payload.new && typeof payload.new === 'object' && 'id' in payload.new) {
+          void fetch('/api/notifications/push', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ notificationId: payload.new.id }),
+          }).catch(() => undefined)
+        }
+      })
       .subscribe()
     return () => { active = false; void supabase.removeChannel(channel) }
   }, [userId])
@@ -102,6 +112,7 @@ export default function NotificationBell({ userId, initialCount }: { userId: str
         {count > 0 ? <span className="notification-bell-count">{count > 99 ? '99+' : count}</span> : null}
       </button>
       {open ? <section className="notification-bell-popover" role="dialog" aria-label="آخر الإشعارات" dir="rtl">
+        <PushNotificationToggle userId={userId} />
         <div className="notification-bell-heading">
           <div><strong>الإشعارات</strong><small>{count ? count + ' غير مقروءة' : 'لا توجد إشعارات غير مقروءة'}</small></div>
           {count > 0 ? <button type="button" onClick={markAll}>قراءة الكل</button> : null}

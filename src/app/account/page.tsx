@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { claimReferralCode, signOutUser } from '@/app/account/actions'
 import ReferralShare from '@/components/ReferralShare'
 import CustomerNavigation from '@/components/CustomerNavigation'
+import WelcomePushPrompt from '@/components/WelcomePushPrompt'
 
 const statusLabels: Record<string, string> = {
   pending: 'قيد الانتظار', awaiting_payment: 'بانتظار الدفع', paid: 'مدفوع',
@@ -22,7 +23,7 @@ type AccountTab = typeof accountTabs[number]['id']
 
 export const dynamic = 'force-dynamic'
 
-export default async function AccountPage({ searchParams }: { searchParams?: Promise<{ referral?: string; referral_error?: string; tab?: string }> }) {
+export default async function AccountPage({ searchParams }: { searchParams?: Promise<{ referral?: string; referral_error?: string; tab?: string; pushPrompt?: string }> }) {
   const params = searchParams ? await searchParams : {}
   const activeTab: AccountTab = accountTabs.some(tab => tab.id === params.tab) ? params.tab as AccountTab : 'overview'
   const supabase = await createClient()
@@ -40,6 +41,7 @@ export default async function AccountPage({ searchParams }: { searchParams?: Pro
 
   return <main className="store-page" dir="rtl">
     <CustomerNavigation active={activeTab === 'orders' ? 'orders' : 'account'} authenticated />
+    {params.pushPrompt === '1' ? <WelcomePushPrompt userId={user.id} /> : null}
     <section className="store-section account-workspace">
       <div className="account-welcome">
         <div><span className="eyebrow">YOUR NUQTA SPACE</span><h1>أهلاً بك، {profile?.display_name || 'في نقطة'}</h1><p>كل ما تحتاجه لحسابك وطلباتك ومكافآتك في مكان واحد.</p></div>
