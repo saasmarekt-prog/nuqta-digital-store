@@ -1087,3 +1087,17 @@ body{background:var(--bg);color:var(--text)}
  .notification-bell-popover{position:fixed;top:72px;right:12px;max-height:calc(100dvh - 95px)}
 }
 @media(prefers-reduced-motion:reduce){.notification-bell-popover{animation:none}.notification-bell-button{transition:none}}
+
+
+/* Welcome push notification consent dialog */
+.nuqta-push-overlay{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:18px;background:rgba(3,10,20,.78);backdrop-filter:blur(9px)}
+.nuqta-push-dialog{width:min(100%,440px);padding:30px 25px;text-align:center;border:1px solid rgba(216,180,106,.38);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(216,180,106,.14),transparent 55%),#101d30;box-shadow:0 28px 90px #0009;animation:notificationPopoverIn .22s ease-out both}
+.nuqta-push-icon{width:62px;height:62px;margin:0 auto 17px;display:grid;place-items:center;border:1px solid #d8b46a66;border-radius:20px;background:#d8b46a18;color:#f0d79f;font-size:30px}
+.nuqta-push-dialog h2{margin:9px 0 10px;color:#f5f7fb;font-size:23px}
+.nuqta-push-dialog>p{margin:0 auto 20px;max-width:350px;color:#aebed1;font-size:13px;line-height:2}
+.nuqta-push-dialog .push-notification-toggle{display:grid;gap:10px}
+.nuqta-push-dialog .push-notification-toggle button{width:100%;min-height:48px;border:0;border-radius:12px;background:linear-gradient(120deg,#f0d79f,#d8b46a);color:#172235;font-weight:800;cursor:pointer}
+.nuqta-push-dialog .push-notification-toggle small{color:#8de2b8;font-size:11px}
+.nuqta-push-later{display:block;width:100%;margin-top:12px;padding:11px;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:transparent;color:#d2dbea;font:inherit;font-size:12px;cursor:pointer}
+.nuqta-push-dialog>small{display:block;margin-top:14px;color:#8093ab;font-size:10px;line-height:1.8}
+@media(max-width:480px){.nuqta-push-dialog{padding:25px 19px;border-radius:20px}.nuqta-push-dialog h2{font-size:21px}}
