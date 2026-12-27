@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 type ServiceAccount = { project_id: string; client_email: string; private_key: string; token_uri?: string }
 
 function safeInternalPath(value: string | null) {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\\\')) return '/notifications'
+  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return '/notifications'
   try {
     const parsed = new URL(value, 'https://nuqta.invalid')
     if (parsed.origin !== 'https://nuqta.invalid') return '/notifications'
@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
       else {
         failed++;
         const failure = await response.json().catch(() => ({})) as { error?: { details?: Array<{ errorCode?: string }> } }
-        if (response.status === 404 || failure.error?.details?.some(item => item.errorCode === 'UNREGISTERED')) invalidTokens.push(device.fcm_token)
+        if (failure.error?.details?.some(item => item.errorCode === 'UNREGISTERED')) invalidTokens.push(device.fcm_token)
       }
     }
     if (invalidTokens.length) {
