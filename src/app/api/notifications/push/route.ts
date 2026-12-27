@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
       await service.from('push_devices').delete().in('fcm_token', invalidTokens)
     }
     await service.from('push_delivery_events').update({
-      status: sent > 0 ? 'sent' : 'failed', sent_count: sent, updated_at: new Date().toISOString(),
+      status: sent > 0 ? (failed > 0 ? 'partial' : 'sent') : 'failed', sent_count: sent, failed_count: failed, updated_at: new Date().toISOString(),
     }).eq('notification_id', notice.id)
     return NextResponse.json({ ok: sent > 0, sent, failed, removedInvalidTokens: invalidTokens.length }, { status: sent > 0 ? 200 : 502 })
   } catch {
