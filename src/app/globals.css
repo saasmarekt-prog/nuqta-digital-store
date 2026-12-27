@@ -888,7 +888,7 @@ body{background:var(--bg);color:var(--text)}
   .customer-desktop-tabs .customer-signup{min-height:38px;padding:0 11px;font-size:11px}
   .customer-admin-link{display:none}
   .customer-mobile-tabs{
-    position:fixed;inset:auto 0 0;z-index:100;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    position:fixed;inset:auto 0 0;z-index:100;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
     gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));
     background:rgba(8,19,39,.97);border-top:1px solid rgba(117,190,255,.2);
     box-shadow:0 -10px 30px rgba(0,0,0,.2);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
@@ -1053,7 +1053,7 @@ body{background:var(--bg);color:var(--text)}
 .notification-card.read .notification-dot{display:none}
 @media(max-width:680px){.notification-card{padding:14px;gap:10px}.notification-meta{flex-wrap:wrap}.notification-meta time{font-size:9px}.notification-count-badge{min-width:16px;height:16px}}
 
-@media(max-width:760px){.customer-mobile-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:760px){.customer-mobile-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
 /* Header notification bell — compact dropdown inspired by familiar creator dashboards */
