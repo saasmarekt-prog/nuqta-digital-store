@@ -23,7 +23,7 @@ export default function LegalPage({ title, intro, children }: { title: string; i
         <span className="eyebrow">NUQTA · CUSTOMER INFORMATION</span>
         <aside role="note" aria-label="تنبيه استكمال بيانات النشر" style={{ border: '1px solid #d69e36', background: '#fff8e8', color: '#684b12', borderRadius: 12, padding: '12px 16px', marginBottom: 20 }}>
           <strong>نسخة مراجعة قبل النشر النهائي</strong>
-          <p style={{ margin: '6px 0 0' }}>أُدرجت بيانات المنشأة المتاحة، لكن يلزم استكمال العنوان الوطني الكامل ومراجعة النصوص ومطابقتها مع ممارسات المنصة الفعلية قبل اعتماد هذه الصفحات أو تفعيل الدفع الحي.</p>
+          <p style={{ margin: '6px 0 0' }}>أُدرجت بيانات المنشأة والعنوان التي زودتنا بها. يجب مطابقتها مع مستند العنوان الوطني الرسمي، ومراجعة النصوص ومطابقتها مع ممارسات المنصة الفعلية قبل اعتماد هذه الصفحات أو تفعيل الدفع الحي.</p>
         </aside>
         <h1>{title}</h1>
         <p className="legal-intro">{intro}</p>
