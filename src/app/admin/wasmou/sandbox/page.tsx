@@ -158,6 +158,14 @@ export default function WasmouSandboxPage() {
 
       <p className="wasmou-footnote"><ShieldCheck size={14}/> الفحص للقراءة فقط وعلى بيئة Preview. لا تستخدم هذه الصفحة لتنفيذ عمليات حقيقية.</p>
       <style jsx>{`
+        .page-heading h1{color:#17263b}
+        .page-heading p{color:#66758a}
+        .wasmou-hero h2,.wasmou-account h2,.wasmou-products-head h2{color:#17263b}
+        .wasmou-product-title b{color:#17263b}
+        .wasmou-product-title small,.wasmou-product-details>p,.wasmou-product-meta{color:#66758a}
+        .wasmou-metric strong{color:#17263b}
+        .wasmou-account-values b{color:#26364d}
+        .wasmou-product-action{color:#66758a}
         .wasmou-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;background:linear-gradient(120deg,#fffdf8,#fff);border-color:#e8dcc3}
         .wasmou-hero-copy{max-width:650px}.wasmou-kicker{display:flex;align-items:center;gap:7px;color:#98702b;font-size:10px;font-weight:800;letter-spacing:1px}
         .wasmou-hero h2{font-size:21px;margin:10px 0 5px}.wasmou-hero p{margin:0;line-height:1.9}
