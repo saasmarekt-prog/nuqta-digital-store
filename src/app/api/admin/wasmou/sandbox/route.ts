@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { cookies } from 'next/headers'
 import { createClient as createSessionClient } from '@/lib/supabase/server'
 
 export const runtime = 'nodejs'
@@ -32,9 +33,23 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export async function GET() {
   if (process.env.VERCEL_ENV !== 'preview') return json({ ok: false, error: 'preview_only' }, 404)
 
+  const cookieStore = await cookies()
+  const authCookieNames = cookieStore.getAll().map(cookie => cookie.name).filter(name => /^sb-.+-auth-token(?:\.\d+)?$/.test(name))
   const sessionClient = await createSessionClient()
   const { data: { user }, error: authError } = await sessionClient.auth.getUser()
-  if (authError || !user) return json({ ok: false, error: 'unauthorized' }, 401)
+  if (authError || !user) {
+    // Diagnostic metadata only: never return cookie values, tokens, or user identifiers.
+    return json({
+      ok: false,
+      error: 'unauthorized',
+      authDiagnostic: {
+        authCookiePresent: authCookieNames.length > 0,
+        authCookieCount: authCookieNames.length,
+        authError: authError?.name ?? 'NoUserReturned',
+        authErrorCode: authError && 'code' in authError ? String(authError.code) : null,
+      },
+    }, 401)
+  }
 
   const { data: isAdmin, error: adminError } = await sessionClient.rpc('current_user_is_admin')
   if (adminError || isAdmin !== true) return json({ ok: false, error: 'forbidden' }, 403)
