@@ -41,7 +41,8 @@ export async function GET() {
   const { data: isAdmin, error: adminError } = await sessionClient.rpc('current_user_is_admin')
   if (adminError || isAdmin !== true) return json({ ok: false, error: 'forbidden' }, 403)
 
-  const baseUrl = process.env.WASMOU_BASE_URL?.replace(/\\/+$/, '')
+  let baseUrl = process.env.WASMOU_BASE_URL?.trim() ?? ''
+  while (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1)
   const apiKey = process.env.WASMOU_API_KEY?.trim()
   if (baseUrl !== ALLOWED_BASE || !apiKey || !apiKey.startsWith('sbx_')) {
     return json({ ok: false, error: 'wasmou_sandbox_not_configured' }, 503)
