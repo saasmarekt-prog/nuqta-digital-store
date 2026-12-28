@@ -1,0 +1,194 @@
+"use client"
+
+import { useCallback, useMemo, useState } from 'react'
+import { Activity, AlertTriangle, CheckCircle2, ChevronDown, ChevronUp, Database, Package, RefreshCw, ShieldCheck, Wallet } from 'lucide-react'
+
+type Variant = {
+  id: string | number | null
+  name: string
+  price: string | number | null
+  currency: string | null
+  delivery: string | null
+  in_stock: unknown
+  available: unknown
+  orderable: unknown
+}
+type Product = {
+  id: string | number | null
+  name: string
+  description: string | null
+  image_product: string | null
+  category_id: string | number | null
+  kind: string | null
+  requires_input: boolean
+  variants: Variant[]
+}
+type SandboxResult = {
+  ok: boolean
+  sandbox?: boolean
+  readOnly?: boolean
+  account?: { username?: string | null; currency?: string | null }
+  balance?: { balance?: number | string | null; spendable_balance?: number | string | null; currency?: string | null }
+  catalog?: { count?: number; returned?: number; products?: Product[] }
+  error?: string
+}
+
+function formatValue(value: unknown) {
+  if (value === null || value === undefined || value === '') return '—'
+  if (typeof value === 'boolean') return value ? 'نعم' : 'لا'
+  return String(value)
+}
+
+export default function WasmouSandboxPage() {
+  const [result, setResult] = useState<SandboxResult | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [query, setQuery] = useState('')
+  const [expanded, setExpanded] = useState<string | number | null>(null)
+
+  const runCheck = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const response = await fetch('/api/admin/wasmou/sandbox', {
+        method: 'GET',
+        cache: 'no-store',
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' },
+      })
+      const payload = await response.json() as SandboxResult
+      if (!response.ok || payload.ok !== true) {
+        const messages: Record<string, string> = {
+          unauthorized: 'انتهت جلسة الدخول. سجّل الدخول بحساب المدير ثم أعد المحاولة.',
+          forbidden: 'هذا الحساب لا يملك صلاحية المدير.',
+          preview_only: 'هذا الفحص متاح على بيئة المعاينة فقط.',
+          wasmou_sandbox_not_configured: 'إعدادات Wasmou Sandbox غير مكتملة في بيئة المعاينة.',
+          wasmou_read_failed: 'تعذر قراءة أحد موارد Wasmou. راجع حالة الاتصال.',
+          sandbox_not_confirmed: 'لم يتمكن النظام من تأكيد أن جميع الاستجابات من Sandbox.',
+          wasmou_connection_failed: 'تعذر الاتصال بمورد Wasmou. حاول مرة أخرى.',
+        }
+        throw new Error(messages[payload.error ?? ''] ?? 'فشل الفحص. تحقق من الاتصال ثم أعد المحاولة.')
+      }
+      setResult(payload)
+    } catch (e) {
+      setResult(null)
+      setError(e instanceof Error ? e.message : 'حدث خطأ غير متوقع أثناء الفحص.')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  const products = result?.catalog?.products ?? []
+  const filtered = useMemo(() => {
+    const q = query.trim().toLocaleLowerCase()
+    if (!q) return products
+    return products.filter(p => [p.name, p.description, p.kind, String(p.id ?? '')].some(v => String(v ?? '').toLocaleLowerCase().includes(q)))
+  }, [products, query])
+
+  return (
+    <div>
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">SUPPLIER INTEGRATION / WASMOU</span>
+          <h1>فحص Wasmou Sandbox</h1>
+          <p>مراقبة اتصال المورد وقراءة الرصيد والكتالوج — دون تنفيذ أي عمليات شراء أو تعديل.</p>
+        </div>
+        <span className="status-pill"><i/> وضع اختبار آمن</span>
+      </div>
+
+      <section className="panel wasmou-hero">
+        <div className="wasmou-hero-copy">
+          <span className="wasmou-kicker"><ShieldCheck size={15}/> READ ONLY · SANDBOX</span>
+          <h2>بوابة اختبار المورد</h2>
+          <p>يتم جلب معلومات الحساب والرصيد والمنتجات من واجهة Wasmou التجريبية. لا يتم إرسال طلبات شراء أو شحن أو تعديل.</p>
+        </div>
+        <button className="primary-btn" onClick={runCheck} disabled={loading}>
+          <RefreshCw size={16} className={loading ? 'wasmou-spin' : ''}/>
+          {loading ? 'جارٍ تنفيذ الفحص…' : result ? 'إعادة الفحص' : 'تشغيل الفحص'}
+        </button>
+      </section>
+
+      {error && <div className="wasmou-alert"><AlertTriangle size={19}/><div><strong>لم يكتمل الفحص</strong><p>{error}</p></div></div>}
+
+      {result && <>
+        <div className="wasmou-checks">
+          <div className="wasmou-check"><CheckCircle2/><span><b>الاتصال بالمورد</b><small>تم استلام البيانات</small></span><strong>ناجح</strong></div>
+          <div className="wasmou-check"><ShieldCheck/><span><b>بيئة Sandbox</b><small>الاستجابات مؤكدة كتجريبية</small></span><strong>مؤكدة</strong></div>
+          <div className="wasmou-check"><Database/><span><b>وضع القراءة فقط</b><small>لا توجد عمليات كتابة</small></span><strong>مفعّل</strong></div>
+        </div>
+
+        <div className="wasmou-metrics">
+          <article className="wasmou-metric"><span><Wallet size={17}/></span><small>الرصيد</small><strong>{formatValue(result.balance?.balance)}</strong><em>{result.balance?.currency ?? result.account?.currency ?? 'العملة غير محددة'}</em></article>
+          <article className="wasmou-metric"><span><Wallet size={17}/></span><small>الرصيد المتاح</small><strong>{formatValue(result.balance?.spendable_balance)}</strong><em>{result.balance?.currency ?? result.account?.currency ?? 'العملة غير محددة'}</em></article>
+          <article className="wasmou-metric"><span><Package size={17}/></span><small>منتجات الصفحة المسترجعة</small><strong>{result.catalog?.returned ?? 0}</strong><em>من أصل {result.catalog?.count ?? 0} في الاستجابة</em></article>
+        </div>
+
+        <section className="panel wasmou-account">
+          <div><span className="eyebrow">SUPPLIER ACCOUNT</span><h2>بيانات حساب المورد</h2></div>
+          <div className="wasmou-account-values"><span>اسم الحساب <b>{result.account?.username || 'غير متاح من الاستجابة'}</b></span><span>العملة <b>{result.account?.currency || result.balance?.currency || 'غير محددة'}</b></span><span>وضع الاتصال <b className="wasmou-good">متصل</b></span></div>
+        </section>
+
+        <section className="panel table-panel">
+          <div className="wasmou-products-head">
+            <div><span className="eyebrow">LIVE CATALOG</span><h2>كتالوج المنتجات <small>({filtered.length} منتج)</small></h2></div>
+            <input className="wasmou-search" value={query} onChange={e => setQuery(e.target.value)} placeholder="ابحث باسم المنتج أو الوصف…" aria-label="البحث في المنتجات"/>
+          </div>
+          {filtered.length ? <div className="wasmou-product-list">
+            {filtered.map((product, index) => {
+              const key = product.id ?? product.name + index
+              const isOpen = expanded === key
+              return <article className="wasmou-product" key={String(key)}>
+                <button className="wasmou-product-toggle" onClick={() => setExpanded(isOpen ? null : key)} aria-expanded={isOpen}>
+                  <span className="wasmou-product-icon"><Package size={18}/></span>
+                  <span className="wasmou-product-title"><b>{product.name || 'منتج بدون اسم'}</b><small>{product.kind || 'منتج رقمي'} · {product.variants.length} متغير · ID: {formatValue(product.id)}</small></span>
+                  <span className="wasmou-product-action">{isOpen ? <ChevronUp/> : <ChevronDown/>}</span>
+                </button>
+                {isOpen && <div className="wasmou-product-details">
+                  {product.description && <p>{product.description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()}</p>}
+                  <div className="wasmou-product-meta"><span>التصنيف: {formatValue(product.category_id)}</span><span>يتطلب إدخال بيانات: {product.requires_input ? 'نعم' : 'لا'}</span></div>
+                  {product.variants.length ? <div className="table-scroll"><table><thead><tr><th>المتغير</th><th>السعر</th><th>التوفر</th><th>قابل للطلب</th><th>التسليم</th></tr></thead><tbody>{product.variants.map((v, i) => <tr key={String(v.id ?? i)}><td>{v.name || '—'}</td><td>{formatValue(v.price)} {v.currency ?? ''}</td><td>{formatValue(v.available ?? v.in_stock)}</td><td>{formatValue(v.orderable)}</td><td>{formatValue(v.delivery)}</td></tr>)}</tbody></table></div> : <p className="muted">لا توجد متغيرات في الاستجابة.</p>}
+                </div>}
+              </article>
+            })}
+          </div> : <div className="empty-state"><Package size={28}/><h3>لا توجد نتائج</h3><p>جرّب تغيير عبارة البحث.</p></div>}
+        </section>
+      </>}
+
+      {!result && !error && <div className="empty-state wasmou-empty"><Activity size={30}/><h3>جاهز لبدء الفحص</h3><p>اضغط على «تشغيل الفحص» لجلب أحدث بيانات المورد التجريبية.</p></div>}
+
+      <p className="wasmou-footnote"><ShieldCheck size={14}/> الفحص للقراءة فقط وعلى بيئة Preview. لا تستخدم هذه الصفحة لتنفيذ عمليات حقيقية.</p>
+      <style jsx>{`
+        .wasmou-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;background:linear-gradient(120deg,#fffdf8,#fff);border-color:#e8dcc3}
+        .wasmou-hero-copy{max-width:650px}.wasmou-kicker{display:flex;align-items:center;gap:7px;color:#98702b;font-size:10px;font-weight:800;letter-spacing:1px}
+        .wasmou-hero h2{font-size:21px;margin:10px 0 5px}.wasmou-hero p{margin:0;line-height:1.9}
+        .wasmou-hero .primary-btn{white-space:nowrap}.wasmou-spin{animation:wasmouSpin 1s linear infinite}
+        .wasmou-checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+        .wasmou-check{display:flex;align-items:center;gap:10px;padding:15px;border:1px solid #d8eadf;border-radius:13px;background:#f4fbf6;color:#16845b}
+        .wasmou-check>svg{width:20px;flex-shrink:0}.wasmou-check span{display:grid;gap:3px;min-width:0}.wasmou-check b{font-size:11px;color:#1c3b2e}.wasmou-check small{font-size:9px;color:#638271}.wasmou-check strong{margin-right:auto;font-size:10px;white-space:nowrap}
+        .wasmou-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:16px}
+        .wasmou-metric{display:grid;gap:7px;padding:18px;border:1px solid var(--line);border-radius:15px;background:#fff}
+        .wasmou-metric>span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#f5eddd;color:#9a712a}
+        .wasmou-metric small{font-size:11px;color:var(--muted)}.wasmou-metric strong{font-size:27px;color:var(--text);direction:ltr;text-align:right}
+        .wasmou-metric em{font-style:normal;color:var(--muted);font-size:10px}
+        .wasmou-account{display:flex;justify-content:space-between;align-items:center;gap:18px}.wasmou-account h2{margin:5px 0 0}
+        .wasmou-account-values{display:flex;gap:20px;flex-wrap:wrap}.wasmou-account-values span{display:grid;gap:5px;font-size:10px;color:var(--muted)}.wasmou-account-values b{font-size:12px;color:var(--text)}.wasmou-account-values .wasmou-good{color:#16845b}
+        .wasmou-products-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:15px}.wasmou-products-head h2{margin:5px 0 0}
+        .wasmou-search{width:min(100%,300px);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;color:var(--text);font:inherit;font-size:11px;outline:none}
+        .wasmou-search:focus{border-color:#c7a15a}.wasmou-product-list{display:grid;gap:8px}
+        .wasmou-product{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+        .wasmou-product-toggle{width:100%;display:flex;align-items:center;gap:12px;padding:13px;border:0;background:transparent;color:var(--text);text-align:right;cursor:pointer}
+        .wasmou-product-icon{display:grid;place-items:center;width:37px;height:37px;flex-shrink:0;border-radius:11px;background:#f4f0e7;color:#99712e}
+        .wasmou-product-title{display:grid;gap:4px;min-width:0;flex:1}.wasmou-product-title b{font-size:12px}.wasmou-product-title small{font-size:9px;color:var(--muted);white-space:normal}
+        .wasmou-product-action{color:var(--muted)}.wasmou-product-action svg{width:17px}
+        .wasmou-product-details{padding:0 15px 15px}.wasmou-product-details>p{font-size:11px;line-height:1.9;color:var(--muted);overflow-wrap:anywhere}
+        .wasmou-product-meta{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0;color:var(--muted);font-size:10px}
+        .wasmou-alert{display:flex;align-items:flex-start;gap:12px;margin:16px 0;padding:16px;border:1px solid #f1d1d1;border-radius:13px;background:#fff7f7;color:#bd4242}
+        .wasmou-alert strong{font-size:12px}.wasmou-alert p{margin:5px 0 0;font-size:11px;line-height:1.8}
+        .wasmou-empty{margin-top:16px}.wasmou-empty svg{color:#a47c37}.wasmou-footnote{display:flex;align-items:center;gap:7px;justify-content:center;margin:18px 0;color:var(--muted);font-size:10px;text-align:center}
+        @keyframes wasmouSpin{to{transform:rotate(360deg)}}
+        @media(max-width:760px){.wasmou-hero,.wasmou-account{align-items:stretch;flex-direction:column}.wasmou-hero .primary-btn{width:100%}.wasmou-checks{grid-template-columns:1fr}.wasmou-metrics{grid-template-columns:1fr 1fr}.wasmou-account-values{gap:13px}.wasmou-products-head{align-items:stretch;flex-direction:column}.wasmou-search{width:100%}}
+        @media(max-width:430px){.wasmou-metrics{grid-template-columns:1fr}.wasmou-check{padding:12px}}
+      `}</style>
+    </div>
+  )
+}
