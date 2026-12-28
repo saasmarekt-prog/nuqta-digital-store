@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { createClient as createSessionClient } from '@/lib/supabase/server'
 
 export const runtime = 'nodejs'
@@ -29,10 +29,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-export async function GET(request: NextRequest) {
-  const origin = request.headers.get('origin')
-  if (origin && origin !== request.nextUrl.origin) return json({ ok: false, error: 'invalid_origin' }, 403)
-  if (request.headers.get('sec-fetch-site') === 'cross-site') return json({ ok: false, error: 'invalid_origin' }, 403)
+export async function GET() {
+  // This endpoint is strictly read-only, so browser Origin/Fetch-Metadata checks
+  // are unnecessary and can reject legitimate direct navigation to Vercel previews.
   if (process.env.VERCEL_ENV !== 'preview') return json({ ok: false, error: 'preview_only' }, 404)
 
   const sessionClient = await createSessionClient()
@@ -42,7 +41,7 @@ export async function GET(request: NextRequest) {
   const { data: isAdmin, error: adminError } = await sessionClient.rpc('current_user_is_admin')
   if (adminError || isAdmin !== true) return json({ ok: false, error: 'forbidden' }, 403)
 
-  const baseUrl = process.env.WASMOU_BASE_URL?.replace(/\/+$/, '')
+  const baseUrl = process.env.WASMOU_BASE_URL?.replace(/\\/+$/, '')
   const apiKey = process.env.WASMOU_API_KEY?.trim()
   if (baseUrl !== ALLOWED_BASE || !apiKey || !apiKey.startsWith('sbx_')) {
     return json({ ok: false, error: 'wasmou_sandbox_not_configured' }, 503)
