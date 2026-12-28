@@ -30,8 +30,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export async function GET() {
-  // This endpoint is strictly read-only, so browser Origin/Fetch-Metadata checks
-  // are unnecessary and can reject legitimate direct navigation to Vercel previews.
   if (process.env.VERCEL_ENV !== 'preview') return json({ ok: false, error: 'preview_only' }, 404)
 
   const sessionClient = await createSessionClient()
@@ -52,7 +50,7 @@ export async function GET() {
     const [account, balance, products] = await Promise.all([
       wasmouGet('/account', apiKey),
       wasmouGet('/balance', apiKey),
-      wasmouGet('/products', apiKey),
+      wasmouGet('/products?page=1', apiKey),
     ])
 
     const results = { account, balance, products }
@@ -72,10 +70,20 @@ export async function GET() {
       }, 502)
     }
 
-    const accountData = isRecord(account.payload) && isRecord(account.payload.data) ? account.payload.data : {}
-    const balanceData = isRecord(balance.payload) && isRecord(balance.payload.data) ? balance.payload.data : {}
-    const productsData = isRecord(products.payload) && isRecord(products.payload.data) ? products.payload.data : {}
-    const rawProducts = Array.isArray(productsData.products) ? productsData.products : []
+    const accountPayload = isRecord(account.payload) ? account.payload : {}
+    const balancePayload = isRecord(balance.payload) ? balance.payload : {}
+    const productsPayload = isRecord(products.payload) ? products.payload : {}
+    const accountData = isRecord(accountPayload.data) ? accountPayload.data : {}
+    const balanceData = isRecord(balancePayload.data) ? balancePayload.data : {}
+
+    // Wasmou sandbox /products returns data as an array; tolerate the
+    // data.products envelope too for forward compatibility.
+    const productsData = productsPayload.data
+    const rawProducts = Array.isArray(productsData)
+      ? productsData
+      : isRecord(productsData) && Array.isArray(productsData.products)
+        ? productsData.products
+        : []
 
     const safeProducts = rawProducts.slice(0, 200).map((item) => {
       if (!isRecord(item)) return null
@@ -83,6 +91,8 @@ export async function GET() {
       return {
         id: item.id ?? null,
         name: typeof item.name === 'string' ? item.name : '',
+        description: typeof item.description === 'string' ? item.description : null,
+        image_product: typeof item.image_product === 'string' ? item.image_product : null,
         category_id: item.category_id ?? null,
         kind: typeof item.kind === 'string' ? item.kind : null,
         requires_input: item.requires_input === true,
@@ -95,25 +105,29 @@ export async function GET() {
             currency: typeof variant.currency === 'string' ? variant.currency : null,
             delivery: typeof variant.delivery === 'string' ? variant.delivery : null,
             in_stock: variant.in_stock ?? null,
-            available: variant.available ?? null,
+            available: variant.available ?? variant.is_available ?? null,
             orderable: variant.orderable ?? null,
           }]
         }),
       }
     }).filter(Boolean)
 
+    const currency = accountPayload.currency ?? balancePayload.currency ??
+      accountData.currency ?? balanceData.currency ?? null
+
     return json({
       ok: true,
       sandbox: true,
       readOnly: true,
       account: {
-        username: accountData.username ?? null,
-        currency: accountData.currency ?? balanceData.currency ?? null,
+        username: accountData.username ?? accountData.name ?? null,
+        currency,
       },
       balance: {
         balance: balanceData.balance ?? accountData.balance ?? null,
-        spendable_balance: balanceData.spendable_balance ?? balanceData.available_balance ?? null,
-        currency: balanceData.currency ?? accountData.currency ?? null,
+        spendable_balance: balanceData.spendable_balance ?? balanceData.available_balance ??
+          accountData.spendable_balance ?? accountData.available_balance ?? null,
+        currency,
       },
       catalog: {
         count: rawProducts.length,
