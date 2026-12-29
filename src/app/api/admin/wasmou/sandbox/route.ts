@@ -164,7 +164,7 @@ export async function GET() {
       variantsMissingOrderability: safeProducts.reduce((total, product) => total + (product?.variants.filter(variant => variant.orderable === null || variant.orderable === undefined).length ?? 0), 0),
       variantsMissingDelivery: safeProducts.reduce((total, product) => total + product.variants.filter(variant => !variant.delivery?.trim()).length, 0),
       variantsMissingAvailability: safeProducts.reduce((total, product) => total + product.variants.filter(variant => variant.available === null && variant.in_stock === null).length, 0),
-      variantsInvalidPrice: safeProducts.reduce((total, product) => total + product.variants.filter(variant => variant.price !== null && (!Number.isFinite(Number(variant.price)) || Number(variant.price) < 0)).length, 0),
+      variantsInvalidPrice: safeProducts.reduce((total, product) => total + product.variants.filter(variant => variant.price !== null && !Number.isFinite(Number(variant.price))).length, 0),
       variantsNonPositivePrice: safeProducts.reduce((total, product) => total + product.variants.filter(variant => variant.price !== null && Number.isFinite(Number(variant.price)) && Number(variant.price) <= 0).length, 0),
       duplicateProductIds: duplicateCount(productIds),
       duplicateVariantIds: duplicateCount(variantIds),
@@ -179,10 +179,10 @@ export async function GET() {
         currency,
       },
       balance: {
-        balance: balanceData.balance ?? accountData.balance ?? null,
-        spendable_balance: balanceData.spendable_balance ?? balanceData.available_balance ??
-          accountData.spendable_balance ?? accountData.available_balance ?? null,
-        currency,
+        balance: safePrice(balanceData.balance ?? accountData.balance),
+        spendable_balance: safePrice(balanceData.spendable_balance ?? balanceData.available_balance ??
+          accountData.spendable_balance ?? accountData.available_balance),
+        currency: safeText(currency),
       },
       catalog: {
         count: rawProducts.length,
