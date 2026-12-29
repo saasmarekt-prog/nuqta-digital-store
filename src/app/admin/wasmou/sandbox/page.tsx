@@ -39,6 +39,14 @@ function formatValue(value: unknown) {
   return String(value)
 }
 
+function splitDescriptionLinks(value: string) {
+  const clean = cleanDescription(value)
+  const matches = clean.match(/https?:\/\/[^\s<>"']+/gi) ?? []
+  const links = matches.map(raw => raw.replace(/[),.;]+$/, '')).filter((url, index, all) => all.indexOf(url) === index)
+  const text = clean.replace(/https?:\/\/[^\s<>"']+/gi, ' ').replace(/\s+/g, ' ').trim()
+  return { text, links }
+}
+
 function cleanDescription(value: string) {
   return value
     .replace(/<\/?(?:p|div|br|span|strong|em|b|i)[^>]*>/gi, ' ')
@@ -160,7 +168,7 @@ export default function WasmouSandboxPage() {
                   <span className="wasmou-product-action">{isOpen ? <ChevronUp/> : <ChevronDown/>}</span>
                 </button>
                 {isOpen && <div className="wasmou-product-details">
-                  {product.description && <p>{product.description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()}</p>}
+                  {product.description && <p>{splitDescriptionLinks(product.description).text && <p>{splitDescriptionLinks(product.description).text}</p>}{splitDescriptionLinks(product.description).links.length > 0 && <div className="wasmou-description-links"><strong>روابط المنتج والتعليمات</strong>{splitDescriptionLinks(product.description).links.map((url, linkIndex) => <a key={url} href={url} target="_blank" rel="noopener noreferrer"><span>{linkIndex === 0 ? 'فتح رابط المنتج' : 'فتح دليل التعليمات'}</span><span dir="ltr">{new URL(url).hostname}</span></a>)}</div>}</p>}
                   <div className="wasmou-product-meta"><span>التصنيف: {formatValue(product.category_id)}</span><span>يتطلب إدخال بيانات: {product.requires_input ? 'نعم' : 'لا'}</span></div>
                   {product.variants.length ? <div className="table-scroll"><table><thead><tr><th>المتغير</th><th>السعر</th><th>التوفر</th><th>قابل للطلب</th><th>التسليم</th></tr></thead><tbody>{product.variants.map((v, i) => <tr key={String(v.id ?? i)}><td data-label="المتغير">{v.name || '—'}</td><td data-label="السعر"><span dir="ltr">{formatValue(v.price)} {v.currency ?? ''}</span></td><td data-label="التوفر">{formatValue(v.available ?? v.in_stock)}</td><td data-label="قابل للطلب">{formatValue(v.orderable)}</td><td data-label="التسليم">{formatValue(v.delivery)}</td></tr>)}</tbody></table></div> : <p className="muted">لا توجد متغيرات في الاستجابة.</p>}
                 </div>}
@@ -215,6 +223,12 @@ export default function WasmouSandboxPage() {
         .wasmou-product-action{color:var(--muted)}.wasmou-product-action svg{width:17px}
         .wasmou-product-details{padding:0 15px 15px}.wasmou-product-details>p{font-size:11px;line-height:1.9;color:var(--muted);overflow-wrap:anywhere}
         .wasmou-product-meta{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0;color:var(--muted);font-size:10px}
+        .wasmou-description-links{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid #e4eaf1;border-radius:12px;background:#f8fafc}
+        .wasmou-description-links>strong{font-size:10px;color:#52647b}
+        .wasmou-description-links a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #e1e7ef;border-radius:9px;background:#fff;color:#23466b;text-decoration:none;font-size:11px}
+        .wasmou-description-links a span:last-child{max-width:55%;overflow-wrap:anywhere;text-align:left;color:#718096;font-size:9px}
+        .wasmou-description-links a:hover{border-color:#c7a15a;background:#fffdf8}
+
         .wasmou-alert{display:flex;align-items:flex-start;gap:12px;margin:16px 0;padding:16px;border:1px solid #f1d1d1;border-radius:13px;background:#fff7f7;color:#bd4242}
         .wasmou-alert strong{font-size:12px}.wasmou-alert p{margin:5px 0 0;font-size:11px;line-height:1.8}
         .wasmou-empty{margin-top:16px}.wasmou-empty svg{color:#a47c37}.wasmou-footnote{display:flex;align-items:center;gap:7px;justify-content:center;margin:18px 0;color:var(--muted);font-size:10px;text-align:center}
