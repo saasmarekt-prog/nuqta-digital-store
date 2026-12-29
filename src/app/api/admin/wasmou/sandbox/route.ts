@@ -130,6 +130,20 @@ export async function GET() {
     const currency = accountPayload.currency ?? balancePayload.currency ??
       accountData.currency ?? balanceData.currency ?? null
 
+    const productIds = safeProducts.map(product => String(product?.id ?? '')).filter(Boolean)
+    const variantIds = safeProducts.flatMap(product => product?.variants.map(variant => String(variant.id ?? '')).filter(Boolean) ?? [])
+    const duplicateCount = (ids: string[]) => ids.length - new Set(ids).size
+    const quality = {
+      productsMissingCategory: safeProducts.filter(product => product?.category_id === null || product?.category_id === undefined || product?.category_id === '').length,
+      productsMissingName: safeProducts.filter(product => !product?.name?.trim()).length,
+      variantsMissingPrice: safeProducts.reduce((total, product) => total + (product?.variants.filter(variant => variant.price === null || variant.price === undefined || variant.price === '').length ?? 0), 0),
+      variantsMissingCurrency: safeProducts.reduce((total, product) => total + (product?.variants.filter(variant => !variant.currency?.trim()).length ?? 0), 0),
+      variantsMissingOrderability: safeProducts.reduce((total, product) => total + (product?.variants.filter(variant => variant.orderable === null || variant.orderable === undefined).length ?? 0), 0),
+      variantsMissingDelivery: safeProducts.reduce((total, product) => total + (product?.variants.filter(variant => !variant.delivery?.trim()).length ?? 0), 0),
+      duplicateProductIds: duplicateCount(productIds),
+      duplicateVariantIds: duplicateCount(variantIds),
+    }
+
     return json({
       ok: true,
       sandbox: true,
@@ -149,6 +163,7 @@ export async function GET() {
         returned: safeProducts.length,
         products: safeProducts,
       },
+      quality,
     })
   } catch {
     return json({ ok: false, error: 'wasmou_connection_failed' }, 502)
