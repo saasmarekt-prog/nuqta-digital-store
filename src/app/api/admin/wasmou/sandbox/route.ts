@@ -150,8 +150,8 @@ export async function GET() {
       }]
     })
 
-    const currency = accountPayload.currency ?? balancePayload.currency ??
-      accountData.currency ?? balanceData.currency ?? null
+    const currency = safeText(accountPayload.currency) ?? safeText(balancePayload.currency) ??
+      safeText(accountData.currency) ?? safeText(balanceData.currency)
 
     const productIds = safeProducts.map(product => String(product?.id ?? '')).filter(Boolean)
     const variantIds = safeProducts.flatMap(product => product?.variants.map(variant => String(variant.id ?? '')).filter(Boolean) ?? [])
@@ -175,7 +175,7 @@ export async function GET() {
       sandbox: true,
       readOnly: true,
       account: {
-        username: accountData.username ?? accountData.name ?? null,
+        username: safeText(accountData.username) ?? safeText(accountData.name),
         currency,
       },
       balance: {
