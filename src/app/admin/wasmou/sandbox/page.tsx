@@ -30,6 +30,7 @@ type SandboxResult = {
   account?: { username?: string | null; currency?: string | null }
   balance?: { balance?: number | string | null; spendable_balance?: number | string | null; currency?: string | null }
   catalog?: { count?: number; returned?: number; products?: Product[] }
+  quality?: { productsMissingCategory?: number; productsMissingName?: number; variantsMissingPrice?: number; variantsMissingCurrency?: number; variantsMissingOrderability?: number; variantsMissingDelivery?: number; duplicateProductIds?: number; duplicateVariantIds?: number }
   error?: string
 }
 
@@ -147,6 +148,20 @@ export default function WasmouSandboxPage() {
           <article className="wasmou-metric"><span><Package size={17}/></span><small>منتجات الصفحة المسترجعة</small><strong>{result.catalog?.returned ?? 0}</strong><em>من أصل {result.catalog?.count ?? 0} في الاستجابة</em></article>
         </div>
 
+        {result.quality && <section className="panel wasmou-quality">
+          <div><span className="eyebrow">CATALOG DATA QUALITY</span><h2>تدقيق جودة بيانات الكتالوج</h2><p>مؤشرات نقص وتكرار الحقول في الاستجابة الحالية، دون تعديل بيانات المورد.</p></div>
+          <div className="wasmou-quality-grid">
+            <span>منتجات بلا تصنيف <b>{result.quality.productsMissingCategory ?? 0}</b></span>
+            <span>منتجات بلا اسم <b>{result.quality.productsMissingName ?? 0}</b></span>
+            <span>متغيرات بلا سعر <b>{result.quality.variantsMissingPrice ?? 0}</b></span>
+            <span>متغيرات بلا عملة <b>{result.quality.variantsMissingCurrency ?? 0}</b></span>
+            <span>متغيرات بلا حالة طلب <b>{result.quality.variantsMissingOrderability ?? 0}</b></span>
+            <span>متغيرات بلا وصف تسليم <b>{result.quality.variantsMissingDelivery ?? 0}</b></span>
+            <span>معرّفات منتجات مكررة <b>{result.quality.duplicateProductIds ?? 0}</b></span>
+            <span>معرّفات متغيرات مكررة <b>{result.quality.duplicateVariantIds ?? 0}</b></span>
+          </div>
+        </section>}
+
         <section className="panel wasmou-account">
           <div><span className="eyebrow">SUPPLIER ACCOUNT</span><h2>بيانات حساب المورد</h2></div>
           <div className="wasmou-account-values"><span>اسم الحساب <b>{result.account?.username || 'غير متاح من الاستجابة'}</b></span><span>العملة <b>{result.account?.currency || result.balance?.currency || 'غير محددة'}</b></span><span>وضع الاتصال <b className="wasmou-good">متصل</b></span></div>
@@ -211,7 +226,14 @@ export default function WasmouSandboxPage() {
         .wasmou-metric>span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#f5eddd;color:#9a712a}
         .wasmou-metric small{font-size:11px;color:var(--muted)}.wasmou-metric strong{font-size:27px;color:var(--text);direction:ltr;text-align:right}
         .wasmou-metric em{font-style:normal;color:var(--muted);font-size:10px}
-        .wasmou-account{display:flex;justify-content:space-between;align-items:center;gap:18px}.wasmou-account h2{margin:5px 0 0}
+        .wasmou-account{display:flex;justify-content:space-between;align-items:center;gap:18px}
+        .wasmou-quality{margin:16px 0}
+        .wasmou-quality h2{margin:5px 0;color:var(--text);font-size:17px}
+        .wasmou-quality>div>p{margin:5px 0 12px;color:var(--muted);font-size:10px}
+        .wasmou-quality-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+        .wasmou-quality-grid span{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#f8fafc;color:#596b80;font-size:10px}
+        .wasmou-quality-grid b{color:var(--text);font-size:14px}
+.wasmou-account h2{margin:5px 0 0}
         .wasmou-account-values{display:flex;gap:20px;flex-wrap:wrap}.wasmou-account-values span{display:grid;gap:5px;font-size:10px;color:var(--muted)}.wasmou-account-values b{font-size:12px;color:var(--text)}.wasmou-account-values .wasmou-good{color:#16845b}
         .wasmou-products-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:15px}.wasmou-products-head h2{margin:5px 0 0}
         .wasmou-search{width:min(100%,300px);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;color:var(--text);font:inherit;font-size:11px;outline:none}
@@ -244,7 +266,7 @@ export default function WasmouSandboxPage() {
         }
         @keyframes wasmouSpin{to{transform:rotate(360deg)}}
         @media(max-width:760px){.wasmou-hero,.wasmou-account{align-items:stretch;flex-direction:column}.wasmou-hero .primary-btn{width:100%}.wasmou-checks{grid-template-columns:1fr}.wasmou-metrics{grid-template-columns:1fr 1fr}.wasmou-account-values{gap:13px}.wasmou-products-head{align-items:stretch;flex-direction:column}.wasmou-search{width:100%}}
-        @media(max-width:430px){.wasmou-metrics{grid-template-columns:1fr}.wasmou-check{padding:12px}}
+        @media(max-width:600px){.wasmou-quality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n        @media(max-width:430px){.wasmou-metrics{grid-template-columns:1fr}.wasmou-check{padding:12px}}
       `}</style>
     </div>
   )
