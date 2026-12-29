@@ -56,10 +56,10 @@ function cleanDescription(value: string) {
     .replace(/&gt;/gi, '>')
     .replace(/&quot;/gi, '\"')
     .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([\\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/<[^>]*>/g, ' ')
-    .replace(/[\\t\\r\\n ]+/g, ' ')
+    .replace(/[\t\r\n ]+/g, ' ')
     .trim()
 }
 
@@ -168,7 +168,7 @@ export default function WasmouSandboxPage() {
                   <span className="wasmou-product-action">{isOpen ? <ChevronUp/> : <ChevronDown/>}</span>
                 </button>
                 {isOpen && <div className="wasmou-product-details">
-                  {product.description && <p>{splitDescriptionLinks(product.description).text && <p>{splitDescriptionLinks(product.description).text}</p>}{splitDescriptionLinks(product.description).links.length > 0 && <div className="wasmou-description-links"><strong>روابط المنتج والتعليمات</strong>{splitDescriptionLinks(product.description).links.map((url, linkIndex) => <a key={url} href={url} target="_blank" rel="noopener noreferrer"><span>{linkIndex === 0 ? 'فتح رابط المنتج' : 'فتح دليل التعليمات'}</span><span dir="ltr">{new URL(url).hostname}</span></a>)}</div>}</p>}
+                  {product.description && (() => { const description = splitDescriptionLinks(product.description); return <div className="wasmou-description">{description.text && <p>{description.text}</p>}{description.links.length > 0 && <div className="wasmou-description-links"><strong>روابط المنتج والتعليمات</strong>{description.links.map((url, linkIndex) => <a key={url} href={url} target="_blank" rel="noopener noreferrer"><span>{linkIndex === 0 ? 'فتح رابط المنتج' : 'فتح دليل التعليمات'}</span><span dir="ltr">{new URL(url).hostname}</span></a>)}</div>}</div> })()}
                   <div className="wasmou-product-meta"><span>التصنيف: {formatValue(product.category_id)}</span><span>يتطلب إدخال بيانات: {product.requires_input ? 'نعم' : 'لا'}</span></div>
                   {product.variants.length ? <div className="table-scroll"><table><thead><tr><th>المتغير</th><th>السعر</th><th>التوفر</th><th>قابل للطلب</th><th>التسليم</th></tr></thead><tbody>{product.variants.map((v, i) => <tr key={String(v.id ?? i)}><td data-label="المتغير">{v.name || '—'}</td><td data-label="السعر"><span dir="ltr">{formatValue(v.price)} {v.currency ?? ''}</span></td><td data-label="التوفر">{formatValue(v.available ?? v.in_stock)}</td><td data-label="قابل للطلب">{formatValue(v.orderable)}</td><td data-label="التسليم">{formatValue(v.delivery)}</td></tr>)}</tbody></table></div> : <p className="muted">لا توجد متغيرات في الاستجابة.</p>}
                 </div>}
