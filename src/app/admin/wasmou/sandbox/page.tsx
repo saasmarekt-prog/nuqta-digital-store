@@ -39,6 +39,22 @@ function formatValue(value: unknown) {
   return String(value)
 }
 
+function cleanDescription(value: string) {
+  return value
+    .replace(/<\/?(?:p|div|br|span|strong|em|b|i)[^>]*>/gi, ' ')
+    .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '\"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([\\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/[\\t\\r\\n ]+/g, ' ')
+    .trim()
+}
+
 export default function WasmouSandboxPage() {
   const [result, setResult] = useState<SandboxResult | null>(null)
   const [loading, setLoading] = useState(false)
@@ -146,7 +162,7 @@ export default function WasmouSandboxPage() {
                 {isOpen && <div className="wasmou-product-details">
                   {product.description && <p>{product.description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()}</p>}
                   <div className="wasmou-product-meta"><span>التصنيف: {formatValue(product.category_id)}</span><span>يتطلب إدخال بيانات: {product.requires_input ? 'نعم' : 'لا'}</span></div>
-                  {product.variants.length ? <div className="table-scroll"><table><thead><tr><th>المتغير</th><th>السعر</th><th>التوفر</th><th>قابل للطلب</th><th>التسليم</th></tr></thead><tbody>{product.variants.map((v, i) => <tr key={String(v.id ?? i)}><td>{v.name || '—'}</td><td>{formatValue(v.price)} {v.currency ?? ''}</td><td>{formatValue(v.available ?? v.in_stock)}</td><td>{formatValue(v.orderable)}</td><td>{formatValue(v.delivery)}</td></tr>)}</tbody></table></div> : <p className="muted">لا توجد متغيرات في الاستجابة.</p>}
+                  {product.variants.length ? <div className="table-scroll"><table><thead><tr><th>المتغير</th><th>السعر</th><th>التوفر</th><th>قابل للطلب</th><th>التسليم</th></tr></thead><tbody>{product.variants.map((v, i) => <tr key={String(v.id ?? i)}><td data-label="المتغير">{v.name || '—'}</td><td data-label="السعر"><span dir="ltr">{formatValue(v.price)} {v.currency ?? ''}</span></td><td data-label="التوفر">{formatValue(v.available ?? v.in_stock)}</td><td data-label="قابل للطلب">{formatValue(v.orderable)}</td><td data-label="التسليم">{formatValue(v.delivery)}</td></tr>)}</tbody></table></div> : <p className="muted">لا توجد متغيرات في الاستجابة.</p>}
                 </div>}
               </article>
             })}
@@ -202,6 +218,16 @@ export default function WasmouSandboxPage() {
         .wasmou-alert{display:flex;align-items:flex-start;gap:12px;margin:16px 0;padding:16px;border:1px solid #f1d1d1;border-radius:13px;background:#fff7f7;color:#bd4242}
         .wasmou-alert strong{font-size:12px}.wasmou-alert p{margin:5px 0 0;font-size:11px;line-height:1.8}
         .wasmou-empty{margin-top:16px}.wasmou-empty svg{color:#a47c37}.wasmou-footnote{display:flex;align-items:center;gap:7px;justify-content:center;margin:18px 0;color:var(--muted);font-size:10px;text-align:center}
+        @media(max-width:600px){
+          .table-scroll{overflow:visible}
+          .table-scroll table,.table-scroll tbody{display:block;width:100%}
+          .table-scroll thead{display:none}
+          .table-scroll tbody{display:grid;gap:9px}
+          .table-scroll tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe}
+          .table-scroll td{display:flex;flex-direction:column;gap:5px;min-width:0;padding:5px 3px;border:0;text-align:right;font-size:11px;overflow-wrap:anywhere}
+          .table-scroll td:before{content:attr(data-label);font-size:9px;font-weight:700;color:#718096}
+          .table-scroll td:first-child{grid-column:1/-1}
+        }
         @keyframes wasmouSpin{to{transform:rotate(360deg)}}
         @media(max-width:760px){.wasmou-hero,.wasmou-account{align-items:stretch;flex-direction:column}.wasmou-hero .primary-btn{width:100%}.wasmou-checks{grid-template-columns:1fr}.wasmou-metrics{grid-template-columns:1fr 1fr}.wasmou-account-values{gap:13px}.wasmou-products-head{align-items:stretch;flex-direction:column}.wasmou-search{width:100%}}
         @media(max-width:430px){.wasmou-metrics{grid-template-columns:1fr}.wasmou-check{padding:12px}}
