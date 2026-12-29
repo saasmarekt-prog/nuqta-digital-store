@@ -154,7 +154,7 @@ export async function GET() {
       }]
     })
 
-    const currency = safeText(accountPayload.currency) ?? safeText(balancePayload.currency) ??
+    const currency = safeText(accountPayload?.currency) ?? safeText(balancePayload?.currency) ??
       safeText(accountData.currency) ?? safeText(balanceData.currency)
 
     const productIds = safeProducts.map(product => String(product?.id ?? '')).filter(Boolean)
