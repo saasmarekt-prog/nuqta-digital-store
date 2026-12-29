@@ -30,6 +30,29 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+function safeText(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() ? value : null
+}
+
+function safeId(value: unknown): string | number | null {
+  if (typeof value === 'string' && value.trim()) return value
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  return null
+}
+
+function safePrice(value: unknown): string | number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  if (typeof value === 'string' && value.trim()) return value.trim()
+  return null
+}
+
+function safeStatus(value: unknown): string | number | boolean | null {
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  if (typeof value === 'string' && value.trim()) return value
+  return null
+}
+
 export async function GET() {
   if (process.env.VERCEL_ENV !== 'preview') return json({ ok: false, error: 'preview_only' }, 404)
 
@@ -100,32 +123,32 @@ export async function GET() {
         ? productsData.products
         : []
 
-    const safeProducts = rawProducts.slice(0, 200).map((item) => {
-      if (!isRecord(item)) return null
+    const safeProducts = rawProducts.slice(0, 200).flatMap((item) => {
+      if (!isRecord(item)) return []
       const variants = Array.isArray(item.variants) ? item.variants : []
-      return {
-        id: item.id ?? null,
-        name: typeof item.name === 'string' ? item.name : '',
-        description: typeof item.description === 'string' ? item.description : null,
-        image_product: typeof item.image_product === 'string' ? item.image_product : null,
-        category_id: item.category_id ?? null,
-        kind: typeof item.kind === 'string' ? item.kind : null,
+      return [{
+        id: safeId(item.id),
+        name: safeText(item.name) ?? '',
+        description: safeText(item.description),
+        image_product: safeText(item.image_product),
+        category_id: safeId(item.category_id),
+        kind: safeText(item.kind),
         requires_input: item.requires_input === true,
         variants: variants.slice(0, 100).flatMap((variant) => {
           if (!isRecord(variant)) return []
           return [{
-            id: variant.id ?? null,
-            name: typeof variant.name === 'string' ? variant.name : '',
-            price: variant.price ?? null,
-            currency: typeof variant.currency === 'string' ? variant.currency : null,
-            delivery: typeof variant.delivery === 'string' ? variant.delivery : null,
-            in_stock: variant.in_stock ?? null,
-            available: variant.available ?? variant.is_available ?? null,
-            orderable: variant.orderable ?? null,
+            id: safeId(variant.id),
+            name: safeText(variant.name) ?? '',
+            price: safePrice(variant.price),
+            currency: safeText(variant.currency),
+            delivery: safeText(variant.delivery),
+            in_stock: safeStatus(variant.in_stock),
+            available: safeStatus(variant.available ?? variant.is_available),
+            orderable: safeStatus(variant.orderable),
           }]
         }),
-      }
-    }).filter(Boolean)
+      }]
+    })
 
     const currency = accountPayload.currency ?? balancePayload.currency ??
       accountData.currency ?? balanceData.currency ?? null
@@ -139,7 +162,10 @@ export async function GET() {
       variantsMissingPrice: safeProducts.reduce((total, product) => total + (product?.variants.filter(variant => variant.price === null || variant.price === undefined || variant.price === '').length ?? 0), 0),
       variantsMissingCurrency: safeProducts.reduce((total, product) => total + (product?.variants.filter(variant => !variant.currency?.trim()).length ?? 0), 0),
       variantsMissingOrderability: safeProducts.reduce((total, product) => total + (product?.variants.filter(variant => variant.orderable === null || variant.orderable === undefined).length ?? 0), 0),
-      variantsMissingDelivery: safeProducts.reduce((total, product) => total + (product?.variants.filter(variant => !variant.delivery?.trim()).length ?? 0), 0),
+      variantsMissingDelivery: safeProducts.reduce((total, product) => total + product.variants.filter(variant => !variant.delivery?.trim()).length, 0),
+      variantsMissingAvailability: safeProducts.reduce((total, product) => total + product.variants.filter(variant => variant.available === null && variant.in_stock === null).length, 0),
+      variantsInvalidPrice: safeProducts.reduce((total, product) => total + product.variants.filter(variant => variant.price !== null && (!Number.isFinite(Number(variant.price)) || Number(variant.price) < 0)).length, 0),
+      variantsNonPositivePrice: safeProducts.reduce((total, product) => total + product.variants.filter(variant => variant.price !== null && Number.isFinite(Number(variant.price)) && Number(variant.price) <= 0).length, 0),
       duplicateProductIds: duplicateCount(productIds),
       duplicateVariantIds: duplicateCount(variantIds),
     }
