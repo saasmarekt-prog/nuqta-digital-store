@@ -91,6 +91,7 @@ export default function WasmouSandboxPage() {
           preview_only: 'هذا الفحص متاح على بيئة المعاينة فقط.',
           wasmou_sandbox_not_configured: 'إعدادات Wasmou Sandbox غير مكتملة في بيئة المعاينة.',
           wasmou_read_failed: 'تعذر قراءة أحد موارد Wasmou. راجع حالة الاتصال.',
+          wasmou_response_invalid: 'استجابة Wasmou لا تطابق بنية البيانات المتوقعة. أوقفنا عرضها حتى لا تظهر معلومات غير دقيقة.',
           sandbox_not_confirmed: 'لم يتمكن النظام من تأكيد أن جميع الاستجابات من Sandbox.',
           wasmou_connection_failed: 'تعذر الاتصال بمورد Wasmou. حاول مرة أخرى.',
         }
