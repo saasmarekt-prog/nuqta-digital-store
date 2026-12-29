@@ -108,20 +108,24 @@ export async function GET() {
       }, 502)
     }
 
-    const accountPayload = isRecord(account.payload) ? account.payload : {}
-    const balancePayload = isRecord(balance.payload) ? balance.payload : {}
-    const productsPayload = isRecord(products.payload) ? products.payload : {}
-    const accountData = isRecord(accountPayload.data) ? accountPayload.data : {}
-    const balanceData = isRecord(balancePayload.data) ? balancePayload.data : {}
+    const accountPayload = isRecord(account.payload) ? account.payload : null
+    const balancePayload = isRecord(balance.payload) ? balance.payload : null
+    const productsPayload = isRecord(products.payload) ? products.payload : null
+    const accountData = accountPayload && isRecord(accountPayload.data) ? accountPayload.data : null
+    const balanceData = balancePayload && isRecord(balancePayload.data) ? balancePayload.data : null
 
     // Wasmou sandbox /products returns data as an array; tolerate the
     // data.products envelope too for forward compatibility.
-    const productsData = productsPayload.data
+    const productsData = productsPayload?.data
     const rawProducts = Array.isArray(productsData)
       ? productsData
       : isRecord(productsData) && Array.isArray(productsData.products)
         ? productsData.products
-        : []
+        : null
+
+    if (!accountData || !balanceData || !rawProducts) {
+      return json({ ok: false, error: 'wasmou_response_invalid' }, 502)
+    }
 
     const safeProducts = rawProducts.slice(0, 200).flatMap((item) => {
       if (!isRecord(item)) return []
