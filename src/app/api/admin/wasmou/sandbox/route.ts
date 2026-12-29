@@ -53,7 +53,7 @@ function safeStatus(value: unknown): string | number | boolean | null {
   return null
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   if (process.env.VERCEL_ENV !== 'preview') return json({ ok: false, error: 'preview_only' }, 404)
 
   const cookieStore = await cookies()
@@ -84,11 +84,16 @@ export async function GET() {
     return json({ ok: false, error: 'wasmou_sandbox_not_configured' }, 503)
   }
 
+  const requestedPage = Number(new URL(request.url).searchParams.get('page') ?? '1')
+  if (!Number.isInteger(requestedPage) || requestedPage < 1 || requestedPage > 20) {
+    return json({ ok: false, error: 'invalid_catalog_page' }, 400)
+  }
+
   try {
     const [account, balance, products] = await Promise.all([
       wasmouGet('/account', apiKey),
       wasmouGet('/balance', apiKey),
-      wasmouGet('/products?page=1', apiKey),
+      wasmouGet(`/products?page=${requestedPage}`, apiKey),
     ])
 
     const results = { account, balance, products }
@@ -195,6 +200,8 @@ export async function GET() {
         currencyIsSandboxDefault,
       },
       catalog: {
+        page: requestedPage,
+        pageSize: 200,
         count: rawProducts.length,
         returned: safeProducts.length,
         products: safeProducts,
