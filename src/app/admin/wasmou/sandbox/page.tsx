@@ -7,7 +7,8 @@ type Variant = {
   id: string | number | null
   name: string
   price: string | number | null
-  currency: string | null
+  currency: string
+  currency_is_sandbox_default: boolean
   delivery_configured: boolean
   in_stock: unknown
   available: unknown
@@ -29,10 +30,10 @@ type SandboxResult = {
   ok: boolean
   sandbox?: boolean
   readOnly?: boolean
-  account?: { username?: string | null; currency?: string | null }
-  balance?: { balance?: number | string | null; spendable_balance?: number | string | null; currency?: string | null }
+  account?: { username?: string | null; currency?: string | null; currencyIsSandboxDefault?: boolean }
+  balance?: { balance?: number | string | null; spendable_balance?: number | string | null; currency?: string | null; currencyIsSandboxDefault?: boolean }
   catalog?: { count?: number; returned?: number; products?: Product[] }
-  quality?: { productsMissingCategory?: number; productsMissingName?: number; variantsMissingPrice?: number; variantsMissingCurrency?: number; variantsMissingOrderability?: number; variantsMissingDelivery?: number; variantsMissingAvailability?: number; variantsInvalidPrice?: number; variantsNonPositivePrice?: number; duplicateProductIds?: number; duplicateVariantIds?: number }
+  quality?: { productsMissingCategory?: number; productsMissingName?: number; variantsMissingPrice?: number; variantsUsingSandboxUsdDefault?: number; variantsMissingOrderability?: number; variantsMissingDelivery?: number; variantsMissingAvailability?: number; variantsInvalidPrice?: number; variantsNonPositivePrice?: number; duplicateProductIds?: number; duplicateVariantIds?: number }
   error?: string
 }
 
@@ -157,7 +158,7 @@ export default function WasmouSandboxPage() {
             <span>منتجات بلا تصنيف <b>{result.quality.productsMissingCategory ?? 0}</b></span>
             <span>منتجات بلا اسم <b>{result.quality.productsMissingName ?? 0}</b></span>
             <span>متغيرات بلا سعر <b>{result.quality.variantsMissingPrice ?? 0}</b></span>
-            <span>متغيرات بلا عملة <b>{result.quality.variantsMissingCurrency ?? 0}</b></span>
+            <span>متغيرات تستخدم USD الافتراضي <b>{result.quality.variantsUsingSandboxUsdDefault ?? 0}</b></span>
             <span>متغيرات بلا حالة طلب <b>{result.quality.variantsMissingOrderability ?? 0}</b></span>
             <span>متغيرات بلا وصف تسليم <b>{result.quality.variantsMissingDelivery ?? 0}</b></span>
             <span>متغيرات بلا حالة توفر <b>{result.quality.variantsMissingAvailability ?? 0}</b></span>
@@ -170,7 +171,7 @@ export default function WasmouSandboxPage() {
 
         <section className="panel wasmou-account">
           <div><span className="eyebrow">SUPPLIER ACCOUNT</span><h2>بيانات حساب المورد</h2></div>
-          <div className="wasmou-account-values"><span>اسم الحساب <b>{result.account?.username || 'غير متاح من الاستجابة'}</b></span><span>العملة <b>{result.account?.currency || result.balance?.currency || 'غير محددة'}</b></span><span>وضع الاتصال <b className="wasmou-good">متصل</b></span></div>
+          <div className="wasmou-account-values"><span>اسم الحساب <b>{result.account?.username || 'غير متاح من الاستجابة'}</b></span><span>العملة <b>{result.account?.currency || result.balance?.currency || 'غير محددة'}{result.account?.currencyIsSandboxDefault ? ' (Sandbox)' : ''}</b></span><span>وضع الاتصال <b className="wasmou-good">متصل</b></span></div>
         </section>
 
         <section className="panel table-panel">
@@ -191,7 +192,7 @@ export default function WasmouSandboxPage() {
                 {isOpen && <div className="wasmou-product-details">
                   {product.description && (() => { const description = splitDescriptionLinks(product.description); return <div className="wasmou-description">{description.text && <p>{description.text}</p>}{description.links.length > 0 && <div className="wasmou-description-links"><strong>روابط المنتج والتعليمات</strong>{description.links.map((url, linkIndex) => <a key={url} href={url} target="_blank" rel="noopener noreferrer"><span>{linkIndex === 0 ? 'فتح رابط المنتج' : 'فتح دليل التعليمات'}</span><span dir="ltr">{new URL(url).hostname}</span></a>)}</div>}</div> })()}
                   <div className="wasmou-product-meta"><span>التصنيف: {formatValue(product.category_id)}</span><span>يتطلب إدخال بيانات: {product.requires_input ? 'نعم' : 'لا'}</span></div>
-                  {product.variants.length ? <div className="table-scroll"><table><thead><tr><th>المتغير</th><th>السعر</th><th>التوفر</th><th>قابل للطلب</th><th>التسليم</th></tr></thead><tbody>{product.variants.map((v, i) => <tr key={String(v.id ?? i)}><td data-label="المتغير">{v.name || '—'}</td><td data-label="السعر"><span dir="auto">{formatValue(v.price)} {v.currency ?? (v.price !== null ? 'العملة غير محددة' : '')}</span></td><td data-label="التوفر">{formatValue(v.available ?? v.in_stock)}</td><td data-label="قابل للطلب">{formatValue(v.orderable)}</td><td data-label="التسليم">{v.delivery_configured ? 'محدد' : 'غير محدد'}</td></tr>)}</tbody></table></div> : <p className="muted">لا توجد متغيرات في الاستجابة.</p>}
+                  {product.variants.length ? <div className="table-scroll"><table><thead><tr><th>المتغير</th><th>السعر</th><th>التوفر</th><th>قابل للطلب</th><th>التسليم</th></tr></thead><tbody>{product.variants.map((v, i) => <tr key={String(v.id ?? i)}><td data-label="المتغير">{v.name || '—'}</td><td data-label="السعر"><span dir="auto">{formatValue(v.price)} {v.currency_is_sandbox_default ? 'USD (Sandbox)' : v.currency}</span></td><td data-label="التوفر">{formatValue(v.available ?? v.in_stock)}</td><td data-label="قابل للطلب">{formatValue(v.orderable)}</td><td data-label="التسليم">{v.delivery_configured ? 'محدد' : 'غير محدد'}</td></tr>)}</tbody></table></div> : <p className="muted">لا توجد متغيرات في الاستجابة.</p>}
                 </div>}
               </article>
             })}
