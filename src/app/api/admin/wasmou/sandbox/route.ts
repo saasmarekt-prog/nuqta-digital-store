@@ -144,7 +144,8 @@ export async function GET() {
             id: safeId(variant.id),
             name: safeText(variant.name) ?? '',
             price: safePrice(variant.price),
-            currency: safeText(variant.currency),
+            currency: safeText(variant.currency) ?? 'USD',
+            currency_is_sandbox_default: safeText(variant.currency) === null,
             delivery_configured: safeText(variant.delivery) !== null,
             in_stock: safeStatus(variant.in_stock),
             available: safeStatus(variant.available) ?? safeStatus(variant.is_available),
@@ -154,8 +155,11 @@ export async function GET() {
       }]
     })
 
-    const currency = safeText(accountPayload?.currency) ?? safeText(balancePayload?.currency) ??
+    const responseCurrency = safeText(accountPayload?.currency) ?? safeText(balancePayload?.currency) ??
       safeText(accountData.currency) ?? safeText(balanceData.currency)
+    // Wasmou documents its API sandbox wallet and indicative product prices in USD.
+    const currency = responseCurrency ?? 'USD'
+    const currencyIsSandboxDefault = responseCurrency === null
 
     const productIds = safeProducts.map(product => String(product?.id ?? '')).filter(Boolean)
     const variantIds = safeProducts.flatMap(product => product?.variants.map(variant => String(variant.id ?? '')).filter(Boolean) ?? [])
@@ -164,7 +168,7 @@ export async function GET() {
       productsMissingCategory: safeProducts.filter(product => product?.category_id === null || product?.category_id === undefined || product?.category_id === '').length,
       productsMissingName: safeProducts.filter(product => !product?.name?.trim()).length,
       variantsMissingPrice: safeProducts.reduce((total, product) => total + (product?.variants.filter(variant => variant.price === null || variant.price === undefined || variant.price === '').length ?? 0), 0),
-      variantsMissingCurrency: safeProducts.reduce((total, product) => total + (product?.variants.filter(variant => !variant.currency?.trim()).length ?? 0), 0),
+      variantsUsingSandboxUsdDefault: safeProducts.reduce((total, product) => total + product.variants.filter(variant => variant.currency_is_sandbox_default).length, 0),
       variantsMissingOrderability: safeProducts.reduce((total, product) => total + (product?.variants.filter(variant => variant.orderable === null || variant.orderable === undefined).length ?? 0), 0),
       variantsMissingDelivery: safeProducts.reduce((total, product) => total + product.variants.filter(variant => !variant.delivery_configured).length, 0),
       variantsMissingAvailability: safeProducts.reduce((total, product) => total + product.variants.filter(variant => variant.available === null && variant.in_stock === null).length, 0),
@@ -181,12 +185,14 @@ export async function GET() {
       account: {
         username: safeText(accountData.username) ?? safeText(accountData.name),
         currency,
+        currencyIsSandboxDefault,
       },
       balance: {
         balance: safePrice(balanceData.balance ?? accountData.balance),
         spendable_balance: safePrice(balanceData.spendable_balance ?? balanceData.available_balance ??
           accountData.spendable_balance ?? accountData.available_balance),
-        currency: safeText(currency),
+        currency,
+        currencyIsSandboxDefault,
       },
       catalog: {
         count: rawProducts.length,
