@@ -32,7 +32,7 @@ type SandboxResult = {
   readOnly?: boolean
   account?: { username?: string | null; currency?: string | null; currencyIsSandboxDefault?: boolean }
   balance?: { balance?: number | string | null; spendable_balance?: number | string | null; currency?: string | null; currencyIsSandboxDefault?: boolean }
-  catalog?: { count?: number; returned?: number; products?: Product[] }
+  catalog?: { page?: number; pageSize?: number; count?: number; returned?: number; products?: Product[] }
   quality?: { productsMissingCategory?: number; productsMissingName?: number; variantsMissingPrice?: number; variantsUsingSandboxUsdDefault?: number; variantsMissingOrderability?: number; variantsMissingDelivery?: number; variantsMissingAvailability?: number; variantsInvalidPrice?: number; variantsNonPositivePrice?: number; duplicateProductIds?: number; duplicateVariantIds?: number }
   error?: string
 }
@@ -73,12 +73,13 @@ export default function WasmouSandboxPage() {
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState<string | number | null>(null)
+  const [catalogPage, setCatalogPage] = useState(1)
 
-  const runCheck = useCallback(async () => {
+  const runCheck = useCallback(async (page = catalogPage) => {
     setLoading(true)
     setError('')
     try {
-      const response = await fetch('/api/admin/wasmou/sandbox', {
+      const response = await fetch(`/api/admin/wasmou/sandbox?page=${page}`, {
         method: 'GET',
         cache: 'no-store',
         credentials: 'same-origin',
@@ -93,19 +94,22 @@ export default function WasmouSandboxPage() {
           wasmou_sandbox_not_configured: 'إعدادات Wasmou Sandbox غير مكتملة في بيئة المعاينة.',
           wasmou_read_failed: 'تعذر قراءة أحد موارد Wasmou. راجع حالة الاتصال.',
           wasmou_response_invalid: 'استجابة Wasmou لا تطابق بنية البيانات المتوقعة. أوقفنا عرضها حتى لا تظهر معلومات غير دقيقة.',
+          invalid_catalog_page: 'رقم صفحة الكتالوج غير صالح.',
           sandbox_not_confirmed: 'لم يتمكن النظام من تأكيد أن جميع الاستجابات من Sandbox.',
           wasmou_connection_failed: 'تعذر الاتصال بمورد Wasmou. حاول مرة أخرى.',
         }
         throw new Error(messages[payload.error ?? ''] ?? 'فشل الفحص. تحقق من الاتصال ثم أعد المحاولة.')
       }
       setResult(payload)
+      setCatalogPage(page)
+      setExpanded(null)
     } catch (e) {
       setResult(null)
       setError(e instanceof Error ? e.message : 'حدث خطأ غير متوقع أثناء الفحص.')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [catalogPage])
 
   const products = result?.catalog?.products ?? EMPTY_PRODUCTS
   const filtered = useMemo(() => {
@@ -176,8 +180,13 @@ export default function WasmouSandboxPage() {
 
         <section className="panel table-panel">
           <div className="wasmou-products-head">
-            <div><span className="eyebrow">LIVE CATALOG</span><h2>كتالوج المنتجات <small>({filtered.length} منتج)</small></h2></div>
+            <div><span className="eyebrow">LIVE CATALOG</span><h2>كتالوج المنتجات <small>({filtered.length} منتج · صفحة {result.catalog?.page ?? catalogPage})</small></h2></div>
             <input className="wasmou-search" value={query} onChange={e => setQuery(e.target.value)} placeholder="ابحث باسم المنتج أو الوصف…" aria-label="البحث في المنتجات"/>
+          </div>
+          <div className="wasmou-pagination">
+            <button type="button" onClick={() => runCheck(Math.max(1, (result.catalog?.page ?? catalogPage) - 1))} disabled={loading || (result.catalog?.page ?? catalogPage) <= 1}>الصفحة السابقة</button>
+            <span>صفحة {result.catalog?.page ?? catalogPage} · {result.catalog?.returned ?? 0} منتج</span>
+            <button type="button" onClick={() => runCheck((result.catalog?.page ?? catalogPage) + 1)} disabled={loading || (result.catalog?.returned ?? 0) < (result.catalog?.pageSize ?? 200)}>الصفحة التالية</button>
           </div>
           {filtered.length ? <div className="wasmou-product-list">
             {filtered.map((product, index) => {
@@ -243,6 +252,9 @@ export default function WasmouSandboxPage() {
 .wasmou-account h2{margin:5px 0 0}
         .wasmou-account-values{display:flex;gap:20px;flex-wrap:wrap}.wasmou-account-values span{display:grid;gap:5px;font-size:10px;color:var(--muted)}.wasmou-account-values b{font-size:12px;color:var(--text)}.wasmou-account-values .wasmou-good{color:#16845b}
         .wasmou-products-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:15px}.wasmou-products-head h2{margin:5px 0 0}
+        .wasmou-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;color:#52647b;font-size:10px}
+        .wasmou-pagination button{padding:8px 12px;border:1px solid #d8e0e9;border-radius:8px;background:#fff;color:#23466b;font:inherit;font-weight:700}
+        .wasmou-pagination button:disabled{opacity:.4;cursor:not-allowed}
         .wasmou-search{width:min(100%,300px);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;color:var(--text);font:inherit;font-size:11px;outline:none}
         .wasmou-search:focus{border-color:#c7a15a}.wasmou-product-list{display:grid;gap:8px}
         .wasmou-product{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
