@@ -160,7 +160,7 @@ export default function WasmouSandboxPage() {
             <span>متغيرات بلا حالة طلب <b>{result.quality.variantsMissingOrderability ?? 0}</b></span>
             <span>متغيرات بلا وصف تسليم <b>{result.quality.variantsMissingDelivery ?? 0}</b></span>
             <span>متغيرات بلا حالة توفر <b>{result.quality.variantsMissingAvailability ?? 0}</b></span>
-            <span>أسعار غير صالحة أو سالبة <b>{result.quality.variantsInvalidPrice ?? 0}</b></span>
+            <span>أسعار غير رقمية <b>{result.quality.variantsInvalidPrice ?? 0}</b></span>
             <span>أسعار صفرية أو غير موجبة <b>{result.quality.variantsNonPositivePrice ?? 0}</b></span>
             <span>معرّفات منتجات مكررة <b>{result.quality.duplicateProductIds ?? 0}</b></span>
             <span>معرّفات متغيرات مكررة <b>{result.quality.duplicateVariantIds ?? 0}</b></span>
