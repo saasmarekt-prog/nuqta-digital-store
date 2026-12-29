@@ -8,7 +8,7 @@ type Variant = {
   name: string
   price: string | number | null
   currency: string | null
-  delivery: string | null
+  delivery_configured: boolean
   in_stock: unknown
   available: unknown
   orderable: unknown
@@ -191,7 +191,7 @@ export default function WasmouSandboxPage() {
                 {isOpen && <div className="wasmou-product-details">
                   {product.description && (() => { const description = splitDescriptionLinks(product.description); return <div className="wasmou-description">{description.text && <p>{description.text}</p>}{description.links.length > 0 && <div className="wasmou-description-links"><strong>روابط المنتج والتعليمات</strong>{description.links.map((url, linkIndex) => <a key={url} href={url} target="_blank" rel="noopener noreferrer"><span>{linkIndex === 0 ? 'فتح رابط المنتج' : 'فتح دليل التعليمات'}</span><span dir="ltr">{new URL(url).hostname}</span></a>)}</div>}</div> })()}
                   <div className="wasmou-product-meta"><span>التصنيف: {formatValue(product.category_id)}</span><span>يتطلب إدخال بيانات: {product.requires_input ? 'نعم' : 'لا'}</span></div>
-                  {product.variants.length ? <div className="table-scroll"><table><thead><tr><th>المتغير</th><th>السعر</th><th>التوفر</th><th>قابل للطلب</th><th>التسليم</th></tr></thead><tbody>{product.variants.map((v, i) => <tr key={String(v.id ?? i)}><td data-label="المتغير">{v.name || '—'}</td><td data-label="السعر"><span dir="auto">{formatValue(v.price)} {v.currency ?? (v.price !== null ? 'العملة غير محددة' : '')}</span></td><td data-label="التوفر">{formatValue(v.available ?? v.in_stock)}</td><td data-label="قابل للطلب">{formatValue(v.orderable)}</td><td data-label="التسليم">{formatValue(v.delivery)}</td></tr>)}</tbody></table></div> : <p className="muted">لا توجد متغيرات في الاستجابة.</p>}
+                  {product.variants.length ? <div className="table-scroll"><table><thead><tr><th>المتغير</th><th>السعر</th><th>التوفر</th><th>قابل للطلب</th><th>التسليم</th></tr></thead><tbody>{product.variants.map((v, i) => <tr key={String(v.id ?? i)}><td data-label="المتغير">{v.name || '—'}</td><td data-label="السعر"><span dir="auto">{formatValue(v.price)} {v.currency ?? (v.price !== null ? 'العملة غير محددة' : '')}</span></td><td data-label="التوفر">{formatValue(v.available ?? v.in_stock)}</td><td data-label="قابل للطلب">{formatValue(v.orderable)}</td><td data-label="التسليم">{v.delivery_configured ? 'محدد' : 'غير محدد'}</td></tr>)}</tbody></table></div> : <p className="muted">لا توجد متغيرات في الاستجابة.</p>}
                 </div>}
               </article>
             })}
