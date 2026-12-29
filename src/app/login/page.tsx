@@ -4,8 +4,14 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
 
+function safeNextPath() {
+  const value = new URLSearchParams(window.location.search).get('next')
+  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\\\')) return '/account'
+  return value
+}
+
 function authCallbackUrl() {
-  const params = new URLSearchParams({ next: '/account' })
+  const params = new URLSearchParams({ next: safeNextPath() })
   const referralCode = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase()
   if (referralCode && /^[A-F0-9]{12}$/.test(referralCode)) params.set('ref', referralCode)
   return window.location.origin + '/auth/callback?' + params.toString()
@@ -38,13 +44,13 @@ export default function LoginPage() {
           : message.includes('self_referral_not_allowed') ? 'self'
           : message.includes('referral_already_claimed') ? 'claimed'
           : message.includes('invalid_referral_code') ? 'invalid' : 'notfound'
-        window.location.replace('/account?tab=rewards&referral_error=' + reason)
+        window.location.replace(safeNextPath() + (safeNextPath().includes('?') ? '&' : '?') + 'tab=rewards&referral_error=' + reason)
         return
       }
-      window.location.replace('/account?tab=rewards&referral=claimed')
+      window.location.replace(safeNextPath() + (safeNextPath().includes('?') ? '&' : '?') + 'tab=rewards&referral=claimed')
       return
     }
-    window.location.replace(new URL('/account', window.location.origin).toString())
+    window.location.replace(new URL(safeNextPath(), window.location.origin).toString())
   }
 
   async function signInWithGoogle() {
