@@ -135,7 +135,7 @@ export default function WasmouSandboxPage() {
           <h2>بوابة اختبار المورد</h2>
           <p>يتم جلب معلومات الحساب والرصيد والمنتجات من واجهة Wasmou التجريبية. لا يتم إرسال طلبات شراء أو شحن أو تعديل.</p>
         </div>
-        <button className="primary-btn" onClick={runCheck} disabled={loading}>
+        <button className="primary-btn" onClick={() => runCheck()} disabled={loading}>
           <RefreshCw size={16} className={loading ? 'wasmou-spin' : ''}/>
           {loading ? 'جارٍ تنفيذ الفحص…' : result ? 'إعادة الفحص' : 'تشغيل الفحص'}
         </button>
