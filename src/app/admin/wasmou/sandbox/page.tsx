@@ -23,6 +23,8 @@ type Product = {
   requires_input: boolean
   variants: Variant[]
 }
+const EMPTY_PRODUCTS: Product[] = []
+
 type SandboxResult = {
   ok: boolean
   sandbox?: boolean
@@ -30,7 +32,7 @@ type SandboxResult = {
   account?: { username?: string | null; currency?: string | null }
   balance?: { balance?: number | string | null; spendable_balance?: number | string | null; currency?: string | null }
   catalog?: { count?: number; returned?: number; products?: Product[] }
-  quality?: { productsMissingCategory?: number; productsMissingName?: number; variantsMissingPrice?: number; variantsMissingCurrency?: number; variantsMissingOrderability?: number; variantsMissingDelivery?: number; duplicateProductIds?: number; duplicateVariantIds?: number }
+  quality?: { productsMissingCategory?: number; productsMissingName?: number; variantsMissingPrice?: number; variantsMissingCurrency?: number; variantsMissingOrderability?: number; variantsMissingDelivery?: number; variantsMissingAvailability?: number; variantsInvalidPrice?: number; variantsNonPositivePrice?: number; duplicateProductIds?: number; duplicateVariantIds?: number }
   error?: string
 }
 
@@ -103,7 +105,7 @@ export default function WasmouSandboxPage() {
     }
   }, [])
 
-  const products = result?.catalog?.products ?? []
+  const products = result?.catalog?.products ?? EMPTY_PRODUCTS
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase()
     if (!q) return products
@@ -157,6 +159,9 @@ export default function WasmouSandboxPage() {
             <span>متغيرات بلا عملة <b>{result.quality.variantsMissingCurrency ?? 0}</b></span>
             <span>متغيرات بلا حالة طلب <b>{result.quality.variantsMissingOrderability ?? 0}</b></span>
             <span>متغيرات بلا وصف تسليم <b>{result.quality.variantsMissingDelivery ?? 0}</b></span>
+            <span>متغيرات بلا حالة توفر <b>{result.quality.variantsMissingAvailability ?? 0}</b></span>
+            <span>أسعار غير صالحة أو سالبة <b>{result.quality.variantsInvalidPrice ?? 0}</b></span>
+            <span>أسعار صفرية أو غير موجبة <b>{result.quality.variantsNonPositivePrice ?? 0}</b></span>
             <span>معرّفات منتجات مكررة <b>{result.quality.duplicateProductIds ?? 0}</b></span>
             <span>معرّفات متغيرات مكررة <b>{result.quality.duplicateVariantIds ?? 0}</b></span>
           </div>
