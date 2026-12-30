@@ -66,7 +66,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
         if (!checkResponse.ok || !checked.ok || !checked.order) throw new Error(checked.error || 'تم إنشاء الطلب لكن تعذرت قراءة حالته.')
         return checked.order
       }
-      let slowSamples: Array<{ elapsedSeconds: number; status?: string; hasKey?: boolean }> = []
+      const slowSamples: Array<{ elapsedSeconds: number; status?: string; hasKey?: boolean }> = []
       let noEarlyDelivery: boolean | undefined
       if (scenario === 'slow') {
         for (let elapsed = 5; elapsed <= 55; elapsed += 5) {
