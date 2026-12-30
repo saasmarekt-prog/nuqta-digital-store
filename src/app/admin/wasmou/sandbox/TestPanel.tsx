@@ -11,10 +11,10 @@ type ApiResult = {
   balanceAfterRepeatRead?: number; balanceAfterRefunds?: number; balanceAfterRepeatReads?: number; refundDelta?: number; refundRestored?: boolean
   repeatReadNoExtraRefund?: boolean; orderStatus?: string; secondReadStatus?: string
   price?: number | null; currency?: string
-  concurrency?: number; uniqueOrderIds?: boolean; uniqueReferences?: boolean
+  concurrency?: number; createdCount?: number; complete?: boolean; uniqueOrderIds?: boolean; uniqueReferences?: boolean
   allFailedWithoutKeys?: boolean; allReferencesMatch?: boolean; allRepeatReadsStable?: boolean
   balanceStableAfterRepeatReads?: boolean
-  requests?: Array<{ orderId?: string | null; reference?: string; status?: string; hasKey?: boolean; failureCode?: string | null; price?: number | null; currency?: string; sandbox?: boolean; httpStatus?: number }>
+  requests?: Array<{ orderId?: string | null; reference?: string; status?: string | null; hasKey?: boolean | null; failureCode?: string | null; errorMessage?: string | null; price?: number | null; currency?: string; sandbox?: boolean; httpStatus?: number }>
   order?: { orderId?: string; status?: string; hasKey?: boolean; failureCode?: string | null; failureMessage?: string | null; reference?: string | null }
 }
 
@@ -98,12 +98,14 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
       {scenario === 'idempotency' && <p className="hint">سيُرسل طلبان متتاليان بنفس المرجع ومفتاح Idempotency-Key. لا يُفترض إنشاء طلب ثانٍ أو خصم ثانٍ لدى المورد.</p>}
       {scenario === 'refund' && <p className="hint">سينفذ طلب فشل تجريبيًا، يقيس الرصيد قبل الشراء وبعده وبعد قراءة الطلب الفاشل، ثم يعيد قراءة الطلب للتأكد من عدم تكرار الاسترداد. يستغرق نحو 5 ثوانٍ.</p>}
       <button type="button" className="run" onClick={runTest} disabled={busy || eligible.length === 0}>{busy ? 'جارٍ تنفيذ الاختبار والتحقق…' : scenario === 'idempotency' ? 'اختبار منع التكرار' : scenario === 'refund' ? 'اختبار الاسترداد' : scenario === 'concurrency' ? 'اختبار تزامن 3 طلبات' : 'تنفيذ اختبار Sandbox'}</button>
-      {error && <p className="error" role="alert">{error}</p>}{result?.error && scenario === 'concurrency' && <div className="outcome diagnostic"><strong>تفاصيل تشخيص الطلبات</strong>{result.requests?.map((item, index) => <div key={item.orderId || index}><span>طلب {index + 1} · HTTP {item.httpStatus ?? '—'} · Sandbox {item.sandbox ? 'مؤكد' : 'غير مؤكد'}</span><b dir="ltr">{item.orderId || 'لم يُنشأ رقم طلب'}</b></div>)}</div>}
+      {error && <p className="error" role="alert">{error}</p>}{result?.requests && scenario === 'concurrency' && <div className="outcome diagnostic"><strong>تفاصيل تشخيص الطلبات</strong>{result.requests.map((item, index) => <div key={item.reference || item.orderId || index}><span>طلب {index + 1} · HTTP {item.httpStatus ?? '—'} · Sandbox {item.sandbox ? 'مؤكد' : 'غير مؤكد'}</span><b dir="ltr">{item.orderId || 'لم يُنشأ رقم طلب'}</b>{item.failureCode && <small>رمز المورد: {item.failureCode}</small>}{item.errorMessage && <small>{item.errorMessage}</small>}</div>)}</div>}
       {result && <div className="outcome">
         <strong>{scenario === 'idempotency' ? (result.sameOrder ? 'نجح منع تكرار الطلب' : 'تحذير: تحقق من نتيجة التكرار') : scenario === 'refund' ? 'نتيجة اختبار الاسترداد' : scenario === 'concurrency' ? 'نتيجة اختبار التزامن' : 'تم التحقق من الطلب التجريبي'}</strong>
         <div><span>رقم الطلب</span><b dir="ltr">{result.orderId || '—'}</b></div>
         {scenario === 'idempotency' && <><div><span>رقم الطلب عند الإعادة</span><b dir="ltr">{result.secondOrderId || '—'}</b></div><div><span>نفس الطلب</span><b>{result.sameOrder ? 'نعم' : 'لا'}</b></div><div><span>المورد أكد التكرار</span><b>{result.duplicate ? 'نعم' : 'لا'}</b></div></>}
         {scenario === 'concurrency' && <>
+          <div><span>الاختبار مكتمل</span><b>{result.complete ? 'نعم' : 'لا — نتيجة جزئية'}</b></div>
+          <div><span>الطلبات المنشأة</span><b>{result.createdCount ?? '—'} من {result.concurrency ?? 3}</b></div>
           <div><span>عدد الطلبات المتوازية</span><b>{result.concurrency ?? '—'}</b></div>
           <div><span>أرقام طلبات فريدة</span><b>{result.uniqueOrderIds ? 'مؤكد' : 'لم يتأكد'}</b></div>
           <div><span>مراجع فريدة</span><b>{result.uniqueReferences ? 'مؤكد' : 'لم يتأكد'}</b></div>
