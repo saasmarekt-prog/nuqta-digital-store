@@ -125,6 +125,7 @@ export async function POST(request: Request) {
           requests: firstReads.map((order, index) => ({
             orderId: order?.orderId, reference: references[index], status: order?.status,
             hasKey: order?.hasKey, failureCode: order?.failureCode, price: order?.price, currency: order?.currency,
+            sandbox: jobs[index]?.sandbox === true, httpStatus: jobs[index]?.httpStatus,
           })),
         })
       }
