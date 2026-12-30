@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     const variantId = body.variantId
     const scenario = body.action === 'idempotency' || body.action === 'refund' || body.action === 'concurrency' ? 'success' : body.scenario
     if (!(typeof variantId === 'string' && /^\d{1,20}$/.test(variantId)) && !(typeof variantId === 'number' && Number.isSafeInteger(variantId) && variantId > 0)) return reply({ ok: false, error: 'invalid_variant' }, 400)
-    if (!['success', 'out_of_stock', 'invalid_player', 'timeout'].includes(String(scenario))) return reply({ ok: false, error: 'invalid_scenario' }, 400)
+    if (!['success', 'out_of_stock', 'invalid_player', 'timeout', 'slow'].includes(String(scenario))) return reply({ ok: false, error: 'invalid_scenario' }, 400)
     try {
       const [account, balance] = await Promise.all([callSandbox('/account', auth.key), callSandbox('/balance', auth.key)])
       const balanceBefore = balanceFrom(balance)
@@ -153,6 +153,7 @@ export async function POST(request: Request) {
       if (scenario === 'out_of_stock' || body.action === 'refund') payload['0'] = 'FAIL'
       if (scenario === 'invalid_player') payload['0'] = '0000'
       if (scenario === 'timeout') payload['0'] = 'TIMEOUT'
+      if (scenario === 'slow') payload['0'] = 'SLOW'
       const send = () => callSandbox(`/products/purchase/${variantId}`, auth.key, { method: 'POST', headers: { 'Idempotency-Key': reference }, body: JSON.stringify(payload) })
       const first = await send()
       const firstId = orderIdFrom(first)
