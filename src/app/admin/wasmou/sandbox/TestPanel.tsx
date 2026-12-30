@@ -38,7 +38,14 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
         body: JSON.stringify({ action, variantId: String(chosen.id), scenario }),
       })
       const data = await response.json() as ApiResult
-      if (scenario === 'concurrency' && (!response.ok || !data.ok)) { setResult(data); throw new Error(data.error || 'تعذر تنفيذ اختبار Sandbox.') }
+      if (scenario === 'concurrency') {
+        if (!response.ok || !data.ok) {
+          setResult(data)
+          throw new Error(data.error || 'تعذر تنفيذ اختبار Sandbox.')
+        }
+        setResult(data)
+        return
+      }
       if (!response.ok || !data.ok || !data.orderId) throw new Error(data.error || 'تعذر تنفيذ اختبار Sandbox.')
       if (scenario === 'idempotency') {
         setResult({ ...data, status: data.sameOrder ? 'duplicate_blocked' : 'duplicate_created' })
