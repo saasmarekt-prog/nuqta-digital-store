@@ -7,6 +7,10 @@ type ApiResult = {
   ok?: boolean; error?: string; orderId?: string; secondOrderId?: string; sameOrder?: boolean
   reference?: string; duplicate?: boolean; status?: string; hasKey?: boolean
   failureCode?: string | null; message?: string | null
+  balanceBefore?: number; balanceAfterPurchase?: number; balanceAfterRefund?: number
+  balanceAfterRepeatRead?: number; refundDelta?: number; refundRestored?: boolean
+  repeatReadNoExtraRefund?: boolean; orderStatus?: string; secondReadStatus?: string
+  price?: number | null; currency?: string
   order?: { orderId?: string; status?: string; hasKey?: boolean; failureCode?: string | null; failureMessage?: string | null; reference?: string | null }
 }
 
@@ -23,27 +27,31 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
     if (!chosen) { setError('لا توجد متغيرات صالحة للاختبار.'); return }
     setBusy(true); setError(''); setResult(null)
     try {
-      const action = scenario === 'idempotency' ? 'idempotency' : 'purchase'
-      const purchaseResponse = await fetch('/api/admin/wasmou/sandbox/test', {
+      const action = scenario === 'idempotency' ? 'idempotency' : scenario === 'refund' ? 'refund' : 'purchase'
+      const response = await fetch('/api/admin/wasmou/sandbox/test', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ action, variantId: String(chosen.id), scenario }),
       })
-      const purchase = await purchaseResponse.json() as ApiResult
-      if (!purchaseResponse.ok || !purchase.ok || !purchase.orderId) throw new Error(purchase.error || 'تعذر إنشاء طلب Sandbox.')
+      const data = await response.json() as ApiResult
+      if (!response.ok || !data.ok || !data.orderId) throw new Error(data.error || 'تعذر تنفيذ اختبار Sandbox.')
       if (scenario === 'idempotency') {
-        setResult({ ...purchase, status: purchase.sameOrder ? 'duplicate_blocked' : 'duplicate_created' })
+        setResult({ ...data, status: data.sameOrder ? 'duplicate_blocked' : 'duplicate_created' })
+        return
+      }
+      if (scenario === 'refund') {
+        setResult(data)
         return
       }
       await new Promise(resolve => setTimeout(resolve, scenario === 'timeout' ? 9000 : 4500))
       const checkResponse = await fetch('/api/admin/wasmou/sandbox/test', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ action: 'check', orderId: purchase.orderId }),
+        body: JSON.stringify({ action: 'check', orderId: data.orderId }),
       })
       const checked = await checkResponse.json() as ApiResult
       if (!checkResponse.ok || !checked.ok) throw new Error(checked.error || 'تم إنشاء الطلب لكن تعذرت قراءة حالته.')
-      setResult({ ok: true, orderId: checked.order?.orderId, status: checked.order?.status, hasKey: checked.order?.hasKey, failureCode: checked.order?.failureCode, message: checked.order?.failureMessage, reference: checked.order?.reference || purchase.reference, duplicate: purchase.duplicate })
+      setResult({ ok: true, orderId: checked.order?.orderId, status: checked.order?.status, hasKey: checked.order?.hasKey, failureCode: checked.order?.failureCode, message: checked.order?.failureMessage, reference: checked.order?.reference || data.reference, duplicate: data.duplicate })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'حدث خطأ أثناء اختبار Sandbox.')
     } finally { setBusy(false) }
@@ -62,6 +70,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
             <option value="invalid_player">بيانات لاعب غير صالحة</option>
             <option value="timeout">تأخر / انتهاء المهلة</option>
             <option value="idempotency">منع تكرار الطلب (إرسال مرتين)</option>
+            <option value="refund">استرداد الرصيد ومنع الاسترداد المكرر</option>
           </select>
         </label>
         <label>المتغير
@@ -71,15 +80,27 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
           </select>
         </label>
       </div>
-      {scenario !== 'success' && scenario !== 'idempotency' && <p className="hint">سيناريوهات الفشل تتطلب منتجًا يقبل حقل إدخال واحدًا على الأقل. سيتم إرسال قيمة اختبار غير حقيقية إلى الحقل الأول.</p>}
+      {scenario !== 'success' && scenario !== 'idempotency' && <p className="hint">يتطلب الاختبار منتجًا يقبل حقل إدخال واحدًا على الأقل. سيُرسل إلى الحقل الأول نص اختبار غير حقيقي يسبب فشلًا مقصودًا.</p>}
       {scenario === 'idempotency' && <p className="hint">سيُرسل طلبان متتاليان بنفس المرجع ومفتاح Idempotency-Key. لا يُفترض إنشاء طلب ثانٍ أو خصم ثانٍ لدى المورد.</p>}
-      <button type="button" className="run" onClick={runTest} disabled={busy || eligible.length === 0}>{busy ? 'جارٍ تنفيذ الاختبار والتحقق…' : scenario === 'idempotency' ? 'اختبار منع التكرار' : 'تنفيذ اختبار Sandbox'}</button>
+      {scenario === 'refund' && <p className="hint">سينفذ طلب فشل تجريبيًا، يقيس الرصيد قبل الشراء وبعده وبعد قراءة الطلب الفاشل، ثم يعيد قراءة الطلب للتأكد من عدم تكرار الاسترداد. يستغرق نحو 5 ثوانٍ.</p>}
+      <button type="button" className="run" onClick={runTest} disabled={busy || eligible.length === 0}>{busy ? 'جارٍ تنفيذ الاختبار والتحقق…' : scenario === 'idempotency' ? 'اختبار منع التكرار' : scenario === 'refund' ? 'اختبار الاسترداد' : 'تنفيذ اختبار Sandbox'}</button>
       {error && <p className="error" role="alert">{error}</p>}
       {result && <div className="outcome">
-        <strong>{scenario === 'idempotency' ? (result.sameOrder ? 'نجح منع تكرار الطلب' : 'تحذير: تحقق من نتيجة التكرار') : 'تم التحقق من الطلب التجريبي'}</strong>
-        <div><span>رقم الطلب الأول</span><b dir="ltr">{result.orderId || '—'}</b></div>
+        <strong>{scenario === 'idempotency' ? (result.sameOrder ? 'نجح منع تكرار الطلب' : 'تحذير: تحقق من نتيجة التكرار') : scenario === 'refund' ? 'نتيجة اختبار الاسترداد' : 'تم التحقق من الطلب التجريبي'}</strong>
+        <div><span>رقم الطلب</span><b dir="ltr">{result.orderId || '—'}</b></div>
         {scenario === 'idempotency' && <><div><span>رقم الطلب عند الإعادة</span><b dir="ltr">{result.secondOrderId || '—'}</b></div><div><span>نفس الطلب</span><b>{result.sameOrder ? 'نعم' : 'لا'}</b></div><div><span>المورد أكد التكرار</span><b>{result.duplicate ? 'نعم' : 'لا'}</b></div></>}
-        {scenario !== 'idempotency' && <><div><span>الحالة</span><b>{result.status || 'غير محددة'}</b></div><div><span>تم إعداد التسليم</span><b>{result.hasKey ? 'نعم' : 'لا'}</b></div>{result.failureCode && <div><span>رمز النتيجة</span><b>{result.failureCode}</b></div>}{result.message && <p>{result.message}</p>}</>}
+        {scenario === 'refund' && <>
+          <div><span>حالة الطلب</span><b>{result.orderStatus || '—'}</b></div>
+          <div><span>رمز الفشل</span><b>{result.failureCode || '—'}</b></div>
+          <div><span>الرصيد قبل الشراء</span><b>{result.balanceBefore ?? '—'} {result.currency || 'USD'}</b></div>
+          <div><span>بعد الشراء</span><b>{result.balanceAfterPurchase ?? '—'} {result.currency || 'USD'}</b></div>
+          <div><span>بعد الاسترداد</span><b>{result.balanceAfterRefund ?? '—'} {result.currency || 'USD'}</b></div>
+          <div><span>بعد إعادة قراءة الطلب</span><b>{result.balanceAfterRepeatRead ?? '—'} {result.currency || 'USD'}</b></div>
+          <div><span>قيمة الاسترداد</span><b>{result.refundDelta ?? '—'} {result.currency || 'USD'}</b></div>
+          <div><span>استرداد المبلغ</span><b>{result.refundRestored ? 'مؤكد' : 'لم يتأكد'}</b></div>
+          <div><span>عدم تكرار الاسترداد</span><b>{result.repeatReadNoExtraRefund ? 'مؤكد' : 'لم يتأكد'}</b></div>
+        </>}
+        {scenario !== 'idempotency' && scenario !== 'refund' && <><div><span>الحالة</span><b>{result.status || 'غير محددة'}</b></div><div><span>تم إعداد التسليم</span><b>{result.hasKey ? 'نعم' : 'لا'}</b></div>{result.failureCode && <div><span>رمز النتيجة</span><b>{result.failureCode}</b></div>}{result.message && <p>{result.message}</p>}</>}
         {result.reference && <small dir="ltr">Reference: {result.reference}</small>}
         <small>لم يتم عرض رمز المنتج أو بيانات التسليم السرية.</small>
       </div>}
