@@ -49,7 +49,22 @@ jobs:
           npm audit --json > npm-audit.json
           status=$?
           echo "status=$status" >> "$GITHUB_OUTPUT"
-          node -e "const r=require('./npm-audit.json'); console.log(JSON.stringify(r.metadata?.vulnerabilities ?? {}, null, 2))"
+          node <<'NODE'
+          const report = require('./npm-audit.json');
+          console.log('Vulnerability totals:', JSON.stringify(report.metadata?.vulnerabilities ?? {}));
+          for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+            console.log(JSON.stringify({
+              package: name,
+              severity: item.severity,
+              direct: item.isDirect,
+              range: item.range,
+              via: (item.via ?? []).map(v => typeof v === 'string' ? v : {
+                title: v.title, url: v.url, range: v.range
+              }),
+              fixAvailable: item.fixAvailable
+            }));
+          }
+          NODE
           exit 0
 
       - name: Upload audit report
