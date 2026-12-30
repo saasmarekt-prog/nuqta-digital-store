@@ -10,10 +10,7 @@ type ApiResult = {
   orderId?: string
   reference?: string
   duplicate?: boolean
-  status?: string
-  hasKey?: boolean
-  failureCode?: string | null
-  message?: string | null
+  order?: { orderId?: string; status?: string; hasKey?: boolean; failureCode?: string | null; failureMessage?: string | null; reference?: string | null }
 }
 
 export default function WasmouSandboxTestPanel({ variants }: { variants: VariantOption[] }) {
@@ -52,7 +49,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
       })
       const checked = await checkResponse.json() as ApiResult
       if (!checkResponse.ok || !checked.ok) throw new Error(checked.error || 'تم إنشاء الطلب لكن تعذرت قراءة حالته.')
-      setResult({ ...checked, reference: purchase.reference, duplicate: purchase.duplicate })
+      setResult({ ok: true, orderId: checked.order?.orderId, status: checked.order?.status, hasKey: checked.order?.hasKey, failureCode: checked.order?.failureCode, message: checked.order?.failureMessage, reference: checked.order?.reference || purchase.reference, duplicate: purchase.duplicate })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'حدث خطأ أثناء اختبار Sandbox.')
     } finally {
