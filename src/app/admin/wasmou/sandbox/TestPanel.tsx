@@ -8,7 +8,7 @@ type ApiResult = {
   reference?: string; duplicate?: boolean; status?: string; hasKey?: boolean
   failureCode?: string | null; message?: string | null
   balanceBefore?: number; balanceAfterPurchase?: number; balanceAfterRefund?: number
-  balanceAfterRepeatRead?: number; refundDelta?: number; refundRestored?: boolean
+  balanceAfterRepeatRead?: number; balanceAfterRefunds?: number; refundDelta?: number; refundRestored?: boolean
   repeatReadNoExtraRefund?: boolean; orderStatus?: string; secondReadStatus?: string
   price?: number | null; currency?: string
   concurrency?: number; uniqueOrderIds?: boolean; uniqueReferences?: boolean
