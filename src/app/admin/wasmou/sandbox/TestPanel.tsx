@@ -15,6 +15,7 @@ type ApiResult = {
   allFailedWithoutKeys?: boolean; allReferencesMatch?: boolean; allRepeatReadsStable?: boolean
   balanceStableAfterRepeatReads?: boolean
   requests?: Array<{ orderId?: string | null; reference?: string; status?: string | null; hasKey?: boolean | null; failureCode?: string | null; errorMessage?: string | null; price?: number | null; currency?: string; sandbox?: boolean; httpStatus?: number }>
+  slowChecks?: number; noEarlyDelivery?: boolean; slowSamples?: Array<{ elapsedSeconds: number; status?: string; hasKey?: boolean }>
   order?: { orderId?: string; status?: string; hasKey?: boolean; failureCode?: string | null; failureMessage?: string | null; reference?: string | null }
 }
 
@@ -55,15 +56,31 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
         setResult(data)
         return
       }
-      await new Promise(resolve => setTimeout(resolve, scenario === 'timeout' ? 9000 : scenario === 'slow' ? 65000 : 4500))
-      const checkResponse = await fetch('/api/admin/wasmou/sandbox/test', {
-        method: 'POST', credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ action: 'check', orderId: data.orderId }),
-      })
-      const checked = await checkResponse.json() as ApiResult
-      if (!checkResponse.ok || !checked.ok) throw new Error(checked.error || 'تم إنشاء الطلب لكن تعذرت قراءة حالته.')
-      setResult({ ok: true, orderId: checked.order?.orderId, status: checked.order?.status, hasKey: checked.order?.hasKey, failureCode: checked.order?.failureCode, message: checked.order?.failureMessage, reference: checked.order?.reference || data.reference, duplicate: data.duplicate })
+      const readOrder = async () => {
+        const checkResponse = await fetch('/api/admin/wasmou/sandbox/test', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ action: 'check', orderId: data.orderId }),
+        })
+        const checked = await checkResponse.json() as ApiResult
+        if (!checkResponse.ok || !checked.ok || !checked.order) throw new Error(checked.error || 'تم إنشاء الطلب لكن تعذرت قراءة حالته.')
+        return checked.order
+      }
+      let slowSamples: Array<{ elapsedSeconds: number; status?: string; hasKey?: boolean }> = []
+      let noEarlyDelivery: boolean | undefined
+      if (scenario === 'slow') {
+        for (let elapsed = 5; elapsed <= 55; elapsed += 5) {
+          await new Promise(resolve => setTimeout(resolve, 5000))
+          const interim = await readOrder()
+          slowSamples.push({ elapsedSeconds: elapsed, status: interim.status, hasKey: interim.hasKey })
+        }
+        noEarlyDelivery = slowSamples.length === 11 && slowSamples.every(sample => sample.status !== 'completed' && sample.hasKey !== true)
+        await new Promise(resolve => setTimeout(resolve, 10000))
+      } else {
+        await new Promise(resolve => setTimeout(resolve, scenario === 'timeout' ? 9000 : 4500))
+      }
+      const order = await readOrder()
+      setResult({ ok: true, orderId: order.orderId, status: order.status, hasKey: order.hasKey, failureCode: order.failureCode, message: order.failureMessage, reference: order.reference || data.reference, duplicate: data.duplicate, ...(scenario === 'slow' ? { slowChecks: slowSamples.length, noEarlyDelivery, slowSamples } : {}) })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'حدث خطأ أثناء اختبار Sandbox.')
     } finally { setBusy(false) }
@@ -95,7 +112,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
         </label>
       </div>
       {scenario !== 'success' && scenario !== 'idempotency' && <p className="hint">يتطلب الاختبار منتجًا يقبل حقل إدخال واحدًا على الأقل. سيُرسل إلى الحقل الأول نص اختبار غير حقيقي يسبب فشلًا مقصودًا.</p>}
-      {scenario === 'slow' && <p className="hint">سيُرسل طلبًا تجريبيًا بعلامة SLOW، ثم ينتظر 65 ثانية قبل قراءة الحالة. يجب ألا يظهر مفتاح تسليم قبل اكتمال المورد. لا تُعد تشغيل الاختبار أثناء الانتظار.</p>}
+      {scenario === 'slow' && <p className="hint">سيُرسل طلبًا تجريبيًا بعلامة SLOW، ثم تُقرأ الحالة كل 5 ثوانٍ حتى 55 ثانية، وتُقرأ مرة أخيرة بعد 65 ثانية. لا تُعد تشغيل الاختبار أثناء الانتظار.</p>}
       {scenario === 'concurrency' && <p className="hint">سيُرسل 3 طلبات فاشلة مستقلة بالتوازي، لكل منها مرجع فريد. ثم تُقرأ النتائج مرتين للتحقق من استقلال الطلبات وعدم تكرار الاسترداد. لا يستخدم الاختبار إعادة ضبط الرصيد.</p>}
       {scenario === 'idempotency' && <p className="hint">سيُرسل طلبان متتاليان بنفس المرجع ومفتاح Idempotency-Key. لا يُفترض إنشاء طلب ثانٍ أو خصم ثانٍ لدى المورد.</p>}
       {scenario === 'refund' && <p className="hint">سينفذ طلب فشل تجريبيًا، يقيس الرصيد قبل الشراء وبعده وبعد قراءة الطلب الفاشل، ثم يعيد قراءة الطلب للتأكد من عدم تكرار الاسترداد. يستغرق نحو 5 ثوانٍ.</p>}
@@ -132,6 +149,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
           <div><span>استرداد المبلغ</span><b>{result.refundRestored ? 'مؤكد' : 'لم يتأكد'}</b></div>
           <div><span>عدم تكرار الاسترداد</span><b>{result.repeatReadNoExtraRefund ? 'مؤكد' : 'لم يتأكد'}</b></div>
         </>}
+        {scenario === 'slow' && <><div><span>قراءات الحالة أثناء الانتظار</span><b>{result.slowChecks ?? '—'} / 11</b></div><div><span>عدم التسليم المبكر قبل 60 ثانية</span><b>{result.noEarlyDelivery === true ? 'مؤكد' : result.noEarlyDelivery === false ? 'لم يتحقق' : '—'}</b></div>{result.slowSamples?.map(sample => <div key={sample.elapsedSeconds}><span>الثانية {sample.elapsedSeconds}: {sample.status || '—'}</span><b>{sample.hasKey ? 'مفتاح تسليم موجود' : 'لا يوجد مفتاح تسليم'}</b></div>)}</>}
         {scenario !== 'idempotency' && scenario !== 'refund' && scenario !== 'concurrency' && <><div><span>الحالة</span><b>{result.status || 'غير محددة'}</b></div><div><span>تم إعداد التسليم</span><b>{result.hasKey ? 'نعم' : 'لا'}</b></div>{result.failureCode && <div><span>رمز النتيجة</span><b>{result.failureCode}</b></div>}{result.message && <p>{result.message}</p>}</>}
         {result.reference && <small dir="ltr">Reference: {result.reference}</small>}
         <small>لم يتم عرض رمز المنتج أو بيانات التسليم السرية.</small>
