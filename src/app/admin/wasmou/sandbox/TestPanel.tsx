@@ -128,7 +128,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
           <div><span>استرداد المبلغ</span><b>{result.refundRestored ? 'مؤكد' : 'لم يتأكد'}</b></div>
           <div><span>عدم تكرار الاسترداد</span><b>{result.repeatReadNoExtraRefund ? 'مؤكد' : 'لم يتأكد'}</b></div>
         </>}
-        {scenario !== 'idempotency' && scenario !== 'refund' && <><div><span>الحالة</span><b>{result.status || 'غير محددة'}</b></div><div><span>تم إعداد التسليم</span><b>{result.hasKey ? 'نعم' : 'لا'}</b></div>{result.failureCode && <div><span>رمز النتيجة</span><b>{result.failureCode}</b></div>}{result.message && <p>{result.message}</p>}</>}
+        {scenario !== 'idempotency' && scenario !== 'refund' && scenario !== 'concurrency' && <><div><span>الحالة</span><b>{result.status || 'غير محددة'}</b></div><div><span>تم إعداد التسليم</span><b>{result.hasKey ? 'نعم' : 'لا'}</b></div>{result.failureCode && <div><span>رمز النتيجة</span><b>{result.failureCode}</b></div>}{result.message && <p>{result.message}</p>}</>}
         {result.reference && <small dir="ltr">Reference: {result.reference}</small>}
         <small>لم يتم عرض رمز المنتج أو بيانات التسليم السرية.</small>
       </div>}
