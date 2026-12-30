@@ -45,6 +45,16 @@ function balanceFrom(result: Awaited<ReturnType<typeof callSandbox>>) {
   const value = result.payload.data.balance
   return typeof value === 'number' && Number.isFinite(value) ? value : typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)) ? Number(value) : null
 }
+function safeProviderError(result: Awaited<ReturnType<typeof callSandbox>>) {
+  if (!isRecord(result.payload)) return null
+  const source = isRecord(result.payload.error) ? result.payload.error : result.payload
+  const code = source.code ?? source.error_code ?? source.type
+  const message = source.message ?? source.error_description ?? source.error
+  return {
+    errorCode: typeof code === 'string' ? code.slice(0, 100) : null,
+    errorMessage: typeof message === 'string' ? message.replace(/https?:\/\/\S+/g, '[link]').slice(0, 240) : null,
+  }
+}
 async function getBalance(key: string) {
   const result = await callSandbox('/balance', key)
   return balanceFrom(result)
@@ -82,8 +92,6 @@ export async function POST(request: Request) {
       const balanceBefore = balanceFrom(balance)
       if (!account.response.ok || !balance.response.ok || !account.sandbox || !balance.sandbox || balanceBefore === null) return reply({ ok: false, error: 'sandbox_preflight_failed' }, 502)
       if (body.action === 'concurrency') {
-        const balanceBefore = balanceFrom(balance)
-        if (balanceBefore === null) return reply({ ok: false, error: 'sandbox_balance_unavailable' }, 502)
         const jobs = await Promise.all(Array.from({ length: 3 }, async () => {
           const reference = `NUQTA-SBX-${crypto.randomUUID()}`
           const payload = { quantity: 1, reference, '0': 'FAIL' }
@@ -92,41 +100,52 @@ export async function POST(request: Request) {
             headers: { 'Idempotency-Key': reference },
             body: JSON.stringify(payload),
           })
-          return { reference, orderId: orderIdFrom(result), sandbox: result.sandbox, httpStatus: result.response.status }
+          const orderId = orderIdFrom(result)
+          return {
+            reference, orderId, sandbox: result.sandbox, httpStatus: result.response.status,
+            ...(orderId ? {} : safeProviderError(result)),
+          }
         }))
-        if (jobs.some(job => !job.orderId || !job.sandbox)) {
-          return reply({ ok: false, error: 'sandbox_concurrent_purchase_incomplete', requests: jobs.map(job => ({ reference: job.reference, orderId: job.orderId, sandbox: job.sandbox, httpStatus: job.httpStatus })) }, 502)
+        const created = jobs.filter(job => job.orderId !== null && job.orderId !== undefined)
+        const ids = created.map(job => job.orderId as string)
+        const references = created.map(job => job.reference)
+        const uniqueOrderIds = ids.length > 0 && new Set(ids).size === ids.length
+        const uniqueReferences = new Set(references).size === references.length
+        let firstReads: Array<Awaited<ReturnType<typeof getOrder>>> = []
+        let secondReads: Array<Awaited<ReturnType<typeof getOrder>>> = []
+        let balanceAfterRefunds: number | null = null
+        let balanceAfterRepeatReads: number | null = null
+        if (ids.length > 0) {
+          await new Promise(resolve => setTimeout(resolve, 4500))
+          firstReads = await Promise.all(ids.map(id => getOrder(id, auth.key)))
+          if (firstReads.every(Boolean)) {
+            balanceAfterRefunds = await getBalance(auth.key)
+            secondReads = await Promise.all(ids.map(id => getOrder(id, auth.key)))
+            balanceAfterRepeatReads = await getBalance(auth.key)
+          }
         }
-        const ids = jobs.map(job => job.orderId as string)
-        const references = jobs.map(job => job.reference)
-        const uniqueOrderIds = new Set(ids).size === 3
-        const uniqueReferences = new Set(references).size === 3
-        if (!uniqueOrderIds || !uniqueReferences) {
-          return reply({ ok: false, error: 'sandbox_concurrency_not_unique', uniqueOrderIds, uniqueReferences, requests: jobs.map(job => ({ reference: job.reference, orderId: job.orderId })) }, 502)
-        }
-        await new Promise(resolve => setTimeout(resolve, 4500))
-        const firstReads = await Promise.all(ids.map(id => getOrder(id, auth.key)))
-        if (firstReads.some(order => !order)) return reply({ ok: false, error: 'sandbox_concurrent_order_read_failed', orderIds: ids }, 502)
-        const balanceAfterRefunds = await getBalance(auth.key)
-        if (balanceAfterRefunds === null) return reply({ ok: false, error: 'sandbox_concurrent_balance_unavailable', orderIds: ids }, 502)
-        const secondReads = await Promise.all(ids.map(id => getOrder(id, auth.key)))
-        if (secondReads.some(order => !order)) return reply({ ok: false, error: 'sandbox_concurrent_repeat_read_failed', orderIds: ids }, 502)
-        const balanceAfterRepeatReads = await getBalance(auth.key)
-        if (balanceAfterRepeatReads === null) return reply({ ok: false, error: 'sandbox_concurrent_repeat_balance_unavailable', orderIds: ids }, 502)
-        const allFailedWithoutKeys = firstReads.every(order => order?.status === 'failed' && order.hasKey === false)
-        const allReferencesMatch = firstReads.every((order, index) => order?.reference === references[index])
-        const allRepeatReadsStable = secondReads.every((order, index) => order?.status === firstReads[index]?.status && order?.hasKey === firstReads[index]?.hasKey)
-        const refundDelta = balanceAfterRefunds - balanceBefore
-        const balanceStableAfterRepeatReads = Math.abs(balanceAfterRepeatReads - balanceAfterRefunds) < 0.000001
+        const readable = firstReads.length === ids.length && firstReads.every(Boolean)
+        const repeatReadable = readable && secondReads.length === ids.length && secondReads.every(Boolean)
+        const allFailedWithoutKeys = readable && firstReads.every(order => order?.status === 'failed' && order.hasKey === false)
+        const allReferencesMatch = readable && firstReads.every((order, index) => order?.reference === references[index])
+        const allRepeatReadsStable = repeatReadable && secondReads.every((order, index) => order?.status === firstReads[index]?.status && order?.hasKey === firstReads[index]?.hasKey)
+        const balanceStableAfterRepeatReads = balanceAfterRefunds !== null && balanceAfterRepeatReads !== null && Math.abs(balanceAfterRepeatReads - balanceAfterRefunds) < 0.000001
+        const complete = jobs.length === 3 && created.length === 3 && jobs.every(job => job.sandbox) && readable && repeatReadable && balanceAfterRefunds !== null && balanceAfterRepeatReads !== null
         return reply({
-          ok: true, sandbox: true, concurrency: 3, uniqueOrderIds, uniqueReferences,
-          allFailedWithoutKeys, allReferencesMatch, allRepeatReadsStable, balanceStableAfterRepeatReads,
-          balanceBefore, balanceAfterRefunds, balanceAfterRepeatReads, refundDelta,
-          requests: firstReads.map((order, index) => ({
-            orderId: order?.orderId, reference: references[index], status: order?.status,
-            hasKey: order?.hasKey, failureCode: order?.failureCode, price: order?.price, currency: order?.currency,
-            sandbox: jobs[index]?.sandbox === true, httpStatus: jobs[index]?.httpStatus,
-          })),
+          ok: true, sandbox: true, complete, concurrency: 3, createdCount: created.length,
+          uniqueOrderIds, uniqueReferences, allFailedWithoutKeys, allReferencesMatch,
+          allRepeatReadsStable, balanceStableAfterRepeatReads,
+          balanceBefore, balanceAfterRefunds, balanceAfterRepeatReads,
+          refundDelta: balanceAfterRefunds === null ? null : balanceAfterRefunds - balanceBefore,
+          requests: jobs.map(job => {
+            const index = created.findIndex(item => item.reference === job.reference)
+            const order = index >= 0 ? firstReads[index] : null
+            return {
+              orderId: job.orderId, reference: job.reference, status: order?.status ?? null,
+              hasKey: order?.hasKey ?? null, failureCode: order?.failureCode ?? job.errorCode ?? null,
+              errorMessage: job.errorMessage ?? null, sandbox: job.sandbox, httpStatus: job.httpStatus,
+            }
+          }),
         })
       }
       const reference = `NUQTA-SBX-${crypto.randomUUID()}`
