@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useMemo, useState } from 'react'
+import WasmouSandboxTestPanel from './TestPanel'
 import { Activity, AlertTriangle, CheckCircle2, ChevronDown, ChevronUp, Database, Package, RefreshCw, ShieldCheck, Wallet } from 'lucide-react'
 
 type Variant = {
@@ -177,6 +178,8 @@ export default function WasmouSandboxPage() {
           <div><span className="eyebrow">SUPPLIER ACCOUNT</span><h2>بيانات حساب المورد</h2></div>
           <div className="wasmou-account-values"><span>اسم الحساب <b>{result.account?.username || 'غير متاح من الاستجابة'}</b></span><span>العملة <b>{result.account?.currency || result.balance?.currency || 'غير محددة'}{result.account?.currencyIsSandboxDefault ? ' (Sandbox)' : ''}</b></span><span>وضع الاتصال <b className="wasmou-good">متصل</b></span></div>
         </section>
+
+        <WasmouSandboxTestPanel variants={products.flatMap(product => product.variants.filter(variant => variant.id !== null && variant.id !== undefined).map(variant => ({ id: variant.id as string | number, label: product.name + ' — ' + variant.name + ' (ID: ' + String(variant.id) + ')', requiresInput: product.requires_input })))} />
 
         <section className="panel table-panel">
           <div className="wasmou-products-head">
