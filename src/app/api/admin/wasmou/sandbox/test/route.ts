@@ -72,15 +72,62 @@ export async function POST(request: Request) {
   try { body = await request.json() } catch { return reply({ ok: false, error: 'invalid_json' }, 400) }
   if (!isRecord(body)) return reply({ ok: false, error: 'invalid_body' }, 400)
 
-  if (body.action === 'purchase' || body.action === 'idempotency' || body.action === 'refund') {
+  if (body.action === 'purchase' || body.action === 'idempotency' || body.action === 'refund' || body.action === 'concurrency') {
     const variantId = body.variantId
-    const scenario = body.action === 'idempotency' || body.action === 'refund' ? 'success' : body.scenario
+    const scenario = body.action === 'idempotency' || body.action === 'refund' || body.action === 'concurrency' ? 'success' : body.scenario
     if (!(typeof variantId === 'string' && /^\d{1,20}$/.test(variantId)) && !(typeof variantId === 'number' && Number.isSafeInteger(variantId) && variantId > 0)) return reply({ ok: false, error: 'invalid_variant' }, 400)
     if (!['success', 'out_of_stock', 'invalid_player', 'timeout'].includes(String(scenario))) return reply({ ok: false, error: 'invalid_scenario' }, 400)
     try {
       const [account, balance] = await Promise.all([callSandbox('/account', auth.key), callSandbox('/balance', auth.key)])
       const balanceBefore = balanceFrom(balance)
       if (!account.response.ok || !balance.response.ok || !account.sandbox || !balance.sandbox || balanceBefore === null) return reply({ ok: false, error: 'sandbox_preflight_failed' }, 502)
+      if (body.action === 'concurrency') {
+        const balanceBefore = balanceFrom(balance)
+        if (balanceBefore === null) return reply({ ok: false, error: 'sandbox_balance_unavailable' }, 502)
+        const jobs = await Promise.all(Array.from({ length: 3 }, async () => {
+          const reference = `NUQTA-SBX-${crypto.randomUUID()}`
+          const payload = { quantity: 1, reference, '0': 'FAIL' }
+          const result = await callSandbox(`/products/purchase/${variantId}`, auth.key, {
+            method: 'POST',
+            headers: { 'Idempotency-Key': reference },
+            body: JSON.stringify(payload),
+          })
+          return { reference, orderId: orderIdFrom(result), sandbox: result.sandbox, httpStatus: result.response.status }
+        }))
+        if (jobs.some(job => !job.orderId || !job.sandbox)) {
+          return reply({ ok: false, error: 'sandbox_concurrent_purchase_incomplete', requests: jobs.map(job => ({ reference: job.reference, orderId: job.orderId, sandbox: job.sandbox, httpStatus: job.httpStatus })) }, 502)
+        }
+        const ids = jobs.map(job => job.orderId as string)
+        const references = jobs.map(job => job.reference)
+        const uniqueOrderIds = new Set(ids).size === 3
+        const uniqueReferences = new Set(references).size === 3
+        if (!uniqueOrderIds || !uniqueReferences) {
+          return reply({ ok: false, error: 'sandbox_concurrency_not_unique', uniqueOrderIds, uniqueReferences, requests: jobs.map(job => ({ reference: job.reference, orderId: job.orderId })) }, 502)
+        }
+        await new Promise(resolve => setTimeout(resolve, 4500))
+        const firstReads = await Promise.all(ids.map(id => getOrder(id, auth.key)))
+        if (firstReads.some(order => !order)) return reply({ ok: false, error: 'sandbox_concurrent_order_read_failed', orderIds: ids }, 502)
+        const balanceAfterRefunds = await getBalance(auth.key)
+        if (balanceAfterRefunds === null) return reply({ ok: false, error: 'sandbox_concurrent_balance_unavailable', orderIds: ids }, 502)
+        const secondReads = await Promise.all(ids.map(id => getOrder(id, auth.key)))
+        if (secondReads.some(order => !order)) return reply({ ok: false, error: 'sandbox_concurrent_repeat_read_failed', orderIds: ids }, 502)
+        const balanceAfterRepeatReads = await getBalance(auth.key)
+        if (balanceAfterRepeatReads === null) return reply({ ok: false, error: 'sandbox_concurrent_repeat_balance_unavailable', orderIds: ids }, 502)
+        const allFailedWithoutKeys = firstReads.every(order => order?.status === 'failed' && order.hasKey === false)
+        const allReferencesMatch = firstReads.every((order, index) => order?.reference === references[index])
+        const allRepeatReadsStable = secondReads.every((order, index) => order?.status === firstReads[index]?.status && order?.hasKey === firstReads[index]?.hasKey)
+        const refundDelta = balanceAfterRefunds - balanceBefore
+        const balanceStableAfterRepeatReads = Math.abs(balanceAfterRepeatReads - balanceAfterRefunds) < 0.000001
+        return reply({
+          ok: true, sandbox: true, concurrency: 3, uniqueOrderIds, uniqueReferences,
+          allFailedWithoutKeys, allReferencesMatch, allRepeatReadsStable, balanceStableAfterRepeatReads,
+          balanceBefore, balanceAfterRefunds, balanceAfterRepeatReads, refundDelta,
+          requests: firstReads.map((order, index) => ({
+            orderId: order?.orderId, reference: references[index], status: order?.status,
+            hasKey: order?.hasKey, failureCode: order?.failureCode, price: order?.price, currency: order?.currency,
+          })),
+        })
+      }
       const reference = `NUQTA-SBX-${crypto.randomUUID()}`
       const payload: Record<string, unknown> = { quantity: 1, reference }
       if (scenario === 'out_of_stock' || body.action === 'refund') payload['0'] = 'FAIL'
