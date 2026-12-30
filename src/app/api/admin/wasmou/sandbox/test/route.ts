@@ -40,6 +40,31 @@ function orderIdFrom(result: Awaited<ReturnType<typeof callSandbox>>) {
   const ids = result.payload.data.order_ids
   return Array.isArray(ids) && ids.length === 1 && typeof ids[0] === 'string' ? ids[0] : null
 }
+function balanceFrom(result: Awaited<ReturnType<typeof callSandbox>>) {
+  if (!result.sandbox || !result.response.ok || !isRecord(result.payload) || !isRecord(result.payload.data)) return null
+  const value = result.payload.data.balance
+  return typeof value === 'number' && Number.isFinite(value) ? value : typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)) ? Number(value) : null
+}
+async function getBalance(key: string) {
+  const result = await callSandbox('/balance', key)
+  return balanceFrom(result)
+}
+async function getOrder(orderId: string, key: string) {
+  const result = await callSandbox(`/products/order/${encodeURIComponent(orderId)}`, key)
+  if (!result.sandbox || !result.response.ok || !isRecord(result.payload) || !isRecord(result.payload.data)) return null
+  const data = result.payload.data
+  const failure = isRecord(data.failure) ? data.failure : null
+  return {
+    orderId: typeof data.order_id === 'string' ? data.order_id : orderId,
+    status: typeof data.status === 'string' ? data.status : 'unknown',
+    hasKey: data.has_key === true,
+    price: typeof data.price === 'number' ? data.price : typeof data.price === 'string' ? Number(data.price) : null,
+    currency: typeof data.currency === 'string' ? data.currency : 'USD',
+    failureCode: typeof failure?.code === 'string' ? failure.code : null,
+    failureMessage: typeof failure?.message === 'string' ? failure.message : null,
+    reference: typeof data.reference === 'string' ? data.reference : null,
+  }
+}
 export async function POST(request: Request) {
   const auth = await authorize()
   if ('error' in auth) return auth.error
@@ -47,17 +72,18 @@ export async function POST(request: Request) {
   try { body = await request.json() } catch { return reply({ ok: false, error: 'invalid_json' }, 400) }
   if (!isRecord(body)) return reply({ ok: false, error: 'invalid_body' }, 400)
 
-  if (body.action === 'purchase' || body.action === 'idempotency') {
+  if (body.action === 'purchase' || body.action === 'idempotency' || body.action === 'refund') {
     const variantId = body.variantId
-    const scenario = body.action === 'idempotency' ? 'success' : body.scenario
+    const scenario = body.action === 'idempotency' || body.action === 'refund' ? 'success' : body.scenario
     if (!(typeof variantId === 'string' && /^\d{1,20}$/.test(variantId)) && !(typeof variantId === 'number' && Number.isSafeInteger(variantId) && variantId > 0)) return reply({ ok: false, error: 'invalid_variant' }, 400)
     if (!['success', 'out_of_stock', 'invalid_player', 'timeout'].includes(String(scenario))) return reply({ ok: false, error: 'invalid_scenario' }, 400)
     try {
       const [account, balance] = await Promise.all([callSandbox('/account', auth.key), callSandbox('/balance', auth.key)])
-      if (!account.response.ok || !balance.response.ok || !account.sandbox || !balance.sandbox) return reply({ ok: false, error: 'sandbox_preflight_failed' }, 502)
+      const balanceBefore = balanceFrom(balance)
+      if (!account.response.ok || !balance.response.ok || !account.sandbox || !balance.sandbox || balanceBefore === null) return reply({ ok: false, error: 'sandbox_preflight_failed' }, 502)
       const reference = `NUQTA-SBX-${crypto.randomUUID()}`
       const payload: Record<string, unknown> = { quantity: 1, reference }
-      if (scenario === 'out_of_stock') payload['0'] = 'FAIL'
+      if (scenario === 'out_of_stock' || body.action === 'refund') payload['0'] = 'FAIL'
       if (scenario === 'invalid_player') payload['0'] = '0000'
       if (scenario === 'timeout') payload['0'] = 'TIMEOUT'
       const send = () => callSandbox(`/products/purchase/${variantId}`, auth.key, { method: 'POST', headers: { 'Idempotency-Key': reference }, body: JSON.stringify(payload) })
@@ -70,6 +96,22 @@ export async function POST(request: Request) {
         if (!secondId) return reply({ ok: false, error: second.sandbox ? 'sandbox_duplicate_request_rejected' : 'duplicate_sandbox_not_confirmed', httpStatus: second.response.status }, 502)
         return reply({ ok: true, sandbox: true, reference, orderId: firstId, secondOrderId: secondId, sameOrder: firstId === secondId, duplicate: isRecord(second.payload) && isRecord(second.payload.data) && second.payload.data.duplicate === true })
       }
+      if (body.action === 'refund') {
+        const balanceAfterPurchase = await getBalance(auth.key)
+        if (balanceAfterPurchase === null) return reply({ ok: false, error: 'sandbox_balance_after_purchase_unavailable', orderId: firstId, reference }, 502)
+        await new Promise(resolve => setTimeout(resolve, 4000))
+        const firstRead = await getOrder(firstId, auth.key)
+        if (!firstRead) return reply({ ok: false, error: 'sandbox_refund_order_read_failed', orderId: firstId, reference }, 502)
+        const balanceAfterRefund = await getBalance(auth.key)
+        if (balanceAfterRefund === null) return reply({ ok: false, error: 'sandbox_balance_after_refund_unavailable', orderId: firstId, reference }, 502)
+        const secondRead = await getOrder(firstId, auth.key)
+        const balanceAfterRepeatRead = await getBalance(auth.key)
+        if (!secondRead || balanceAfterRepeatRead === null) return reply({ ok: false, error: 'sandbox_repeat_read_check_failed', orderId: firstId, reference }, 502)
+        const refundDelta = balanceAfterRefund - balanceAfterPurchase
+        const refundRestored = firstRead.status === 'failed' && firstRead.hasKey === false && refundDelta > 0 && (firstRead.price === null || Math.abs(refundDelta - firstRead.price) < 0.000001)
+        const repeatReadNoExtraRefund = Math.abs(balanceAfterRepeatRead - balanceAfterRefund) < 0.000001
+        return reply({ ok: true, sandbox: true, reference, orderId: firstId, orderStatus: firstRead.status, hasKey: firstRead.hasKey, failureCode: firstRead.failureCode, price: firstRead.price, currency: firstRead.currency, balanceBefore, balanceAfterPurchase, balanceAfterRefund, balanceAfterRepeatRead, refundDelta, refundRestored, repeatReadNoExtraRefund, secondReadStatus: secondRead.status })
+      }
       const data = isRecord(first.payload) && isRecord(first.payload.data) ? first.payload.data : null
       return reply({ ok: true, sandbox: true, reference, orderId: firstId, duplicate: data?.duplicate === true, scenario: String(scenario) })
     } catch {
@@ -81,21 +123,9 @@ export async function POST(request: Request) {
     const orderId = body.orderId
     if (typeof orderId !== 'string' || !/^sbx[\w-]{5,80}$/i.test(orderId)) return reply({ ok: false, error: 'invalid_order_id' }, 400)
     try {
-      const result = await callSandbox(`/products/order/${encodeURIComponent(orderId)}`, auth.key)
-      if (!result.sandbox) return reply({ ok: false, error: 'order_sandbox_not_confirmed' }, 502)
-      if (!result.response.ok || !isRecord(result.payload) || !isRecord(result.payload.data)) return reply({ ok: false, error: 'sandbox_order_read_failed' }, 502)
-      const order = result.payload.data
-      const failure = isRecord(order.failure) ? order.failure : null
-      return reply({ ok: true, sandbox: true, order: {
-        orderId: typeof order.order_id === 'string' ? order.order_id : orderId,
-        status: typeof order.status === 'string' ? order.status : 'unknown',
-        hasKey: order.has_key === true,
-        price: typeof order.price === 'number' || typeof order.price === 'string' ? order.price : null,
-        currency: typeof order.currency === 'string' ? order.currency : 'USD',
-        failureCode: typeof failure?.code === 'string' ? failure.code : null,
-        failureMessage: typeof failure?.message === 'string' ? failure.message : null,
-        reference: typeof order.reference === 'string' ? order.reference : null,
-      } })
+      const order = await getOrder(orderId, auth.key)
+      if (!order) return reply({ ok: false, error: 'sandbox_order_check_failed' }, 502)
+      return reply({ ok: true, sandbox: true, order })
     } catch {
       return reply({ ok: false, error: 'sandbox_order_check_failed' }, 502)
     }
