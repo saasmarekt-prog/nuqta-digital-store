@@ -13,7 +13,7 @@ type ApiResult = {
   price?: number | null; currency?: string
   concurrency?: number; uniqueOrderIds?: boolean; uniqueReferences?: boolean
   allFailedWithoutKeys?: boolean; allReferencesMatch?: boolean; allRepeatReadsStable?: boolean
-  balanceStableAfterRepeatReads?: boolean; refundDelta?: number
+  balanceStableAfterRepeatReads?: boolean
   requests?: Array<{ orderId?: string; reference?: string; status?: string; hasKey?: boolean; failureCode?: string | null; price?: number | null; currency?: string }>
   order?: { orderId?: string; status?: string; hasKey?: boolean; failureCode?: string | null; failureMessage?: string | null; reference?: string | null }
 }
