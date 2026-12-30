@@ -10,7 +10,7 @@ import {
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-function keyStatus(name: 'WALLET_CARD_HMAC_SECRET' | 'WALLET_CARD_ENCRYPTION_KEY') {
+function keyStatus(name: 'GIFT_CARD_HMAC_SECRET' | 'GIFT_CARD_ENCRYPTION_KEY') {
   const value = process.env[name]?.trim() || ''
   return {
     configured: value.length > 0,
@@ -33,8 +33,8 @@ export async function GET() {
   }
 
   const diagnostics = {
-    hmacKey: keyStatus('WALLET_CARD_HMAC_SECRET'),
-    encryptionKey: keyStatus('WALLET_CARD_ENCRYPTION_KEY'),
+    hmacKey: keyStatus('GIFT_CARD_HMAC_SECRET'),
+    encryptionKey: keyStatus('GIFT_CARD_ENCRYPTION_KEY'),
     serviceRoleConfigured: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
   }
 

@@ -117,9 +117,32 @@ export async function saveBatch(form: FormData) {
     status: oneOf(value(form, 'status') || 'quarantined', ['quarantined', 'received', 'approved'] as const, 'حالة الدفعة'),
     metadata: { source: requiredText(value(form, 'source') || 'manual', 'المصدر', 40), note: value(form, 'note').slice(0, 500) },
   }
-  const { error } = await supabase.from('gift_card_batches').insert(payload)
-  if (error) throw new Error('تعذر إنشاء الدفعة. تحقق من النسخة ومرجع الدفعة.')
-  revalidatePath('/admin/inventory'); redirect('/admin/inventory?saved=1')
+  const { data, error } = await supabase
+    .from('gift_card_batches')
+    .insert(payload)
+    .select('id,batch_reference,status')
+    .single()
+
+  if (error) {
+    // Log only database diagnostics; never log form contents or secrets.
+    console.error('[admin.saveBatch] database insert failed', {
+      code: error.code,
+      constraint: error.code === '23505' ? 'unique_conflict' : undefined,
+    })
+    if (error.code === '23505') {
+      redirect('/admin/inventory?error=batch_reference_conflict')
+    }
+    if (error.code === '23503') {
+      redirect('/admin/inventory?error=batch_variant_invalid')
+    }
+    if (error.code === '42501') {
+      redirect('/admin/inventory?error=batch_permission_denied')
+    }
+    redirect('/admin/inventory?error=batch_save_failed')
+  }
+
+  revalidatePath('/admin/inventory')
+  redirect(`/admin/inventory?saved=1&status=${encodeURIComponent(data.status)}&reference=${encodeURIComponent(data.batch_reference)}`)
 }
 
 export async function saveVariantPrice(form: FormData) {
