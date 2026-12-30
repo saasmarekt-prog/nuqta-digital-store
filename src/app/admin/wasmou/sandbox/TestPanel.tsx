@@ -3,17 +3,10 @@
 import { useMemo, useState } from 'react'
 
 type VariantOption = { id: string | number; label: string; requiresInput: boolean }
-
 type ApiResult = {
-  ok?: boolean
-  error?: string
-  orderId?: string
-  reference?: string
-  duplicate?: boolean
-  status?: string
-  hasKey?: boolean
-  failureCode?: string | null
-  message?: string | null
+  ok?: boolean; error?: string; orderId?: string; secondOrderId?: string; sameOrder?: boolean
+  reference?: string; duplicate?: boolean; status?: string; hasKey?: boolean
+  failureCode?: string | null; message?: string | null
   order?: { orderId?: string; status?: string; hasKey?: boolean; failureCode?: string | null; failureMessage?: string | null; reference?: string | null }
 }
 
@@ -23,31 +16,28 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<ApiResult | null>(null)
   const [error, setError] = useState('')
-
-  const eligible = useMemo(() => variants.filter(v => scenario === 'success' ? true : v.requiresInput), [variants, scenario])
+  const eligible = useMemo(() => variants.filter(v => scenario === 'success' || scenario === 'idempotency' ? true : v.requiresInput), [variants, scenario])
 
   async function runTest() {
     const chosen = eligible.find(v => String(v.id) === variantId) ?? eligible[0]
-    if (!chosen) {
-      setError(scenario === 'success' ? 'لا توجد متغيرات صالحة للاختبار.' : 'اختر منتجًا يتطلب إدخال بيانات لاختبار سيناريو الفشل.')
-      return
-    }
-    setBusy(true)
-    setError('')
-    setResult(null)
+    if (!chosen) { setError('لا توجد متغيرات صالحة للاختبار.'); return }
+    setBusy(true); setError(''); setResult(null)
     try {
+      const action = scenario === 'idempotency' ? 'idempotency' : 'purchase'
       const purchaseResponse = await fetch('/api/admin/wasmou/sandbox/test', {
-        method: 'POST',
-        credentials: 'same-origin',
+        method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ action: 'purchase', variantId: String(chosen.id), scenario }),
+        body: JSON.stringify({ action, variantId: String(chosen.id), scenario }),
       })
       const purchase = await purchaseResponse.json() as ApiResult
       if (!purchaseResponse.ok || !purchase.ok || !purchase.orderId) throw new Error(purchase.error || 'تعذر إنشاء طلب Sandbox.')
+      if (scenario === 'idempotency') {
+        setResult({ ...purchase, status: purchase.sameOrder ? 'duplicate_blocked' : 'duplicate_created' })
+        return
+      }
       await new Promise(resolve => setTimeout(resolve, scenario === 'timeout' ? 9000 : 4500))
       const checkResponse = await fetch('/api/admin/wasmou/sandbox/test', {
-        method: 'POST',
-        credentials: 'same-origin',
+        method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ action: 'check', orderId: purchase.orderId }),
       })
@@ -56,9 +46,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
       setResult({ ok: true, orderId: checked.order?.orderId, status: checked.order?.status, hasKey: checked.order?.hasKey, failureCode: checked.order?.failureCode, message: checked.order?.failureMessage, reference: checked.order?.reference || purchase.reference, duplicate: purchase.duplicate })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'حدث خطأ أثناء اختبار Sandbox.')
-    } finally {
-      setBusy(false)
-    }
+    } finally { setBusy(false) }
   }
 
   return (
@@ -73,6 +61,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
             <option value="out_of_stock">نفاد المخزون</option>
             <option value="invalid_player">بيانات لاعب غير صالحة</option>
             <option value="timeout">تأخر / انتهاء المهلة</option>
+            <option value="idempotency">منع تكرار الطلب (إرسال مرتين)</option>
           </select>
         </label>
         <label>المتغير
@@ -82,16 +71,15 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
           </select>
         </label>
       </div>
-      {scenario !== 'success' && <p className="hint">سيناريوهات الفشل تتطلب منتجًا يقبل حقل إدخال واحدًا على الأقل. سيتم إرسال قيمة اختبار غير حقيقية إلى الحقل الأول.</p>}
-      <button type="button" className="run" onClick={runTest} disabled={busy || eligible.length === 0}>{busy ? 'جارٍ تنفيذ الاختبار والتحقق…' : 'تنفيذ اختبار Sandbox'}</button>
+      {scenario !== 'success' && scenario !== 'idempotency' && <p className="hint">سيناريوهات الفشل تتطلب منتجًا يقبل حقل إدخال واحدًا على الأقل. سيتم إرسال قيمة اختبار غير حقيقية إلى الحقل الأول.</p>}
+      {scenario === 'idempotency' && <p className="hint">سيُرسل طلبان متتاليان بنفس المرجع ومفتاح Idempotency-Key. لا يُفترض إنشاء طلب ثانٍ أو خصم ثانٍ لدى المورد.</p>}
+      <button type="button" className="run" onClick={runTest} disabled={busy || eligible.length === 0}>{busy ? 'جارٍ تنفيذ الاختبار والتحقق…' : scenario === 'idempotency' ? 'اختبار منع التكرار' : 'تنفيذ اختبار Sandbox'}</button>
       {error && <p className="error" role="alert">{error}</p>}
       {result && <div className="outcome">
-        <strong>تم التحقق من الطلب التجريبي</strong>
-        <div><span>رقم الطلب</span><b dir="ltr">{result.orderId || '—'}</b></div>
-        <div><span>الحالة</span><b>{result.status || 'غير محددة'}</b></div>
-        <div><span>تم إعداد التسليم</span><b>{result.hasKey ? 'نعم' : 'لا'}</b></div>
-        {result.failureCode && <div><span>رمز النتيجة</span><b>{result.failureCode}</b></div>}
-        {result.message && <p>{result.message}</p>}
+        <strong>{scenario === 'idempotency' ? (result.sameOrder ? 'نجح منع تكرار الطلب' : 'تحذير: تحقق من نتيجة التكرار') : 'تم التحقق من الطلب التجريبي'}</strong>
+        <div><span>رقم الطلب الأول</span><b dir="ltr">{result.orderId || '—'}</b></div>
+        {scenario === 'idempotency' && <><div><span>رقم الطلب عند الإعادة</span><b dir="ltr">{result.secondOrderId || '—'}</b></div><div><span>نفس الطلب</span><b>{result.sameOrder ? 'نعم' : 'لا'}</b></div><div><span>المورد أكد التكرار</span><b>{result.duplicate ? 'نعم' : 'لا'}</b></div></>}
+        {scenario !== 'idempotency' && <><div><span>الحالة</span><b>{result.status || 'غير محددة'}</b></div><div><span>تم إعداد التسليم</span><b>{result.hasKey ? 'نعم' : 'لا'}</b></div>{result.failureCode && <div><span>رمز النتيجة</span><b>{result.failureCode}</b></div>}{result.message && <p>{result.message}</p>}</>}
         {result.reference && <small dir="ltr">Reference: {result.reference}</small>}
         <small>لم يتم عرض رمز المنتج أو بيانات التسليم السرية.</small>
       </div>}
@@ -110,8 +98,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
         .outcome span,.outcome small{color:#587565}
         .outcome b{overflow-wrap:anywhere}
         @media(max-width:600px){.controls{grid-template-columns:1fr}.run{width:100%}}
-      `}
-    </style>
-  </section>
-)
+      `}</style>
+    </section>
+  )
 }
