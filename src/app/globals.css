@@ -1087,3 +1087,19 @@ body{background:var(--bg);color:var(--text)}
  .notification-bell-popover{position:fixed;top:72px;right:12px;max-height:calc(100dvh - 95px)}
 }
 @media(prefers-reduced-motion:reduce){.notification-bell-popover{animation:none}.notification-bell-button{transition:none}}
+
+/* Merchant information and policy pages */
+.legal-page{max-width:900px;margin:0 auto;padding:72px 24px 56px;min-height:65vh}
+.legal-page h1{font-size:clamp(30px,5vw,46px);margin:14px 0 12px;color:var(--text)}
+.legal-intro{max-width:760px;color:#b6c4d5;font-size:16px;line-height:2}
+.legal-content{margin-top:32px;padding:30px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#14243a99,#0e1a2a)}
+.legal-content h2{margin:28px 0 8px;color:var(--gold2);font-size:18px}
+.legal-content h2:first-child{margin-top:0}
+.legal-content p,.legal-content li{color:#c4d0df;font-size:14px;line-height:2.05}
+.legal-content ul,.legal-content ol{padding-right:24px}
+.legal-content a,.legal-contact a{color:var(--gold2);text-decoration:underline;text-underline-offset:3px}
+.legal-contact{margin-top:24px;color:var(--muted);font-size:13px}
+.legal-footer-links{display:flex;flex-wrap:wrap;gap:12px 22px;margin:14px 0}
+.legal-footer-links a{color:#b7c5d6;font-size:12px}
+.legal-footer-links a:hover{color:var(--gold2)}
+@media(max-width:640px){.legal-page{padding:44px 16px}.legal-content{padding:20px 17px}.legal-footer-links{gap:12px 16px}}
