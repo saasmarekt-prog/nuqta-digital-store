@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
 import { createClient as createSessionClient } from '@/lib/supabase/server'
 
 export const runtime = 'nodejs'
