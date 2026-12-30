@@ -55,7 +55,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
         setResult(data)
         return
       }
-      await new Promise(resolve => setTimeout(resolve, scenario === 'timeout' ? 9000 : 4500))
+      await new Promise(resolve => setTimeout(resolve, scenario === 'timeout' ? 9000 : scenario === 'slow' ? 65000 : 4500))
       const checkResponse = await fetch('/api/admin/wasmou/sandbox/test', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -80,7 +80,8 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
             <option value="success">شراء ناجح</option>
             <option value="out_of_stock">نفاد المخزون</option>
             <option value="invalid_player">بيانات لاعب غير صالحة</option>
-            <option value="timeout">تأخر / انتهاء المهلة</option>
+            <option value="timeout">انتهاء المهلة</option>
+            <option value="slow">استجابة بطيئة (60 ثانية)</option>
             <option value="idempotency">منع تكرار الطلب (إرسال مرتين)</option>
             <option value="refund">استرداد الرصيد ومنع الاسترداد المكرر</option>
             <option value="concurrency">تزامن 3 طلبات مستقلة</option>
@@ -94,6 +95,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
         </label>
       </div>
       {scenario !== 'success' && scenario !== 'idempotency' && <p className="hint">يتطلب الاختبار منتجًا يقبل حقل إدخال واحدًا على الأقل. سيُرسل إلى الحقل الأول نص اختبار غير حقيقي يسبب فشلًا مقصودًا.</p>}
+      {scenario === 'slow' && <p className="hint">سيُرسل طلبًا تجريبيًا بعلامة SLOW، ثم ينتظر 65 ثانية قبل قراءة الحالة. يجب ألا يظهر مفتاح تسليم قبل اكتمال المورد. لا تُعد تشغيل الاختبار أثناء الانتظار.</p>}
       {scenario === 'concurrency' && <p className="hint">سيُرسل 3 طلبات فاشلة مستقلة بالتوازي، لكل منها مرجع فريد. ثم تُقرأ النتائج مرتين للتحقق من استقلال الطلبات وعدم تكرار الاسترداد. لا يستخدم الاختبار إعادة ضبط الرصيد.</p>}
       {scenario === 'idempotency' && <p className="hint">سيُرسل طلبان متتاليان بنفس المرجع ومفتاح Idempotency-Key. لا يُفترض إنشاء طلب ثانٍ أو خصم ثانٍ لدى المورد.</p>}
       {scenario === 'refund' && <p className="hint">سينفذ طلب فشل تجريبيًا، يقيس الرصيد قبل الشراء وبعده وبعد قراءة الطلب الفاشل، ثم يعيد قراءة الطلب للتأكد من عدم تكرار الاسترداد. يستغرق نحو 5 ثوانٍ.</p>}
