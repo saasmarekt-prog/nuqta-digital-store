@@ -14,7 +14,7 @@ type ApiResult = {
   concurrency?: number; uniqueOrderIds?: boolean; uniqueReferences?: boolean
   allFailedWithoutKeys?: boolean; allReferencesMatch?: boolean; allRepeatReadsStable?: boolean
   balanceStableAfterRepeatReads?: boolean
-  requests?: Array<{ orderId?: string; reference?: string; status?: string; hasKey?: boolean; failureCode?: string | null; price?: number | null; currency?: string }>
+  requests?: Array<{ orderId?: string | null; reference?: string; status?: string; hasKey?: boolean; failureCode?: string | null; price?: number | null; currency?: string; sandbox?: boolean; httpStatus?: number }>
   order?: { orderId?: string; status?: string; hasKey?: boolean; failureCode?: string | null; failureMessage?: string | null; reference?: string | null }
 }
 
@@ -38,6 +38,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
         body: JSON.stringify({ action, variantId: String(chosen.id), scenario }),
       })
       const data = await response.json() as ApiResult
+      if (scenario === 'concurrency' && (!response.ok || !data.ok)) { setResult(data); throw new Error(data.error || 'تعذر تنفيذ اختبار Sandbox.') }
       if (!response.ok || !data.ok || !data.orderId) throw new Error(data.error || 'تعذر تنفيذ اختبار Sandbox.')
       if (scenario === 'idempotency') {
         setResult({ ...data, status: data.sameOrder ? 'duplicate_blocked' : 'duplicate_created' })
@@ -90,7 +91,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
       {scenario === 'idempotency' && <p className="hint">سيُرسل طلبان متتاليان بنفس المرجع ومفتاح Idempotency-Key. لا يُفترض إنشاء طلب ثانٍ أو خصم ثانٍ لدى المورد.</p>}
       {scenario === 'refund' && <p className="hint">سينفذ طلب فشل تجريبيًا، يقيس الرصيد قبل الشراء وبعده وبعد قراءة الطلب الفاشل، ثم يعيد قراءة الطلب للتأكد من عدم تكرار الاسترداد. يستغرق نحو 5 ثوانٍ.</p>}
       <button type="button" className="run" onClick={runTest} disabled={busy || eligible.length === 0}>{busy ? 'جارٍ تنفيذ الاختبار والتحقق…' : scenario === 'idempotency' ? 'اختبار منع التكرار' : scenario === 'refund' ? 'اختبار الاسترداد' : scenario === 'concurrency' ? 'اختبار تزامن 3 طلبات' : 'تنفيذ اختبار Sandbox'}</button>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}{result?.error && scenario === 'concurrency' && <div className="outcome diagnostic"><strong>تفاصيل تشخيص الطلبات</strong>{result.requests?.map((item, index) => <div key={item.orderId || index}><span>طلب {index + 1} · HTTP {item.httpStatus ?? '—'} · Sandbox {item.sandbox ? 'مؤكد' : 'غير مؤكد'}</span><b dir="ltr">{item.orderId || 'لم يُنشأ رقم طلب'}</b></div>)}</div>}
       {result && <div className="outcome">
         <strong>{scenario === 'idempotency' ? (result.sameOrder ? 'نجح منع تكرار الطلب' : 'تحذير: تحقق من نتيجة التكرار') : scenario === 'refund' ? 'نتيجة اختبار الاسترداد' : scenario === 'concurrency' ? 'نتيجة اختبار التزامن' : 'تم التحقق من الطلب التجريبي'}</strong>
         <div><span>رقم الطلب</span><b dir="ltr">{result.orderId || '—'}</b></div>
@@ -107,7 +108,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
           <div><span>الرصيد بعد الاستردادات</span><b>{result.balanceAfterRefunds ?? '—'} USD</b></div>
           <div><span>الرصيد بعد إعادة القراءة</span><b>{result.balanceAfterRepeatReads ?? '—'} USD</b></div>
           <div><span>صافي تغير الرصيد</span><b>{result.refundDelta ?? '—'} USD</b></div>
-          {result.requests?.map((item, index) => <div key={item.orderId || index}><span>طلب {index + 1}: {item.failureCode || item.status || '—'}</span><b dir="ltr">{item.orderId || '—'}</b></div>)}
+          {result.requests?.map((item, index) => <div key={item.orderId || index}><span>طلب {index + 1}: HTTP {item.httpStatus ?? '—'} · Sandbox {item.sandbox ? 'مؤكد' : 'غير مؤكد'}</span><b dir="ltr">{item.orderId || 'لم يُنشأ رقم طلب'}</b></div>)}
         </>}
         {scenario === 'refund' && <>
           <div><span>حالة الطلب</span><b>{result.orderStatus || '—'}</b></div>
