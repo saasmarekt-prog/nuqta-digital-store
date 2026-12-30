@@ -10,6 +10,10 @@ type ApiResult = {
   orderId?: string
   reference?: string
   duplicate?: boolean
+  status?: string
+  hasKey?: boolean
+  failureCode?: string | null
+  message?: string | null
   order?: { orderId?: string; status?: string; hasKey?: boolean; failureCode?: string | null; failureMessage?: string | null; reference?: string | null }
 }
 
@@ -106,7 +110,8 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
         .outcome span,.outcome small{color:#587565}
         .outcome b{overflow-wrap:anywhere}
         @media(max-width:600px){.controls{grid-template-columns:1fr}.run{width:100%}}
-      `}</style>
-    </section>
-  )
+      `}
+    </style>
+  </section>
+)
 }
