@@ -11,6 +11,10 @@ type ApiResult = {
   balanceAfterRepeatRead?: number; refundDelta?: number; refundRestored?: boolean
   repeatReadNoExtraRefund?: boolean; orderStatus?: string; secondReadStatus?: string
   price?: number | null; currency?: string
+  concurrency?: number; uniqueOrderIds?: boolean; uniqueReferences?: boolean
+  allFailedWithoutKeys?: boolean; allReferencesMatch?: boolean; allRepeatReadsStable?: boolean
+  balanceStableAfterRepeatReads?: boolean; refundDelta?: number
+  requests?: Array<{ orderId?: string; reference?: string; status?: string; hasKey?: boolean; failureCode?: string | null; price?: number | null; currency?: string }>
   order?: { orderId?: string; status?: string; hasKey?: boolean; failureCode?: string | null; failureMessage?: string | null; reference?: string | null }
 }
 
@@ -20,14 +24,14 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<ApiResult | null>(null)
   const [error, setError] = useState('')
-  const eligible = useMemo(() => variants.filter(v => scenario === 'success' || scenario === 'idempotency' ? true : v.requiresInput), [variants, scenario])
+  const eligible = useMemo(() => variants.filter(v => scenario === 'success' || scenario === 'idempotency' || scenario === 'concurrency' ? true : v.requiresInput), [variants, scenario])
 
   async function runTest() {
     const chosen = eligible.find(v => String(v.id) === variantId) ?? eligible[0]
     if (!chosen) { setError('لا توجد متغيرات صالحة للاختبار.'); return }
     setBusy(true); setError(''); setResult(null)
     try {
-      const action = scenario === 'idempotency' ? 'idempotency' : scenario === 'refund' ? 'refund' : 'purchase'
+      const action = scenario === 'idempotency' ? 'idempotency' : scenario === 'refund' ? 'refund' : scenario === 'concurrency' ? 'concurrency' : 'purchase'
       const response = await fetch('/api/admin/wasmou/sandbox/test', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -71,6 +75,7 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
             <option value="timeout">تأخر / انتهاء المهلة</option>
             <option value="idempotency">منع تكرار الطلب (إرسال مرتين)</option>
             <option value="refund">استرداد الرصيد ومنع الاسترداد المكرر</option>
+            <option value="concurrency">تزامن 3 طلبات مستقلة</option>
           </select>
         </label>
         <label>المتغير
@@ -81,14 +86,29 @@ export default function WasmouSandboxTestPanel({ variants }: { variants: Variant
         </label>
       </div>
       {scenario !== 'success' && scenario !== 'idempotency' && <p className="hint">يتطلب الاختبار منتجًا يقبل حقل إدخال واحدًا على الأقل. سيُرسل إلى الحقل الأول نص اختبار غير حقيقي يسبب فشلًا مقصودًا.</p>}
+      {scenario === 'concurrency' && <p className="hint">سيُرسل 3 طلبات فاشلة مستقلة بالتوازي، لكل منها مرجع فريد. ثم تُقرأ النتائج مرتين للتحقق من استقلال الطلبات وعدم تكرار الاسترداد. لا يستخدم الاختبار إعادة ضبط الرصيد.</p>}
       {scenario === 'idempotency' && <p className="hint">سيُرسل طلبان متتاليان بنفس المرجع ومفتاح Idempotency-Key. لا يُفترض إنشاء طلب ثانٍ أو خصم ثانٍ لدى المورد.</p>}
       {scenario === 'refund' && <p className="hint">سينفذ طلب فشل تجريبيًا، يقيس الرصيد قبل الشراء وبعده وبعد قراءة الطلب الفاشل، ثم يعيد قراءة الطلب للتأكد من عدم تكرار الاسترداد. يستغرق نحو 5 ثوانٍ.</p>}
-      <button type="button" className="run" onClick={runTest} disabled={busy || eligible.length === 0}>{busy ? 'جارٍ تنفيذ الاختبار والتحقق…' : scenario === 'idempotency' ? 'اختبار منع التكرار' : scenario === 'refund' ? 'اختبار الاسترداد' : 'تنفيذ اختبار Sandbox'}</button>
+      <button type="button" className="run" onClick={runTest} disabled={busy || eligible.length === 0}>{busy ? 'جارٍ تنفيذ الاختبار والتحقق…' : scenario === 'idempotency' ? 'اختبار منع التكرار' : scenario === 'refund' ? 'اختبار الاسترداد' : scenario === 'concurrency' ? 'اختبار تزامن 3 طلبات' : 'تنفيذ اختبار Sandbox'}</button>
       {error && <p className="error" role="alert">{error}</p>}
       {result && <div className="outcome">
-        <strong>{scenario === 'idempotency' ? (result.sameOrder ? 'نجح منع تكرار الطلب' : 'تحذير: تحقق من نتيجة التكرار') : scenario === 'refund' ? 'نتيجة اختبار الاسترداد' : 'تم التحقق من الطلب التجريبي'}</strong>
+        <strong>{scenario === 'idempotency' ? (result.sameOrder ? 'نجح منع تكرار الطلب' : 'تحذير: تحقق من نتيجة التكرار') : scenario === 'refund' ? 'نتيجة اختبار الاسترداد' : scenario === 'concurrency' ? 'نتيجة اختبار التزامن' : 'تم التحقق من الطلب التجريبي'}</strong>
         <div><span>رقم الطلب</span><b dir="ltr">{result.orderId || '—'}</b></div>
         {scenario === 'idempotency' && <><div><span>رقم الطلب عند الإعادة</span><b dir="ltr">{result.secondOrderId || '—'}</b></div><div><span>نفس الطلب</span><b>{result.sameOrder ? 'نعم' : 'لا'}</b></div><div><span>المورد أكد التكرار</span><b>{result.duplicate ? 'نعم' : 'لا'}</b></div></>}
+        {scenario === 'concurrency' && <>
+          <div><span>عدد الطلبات المتوازية</span><b>{result.concurrency ?? '—'}</b></div>
+          <div><span>أرقام طلبات فريدة</span><b>{result.uniqueOrderIds ? 'مؤكد' : 'لم يتأكد'}</b></div>
+          <div><span>مراجع فريدة</span><b>{result.uniqueReferences ? 'مؤكد' : 'لم يتأكد'}</b></div>
+          <div><span>كلها فشلت دون مفاتيح تسليم</span><b>{result.allFailedWithoutKeys ? 'مؤكد' : 'لم يتأكد'}</b></div>
+          <div><span>تطابق المراجع</span><b>{result.allReferencesMatch ? 'مؤكد' : 'لم يتأكد'}</b></div>
+          <div><span>ثبات نتائج إعادة القراءة</span><b>{result.allRepeatReadsStable ? 'مؤكد' : 'لم يتأكد'}</b></div>
+          <div><span>ثبات الرصيد بعد إعادة القراءة</span><b>{result.balanceStableAfterRepeatReads ? 'مؤكد' : 'لم يتأكد'}</b></div>
+          <div><span>الرصيد قبل الاختبار</span><b>{result.balanceBefore ?? '—'} USD</b></div>
+          <div><span>الرصيد بعد الاستردادات</span><b>{result.balanceAfterRefunds ?? '—'} USD</b></div>
+          <div><span>الرصيد بعد إعادة القراءة</span><b>{result.balanceAfterRepeatReads ?? '—'} USD</b></div>
+          <div><span>صافي تغير الرصيد</span><b>{result.refundDelta ?? '—'} USD</b></div>
+          {result.requests?.map((item, index) => <div key={item.orderId || index}><span>طلب {index + 1}: {item.failureCode || item.status || '—'}</span><b dir="ltr">{item.orderId || '—'}</b></div>)}
+        </>}
         {scenario === 'refund' && <>
           <div><span>حالة الطلب</span><b>{result.orderStatus || '—'}</b></div>
           <div><span>رمز الفشل</span><b>{result.failureCode || '—'}</b></div>
