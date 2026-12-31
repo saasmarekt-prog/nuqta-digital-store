@@ -1115,3 +1115,59 @@ body{background:var(--bg);color:var(--text)}
 .nuqta-denomination-meta b{color:#30230e}
 .nuqta-card-category.active{background:linear-gradient(120deg,#f5dfaa,#c79a43);border-color:#bd9140;color:#30230e}
 .nuqta-home-mini-card{border-color:#d9b86b;color:#30230e}
+
+
+/* NUQTA authenticated and auth-flow visual consistency */
+.customer-header{
+  background:rgba(255,255,255,.94);
+  border-bottom:1px solid #dce6f3;
+  box-shadow:0 8px 28px rgba(24,55,96,.06);
+}
+.customer-header .brand{color:#17263b}
+.customer-tab{color:#52647c!important}
+.customer-tab:hover{color:#1769c2!important;background:#edf5ff;border-color:#d6e7fb}
+.customer-tab.active{color:#145db0!important;background:linear-gradient(110deg,#eaf3ff,#dcecff);border-color:#bfd8f5}
+.customer-signup{background:linear-gradient(120deg,#8fc5ff,#398cf4);box-shadow:0 7px 18px rgba(39,134,242,.14)}
+.customer-admin-link{color:#1769c2!important}
+@media(max-width:760px){
+ .customer-mobile-tabs{background:rgba(255,255,255,.97);border-top:1px solid #dce6f3;box-shadow:0 -10px 30px rgba(24,55,96,.08)}
+ .customer-mobile-tab{color:#60738c!important}
+ .customer-mobile-tab.active{color:#145db0!important;background:#eaf3ff}
+}
+.account-welcome h1{color:#17263b}
+.account-welcome p{color:#66758a}
+.account-email{border-color:#dce6f3;background:#fff;color:#52647c}
+.account-tabs{border-color:#dce6f3;background:#fff;box-shadow:0 8px 24px rgba(24,55,96,.04)}
+.account-tab{color:#52647c!important}
+.account-tab>span{color:#398cf4}
+.account-tab:hover{background:#f0f6ff;color:#145db0!important}
+.account-tab.active{color:#145db0!important;background:linear-gradient(110deg,#eaf3ff,#dcecff);border-color:#bfd8f5}
+.account-summary-card{border-color:#dce6f3;background:linear-gradient(145deg,#fff,#f1f6fd);box-shadow:0 12px 30px rgba(24,55,96,.07)}
+.account-summary-card>span{background:#eaf3ff;color:#2478d0}
+.account-summary-card>small{color:#66758a}
+.account-summary-card>strong{color:#17263b}
+.account-summary-card>i{color:#1769c2}
+.account-quick-panel{background:#fff;border-color:#dce6f3}
+.account-quick-panel p{color:#66758a}
+.account-quick-links a{border-color:#d6e5f6;color:#1769c2!important;background:#f4f8fe}
+.account-quick-links a:hover{border-color:#9fc6f2;background:#eaf3ff}
+.account-profile-list>div{border-color:#dce6f3;background:#f7faff}
+.account-profile-list small{color:#66758a}
+.account-profile-list strong{color:#17263b}
+.referral-code-display{border-color:#bfd8f5;background:#f2f7ff}
+.referral-code-display small{color:#66758a}
+.referral-code-display strong,.account-points-total{color:#1769c2}
+.auth-wrap{background:radial-gradient(ellipse at 50% 12%,rgba(57,140,244,.14),transparent 52%),linear-gradient(180deg,#f5f8fd,#edf3fb)}
+.auth-card{background:rgba(255,255,255,.97);border-color:#dce6f3;box-shadow:0 24px 70px rgba(26,61,105,.12)}
+.auth-card .brand{color:#17263b}
+.auth-card h1{color:#17263b}
+.auth-card p{color:#66758a}
+.auth-card label{color:#52647c}
+.auth-card input{background:#f7faff;border-color:#dce6f3;color:#17263b}
+.auth-card input:focus{border-color:#398cf4;box-shadow:0 0 0 3px rgba(57,140,244,.12)}
+.auth-card small{color:#66758a}
+.auth-card small a,.auth-forgot a{color:#1769c2}
+.auth-divider{color:#8392a6}
+.auth-divider:before,.auth-divider:after{background:#dce6f3}
+.auth-card .google-btn{background:#fff;border-color:#dce6f3;color:#25364d}
+.auth-card .google-btn:hover{background:#f4f8fe;border-color:#bfd8f5}
