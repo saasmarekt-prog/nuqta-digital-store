@@ -1,0 +1,68 @@
+/* NUQTA premium interaction layer — additive, no component behavior changes. */
+:root {
+  --nuqta-ease: cubic-bezier(.22, 1, .36, 1);
+  --nuqta-glow: 0 18px 54px rgba(40, 112, 224, .13);
+}
+html { scroll-behavior: smooth; }
+::selection { background: rgba(75, 140, 255, .28); color: #f5f9ff; }
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--blue2, #a9ceff);
+  outline-offset: 4px;
+}
+.store-page {
+  background-image:
+    radial-gradient(ellipse at 78% 4%, rgba(67, 125, 220, .13), transparent 36%),
+    radial-gradient(ellipse at 8% 48%, rgba(45, 91, 164, .08), transparent 34%),
+    linear-gradient(180deg, rgba(8, 17, 31, .98), rgba(7, 15, 27, 1));
+}
+.store-nav, .topbar {
+  background: rgba(9, 20, 36, .78);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.brand-mark {
+  position: relative;
+  isolation: isolate;
+  transition: transform .45s var(--nuqta-ease), box-shadow .45s var(--nuqta-ease);
+}
+.brand:hover .brand-mark { transform: translateY(-2px) rotate(-5deg); box-shadow: 0 12px 30px rgba(75, 140, 255, .28); }
+.primary-btn, .nav-cta, .wallet-entry-button, .nuqta-home-promo-link, .text-link {
+  transition: transform .32s var(--nuqta-ease), box-shadow .32s var(--nuqta-ease), border-color .32s ease, background-color .32s ease, filter .32s ease;
+}
+.primary-btn:hover, .wallet-entry-button:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(75, 140, 255, .2); }
+.primary-btn:active, .nav-cta:active, .wallet-entry-button:active { transform: translateY(0) scale(.985); }
+.hero { isolation: isolate; }
+.hero h1 { text-wrap: balance; }
+.hero h1 em { text-shadow: 0 0 38px rgba(169, 206, 255, .12); }
+.hero-orbit { animation: nuqta-orbit 28s linear infinite; pointer-events: none; }
+.hero-orbit:after { animation: nuqta-orbit 42s linear infinite reverse; }
+.product-tile, .stat-card, .panel, .nuqta-how-grid article, .wallet-entry-card, .nuqta-home-promo {
+  transition: transform .38s var(--nuqta-ease), border-color .38s ease, box-shadow .38s ease, background-color .38s ease;
+}
+.product-tile:hover, .stat-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(112, 166, 255, .48);
+  box-shadow: var(--nuqta-glow);
+}
+.product-symbol, .nuqta-how-grid article > i {
+  transition: transform .38s var(--nuqta-ease), background .38s ease, box-shadow .38s ease;
+}
+.product-tile:hover .product-symbol { transform: translateY(-2px) rotate(-7deg); box-shadow: 0 8px 24px rgba(75, 140, 255, .13); }
+.category-chip { transition: color .25s ease, border-color .25s ease, background .25s ease, transform .25s var(--nuqta-ease); }
+.category-chip:hover { color: var(--blue2); border-color: rgba(112, 166, 255, .48); background: rgba(75, 140, 255, .08); transform: translateY(-2px); }
+.nu qta-home-promo, .nuqta-home-promo { overflow: hidden; }
+.nu qta-home-promo-art, .nuqta-home-promo-art { isolation: isolate; }
+.nu qta-home-mini-card, .nuqta-home-mini-card { transition: transform .5s var(--nuqta-ease), box-shadow .5s ease; }
+.nu qta-home-promo:hover .nuqta-home-mini-card, .nuqta-home-promo:hover .nuqta-home-mini-card { transform: translateY(-5px) rotate(-2deg); box-shadow: 0 24px 70px rgba(0,0,0,.28); }
+.empty-state { background: linear-gradient(145deg, rgba(20, 36, 58, .42), rgba(9, 20, 35, .22)); }
+.auth-card { animation: nuqta-enter .65s var(--nuqta-ease) both; box-shadow: 0 28px 90px rgba(0, 0, 0, .28), 0 0 0 1px rgba(112, 166, 255, .035); }
+.auth-card input, .form-grid input, .form-grid select { transition: border-color .25s ease, box-shadow .25s ease, background .25s ease; }
+.auth-card input:focus, .form-grid input:focus, .form-grid select:focus { box-shadow: 0 0 0 4px rgba(75, 140, 255, .09); }
+.nav-link { transition: color .25s ease, background .25s ease, transform .25s var(--nuqta-ease); }
+.nav-link:hover { transform: translateX(-2px); }
+.table-scroll { scrollbar-width: thin; scrollbar-color: rgba(112, 166, 255, .3) transparent; }
+@keyframes nuqta-enter { from { opacity: 0; transform: translateY(12px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes nuqta-orbit { to { transform: rotate(348deg); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
