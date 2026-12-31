@@ -7,10 +7,17 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/security-audit.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/security-audit.yml'
   workflow_dispatch:
 
+# Read-only audit: never mutate the repository or push generated lockfiles.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: nuqta-dependency-audit-${{ github.ref }}
@@ -18,31 +25,18 @@ concurrency:
 
 jobs:
   audit:
-    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-
-      - name: Generate deterministic npm lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-
-      - name: Commit lockfile
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if ! git diff --cached --quiet -- package-lock.json; then
-            git commit -m "Add deterministic npm dependency lockfile"
-            git push
-          fi
+          cache: npm
 
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --no-fund
@@ -55,7 +49,22 @@ jobs:
           npm audit --json > npm-audit.json
           status=$?
           echo "status=$status" >> "$GITHUB_OUTPUT"
-          node -e "const r=require('./npm-audit.json'); console.log(JSON.stringify(r.metadata?.vulnerabilities ?? {}, null, 2))"
+          node <<'NODE'
+          const report = require('./npm-audit.json');
+          console.log('Vulnerability totals:', JSON.stringify(report.metadata?.vulnerabilities ?? {}));
+          for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+            console.log(JSON.stringify({
+              package: name,
+              severity: item.severity,
+              direct: item.isDirect,
+              range: item.range,
+              via: (item.via ?? []).map(v => typeof v === 'string' ? v : {
+                title: v.title, url: v.url, range: v.range
+              }),
+              fixAvailable: item.fixAvailable
+            }));
+          }
+          NODE
           exit 0
 
       - name: Upload audit report
