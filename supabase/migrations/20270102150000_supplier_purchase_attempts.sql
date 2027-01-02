@@ -18,6 +18,12 @@ create unique index if not exists supplier_products_provider_variant_uidx
 create unique index if not exists supplier_products_id_variant_uidx
   on public.supplier_products(id, variant_id);
 
+-- PostgreSQL requires an exact unique key for the composite order-item FK below.
+-- The primary key on id already guarantees uniqueness; this matching index makes
+-- the referenced (id, order_id, variant_id) tuple eligible as an FK target.
+create unique index if not exists order_items_id_order_variant_uidx
+  on public.order_items(id, order_id, variant_id);
+
 create table if not exists app_private.supplier_purchase_attempts (
   id uuid primary key default gen_random_uuid(),
   order_id uuid not null references public.orders(id) on delete restrict,
