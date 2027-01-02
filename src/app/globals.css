@@ -886,7 +886,7 @@ body{background:var(--bg);color:var(--text)}
   .customer-desktop-tabs .customer-tab{min-height:38px;padding:0 10px;font-size:11px}
   .customer-desktop-tabs .customer-tab>span{display:none}
   .customer-desktop-tabs .customer-signup{min-height:38px;padding:0 11px;font-size:11px}
-  .customer-admin-link{display:none}
+  .customer-admin-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 9px;border:1px solid rgba(211,178,105,.42);border-radius:9px;color:#f1d79c!important;font-size:10px;font-weight:800;white-space:nowrap;flex:0 0 auto}
   .customer-mobile-tabs{
     position:fixed;inset:auto 0 0;z-index:100;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
     gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));
