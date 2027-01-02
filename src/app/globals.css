@@ -3,7 +3,7 @@
 @media(max-width:950px){.sidebar{width:210px}.admin-content{padding:26px 22px}.product-grid{grid-template-columns:repeat(2,1fr)}.hero-orbit{left:-3%;opacity:.6}.compact-form{grid-template-columns:repeat(2,1fr)}}@media(max-width:680px){.admin-frame{display:block}.sidebar{width:100%;padding:12px 14px;border-left:0;border-bottom:1px solid var(--line)}.sidebar .brand{padding:0 3px 12px}.sidebar nav{display:flex;overflow:auto;gap:4px}.nav-link{white-space:nowrap;padding:9px 10px;font-size:11px}.nav-link svg{width:15px}.side-label,.side-bottom{display:none}.topbar{height:58px;padding:0 17px}.admin-content{padding:23px 14px 45px}.page-heading h1{font-size:25px}.stats-grid{grid-template-columns:repeat(2,1fr);gap:9px}.stat-card{padding:15px}.stat-card strong{font-size:28px}.panel-grid{grid-template-columns:1fr}.panel{padding:16px}.form-grid,.compact-form{grid-template-columns:1fr}.form-actions{grid-column:1}.store-nav{height:68px;padding:0 16px}.store-nav>div{gap:12px;font-size:11px}.hero{padding:75px 20px 55px;min-height:410px}.hero h1{font-size:41px}.hero-orbit{width:180px;height:180px;top:180px;left:-65px;font-size:140px}.store-section{padding:35px 16px 60px}.section-head{align-items:start;gap:10px;flex-direction:column}.product-grid{grid-template-columns:1fr}.category-row{gap:7px}.category-chip{font-size:10px}}
 .signout-link{display:flex;align-items:center;gap:8px;margin-top:12px;padding:0;border:0;background:none;color:#aab8c9;font:inherit;font-size:11px;cursor:pointer}.signout-link:hover{color:var(--red)}
 
-.auth-forgot{display:flex;justify-content:flex-start;margin-top:-8px}.auth-forgot a{font-size:11px;color:var(--blue2)}.auth-divider{display:flex;align-items:center;gap:12px;color:#71849b;font-size:11px}.auth-divider:before,.auth-divider:after{content:'';height:1px;flex:1;background:var(--line)}.google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:11px 15px;border:1px solid #0d1b31fff24;border-radius:12px;background:#0d1b31;color:#202938;font-weight:600;cursor:pointer}.google-btn:disabled{opacity:.55;cursor:wait}.google-g{font-family:Arial,sans-serif;font-size:19px;font-weight:700;color:#4285f4}.auth-card .google-btn{font-size:12px}
+.auth-forgot{display:flex;justify-content:flex-start;margin-top:-8px}.auth-forgot a{font-size:11px;color:var(--blue2)}.auth-divider{display:flex;align-items:center;gap:12px;color:#71849b;font-size:11px}.auth-divider:before,.auth-divider:after{content:'';height:1px;flex:1;background:var(--line)}.google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:11px 15px;border:1px solid #0d1b31fff24;border-radius:12px;background:#0d1b31;color:var(--text);font-weight:600;cursor:pointer}.google-btn:disabled{opacity:.55;cursor:wait}.google-g{font-family:Arial,sans-serif;font-size:19px;font-weight:700;color:#4285f4}.auth-card .google-btn{font-size:12px}
 
 .catalog-price{font-size:22px;font-weight:800;color:var(--blue2);margin:13px 0 5px;letter-spacing:.2px}.product-tile p{color:var(--muted);font-size:12px;margin:8px 0}.product-tile small{color:var(--blue2)}
 
@@ -1171,3 +1171,43 @@ body{background:var(--bg);color:var(--text)}
 .auth-divider:before,.auth-divider:after{background:#dce6f3}
 .auth-card .google-btn{background:#fff;border-color:#dce6f3;color:#25364d}
 .auth-card .google-btn:hover{background:#f4f8fe;border-color:#bfd8f5}
+
+
+/* NUQTA champagne-gold chrome refinement — preview only */
+.customer-header{
+  background:linear-gradient(135deg,rgba(10,22,39,.98),rgba(17,31,51,.98));
+  border-bottom:1px solid rgba(211,178,105,.34);
+  box-shadow:0 8px 28px rgba(0,0,0,.18);
+}
+.customer-header .brand{color:#f3ead7}
+.customer-tab{color:#c4cfdd!important}
+.customer-tab:hover{color:#f0d69a!important;background:rgba(190,151,72,.10);border-color:rgba(211,178,105,.28)}
+.customer-tab.active{color:#f1d79c!important;background:linear-gradient(110deg,rgba(190,151,72,.20),rgba(190,151,72,.08));border-color:rgba(211,178,105,.42)}
+.customer-signup{background:linear-gradient(120deg,#f0d99f,#b88a35);color:#241b0b;box-shadow:0 7px 18px rgba(184,138,53,.18)}
+.customer-admin-link{color:#e2c47f!important}
+.store-footer{background:linear-gradient(180deg,#101d30,#091321);border-top:1px solid rgba(211,178,105,.28);color:#aab8c9}
+.store-footer .brand{color:#f3ead7}
+@media(max-width:760px){
+ .customer-mobile-tabs{background:rgba(10,22,39,.98);border-top:1px solid rgba(211,178,105,.34);box-shadow:0 -10px 30px rgba(0,0,0,.22)}
+ .customer-mobile-tab{color:#b9c5d4!important}
+ .customer-mobile-tab.active{color:#f1d79c!important;background:rgba(190,151,72,.15)}
+}
+
+
+/* Magic UI-inspired premium shimmer and React Bits-inspired spotlight — no extra runtime dependency */
+.nuqta-shimmer-btn{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#f1dca7 0%,#c99d4d 42%,#f5e7c4 68%,#b88a35 100%);color:#241b0b;box-shadow:0 9px 26px rgba(184,138,53,.2)}
+.nuqta-shimmer-btn:after{content:'';position:absolute;inset:-120% auto -120% -45%;width:32%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.62),transparent);animation:nuqta-shimmer 4.8s ease-in-out infinite;pointer-events:none}
+.nuqta-shimmer-btn:hover{filter:brightness(1.05);box-shadow:0 12px 30px rgba(184,138,53,.28)}
+.product-tile{position:relative;isolation:isolate;overflow:hidden}
+.product-tile:before{content:'';position:absolute;z-index:-1;inset:0;opacity:0;background:radial-gradient(circle at var(--spot-x,50%) var(--spot-y,0%),rgba(220,185,111,.14),transparent 58%);transition:opacity .25s}
+.product-tile:hover:before{opacity:1}
+@keyframes nuqta-shimmer{0%,62%{left:-45%}100%{left:125%}}
+@media(prefers-reduced-motion:reduce){.nuqta-shimmer-btn:after{animation:none;display:none}.product-tile:before{transition:none}}
+
+
+/* Lightweight storefront and dashboard motion without a runtime dependency. */
+.nuqta-reveal,.nuqta-stat-reveal{animation:nuqta-enter .48s cubic-bezier(.22,1,.36,1) both}
+.nuqta-reveal{--nuqta-reveal-y:16px}
+.nuqta-stat-reveal{--nuqta-reveal-y:12px}
+@keyframes nuqta-enter{from{opacity:0;transform:translate3d(0,var(--nuqta-reveal-y),0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(prefers-reduced-motion:reduce){.nuqta-reveal,.nuqta-stat-reveal{animation:none!important;opacity:1!important;transform:none!important;scroll-behavior:auto!important}}
