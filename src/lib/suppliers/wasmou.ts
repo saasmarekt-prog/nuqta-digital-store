@@ -110,8 +110,8 @@ export async function retrieveWasmouOrder(orderId: string): Promise<WasmouOrder>
   return {
     orderId: typeof data.order_id === 'string' ? data.order_id : orderId,
     status,
-    hasKey: data.has_key === true && key !== null,
-    key,
+    hasKey: (status === 'completed' || status === 'delivered') && data.has_key === true && key !== null,
+    key: (status === 'completed' || status === 'delivered') && data.has_key === true ? key : null,
     price: typeof data.price === 'number' && Number.isFinite(data.price)
       ? data.price
       : typeof data.price === 'string' && Number.isFinite(Number(data.price)) ? Number(data.price) : null,
