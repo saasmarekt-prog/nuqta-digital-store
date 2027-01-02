@@ -29,6 +29,14 @@ export default function LoginPage() {
       setBusy(false)
       return
     }
+
+    // Admin access is determined only by the database authorization function.
+    const { data: isAdmin, error: roleError } = await supabase.rpc('current_user_is_admin')
+    if (!roleError && isAdmin === true) {
+      window.location.replace('/admin')
+      return
+    }
+
     const referralCode = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase()
     if (referralCode && /^[A-F0-9]{12}$/.test(referralCode)) {
       const { error: referralError } = await supabase.rpc('claim_referral_code', { p_code: referralCode })
