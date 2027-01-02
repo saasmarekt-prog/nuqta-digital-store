@@ -1203,3 +1203,11 @@ body{background:var(--bg);color:var(--text)}
 .product-tile:hover:before{opacity:1}
 @keyframes nuqta-shimmer{0%,62%{left:-45%}100%{left:125%}}
 @media(prefers-reduced-motion:reduce){.nuqta-shimmer-btn:after{animation:none;display:none}.product-tile:before{transition:none}}
+
+
+/* Lightweight storefront and dashboard motion without a runtime dependency. */
+.nuqta-reveal,.nuqta-stat-reveal{animation:nuqta-enter .48s cubic-bezier(.22,1,.36,1) both}
+.nuqta-reveal{--nuqta-reveal-y:16px}
+.nuqta-stat-reveal{--nuqta-reveal-y:12px}
+@keyframes nuqta-enter{from{opacity:0;transform:translate3d(0,var(--nuqta-reveal-y),0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(prefers-reduced-motion:reduce){.nuqta-reveal,.nuqta-stat-reveal{animation:none!important;opacity:1!important;transform:none!important;scroll-behavior:auto!important}}
