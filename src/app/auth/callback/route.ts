@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
 function safeNext(value: string | null) {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return '/account'
+  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\\\')) return '/account'
   return value
 }
 
@@ -24,6 +24,13 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
+      // Never infer admin privileges from email or user metadata.
+      // The database function checks the active admin_members record.
+      const { data: isAdmin, error: roleError } = await supabase.rpc('current_user_is_admin')
+      if (!roleError && isAdmin === true) {
+        return NextResponse.redirect(new URL('/admin', origin))
+      }
+
       if (/^[A-F0-9]{12}$/.test(referralCode)) {
         const { data: { user } } = await supabase.auth.getUser()
         if (user) {
