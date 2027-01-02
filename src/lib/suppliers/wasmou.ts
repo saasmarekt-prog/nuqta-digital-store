@@ -32,7 +32,7 @@ function configuredTarget() {
 
 async function request(path: string, init: RequestInit = {}): Promise<ApiResult> {
   const target = configuredTarget()
-  const response = await fetch(\`\${target.base}\${path}\`, {
+  const response = await fetch(`\${target.base}\${path}`, {
     ...init,
     headers: {
       'X-Api-Key': target.key,
@@ -72,7 +72,7 @@ export async function purchaseWasmouVariant(input: {
     quantity: input.quantity,
     reference: input.reference,
   }
-  const result = await request(\`/products/purchase/\${input.variantId}\`, {
+  const result = await request(`/products/purchase/\${input.variantId}`, {
     method: 'POST',
     headers: { 'Idempotency-Key': input.reference },
     body: JSON.stringify(body),
@@ -96,7 +96,7 @@ export async function purchaseWasmouVariant(input: {
 /** Returns the key only to trusted server callers. Never serialize this object to a browser. */
 export async function retrieveWasmouOrder(orderId: string): Promise<WasmouOrder> {
   if (!/^[A-Za-z0-9_-]{5,100}$/.test(orderId)) throw new Error('invalid_wasmou_order_id')
-  const result = await request(\`/products/order/\${encodeURIComponent(orderId)}\`)
+  const result = await request(`/products/order/\${encodeURIComponent(orderId)}`)
   if (!result.response.ok || !isRecord(result.payload) || result.payload.status !== 'success' ||
       !isRecord(result.payload.data)) {
     throw new Error('wasmou_order_retrieval_failed')
