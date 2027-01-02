@@ -15,11 +15,15 @@ create unique index if not exists supplier_products_provider_variant_uidx
   on public.supplier_products(provider, provider_variant_id)
   where provider is not null and provider_variant_id is not null;
 
+create unique index if not exists supplier_products_id_variant_uidx
+  on public.supplier_products(id, variant_id);
+
 create table if not exists app_private.supplier_purchase_attempts (
   id uuid primary key default gen_random_uuid(),
   order_id uuid not null references public.orders(id) on delete restrict,
   order_item_id uuid not null references public.order_items(id) on delete restrict,
-  supplier_product_id uuid not null references public.supplier_products(id) on delete restrict,
+  supplier_product_id uuid not null,
+  variant_id uuid not null,
   provider text not null check (provider in ('wasmou')),
   idempotency_reference text not null unique,
   supplier_order_ids text[] not null default '{}',
@@ -36,6 +40,12 @@ create table if not exists app_private.supplier_purchase_attempts (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint supplier_purchase_attempts_order_item_unique unique (order_item_id),
+  constraint supplier_purchase_attempts_order_item_fk
+    foreign key (order_item_id, order_id, variant_id)
+    references public.order_items(id, order_id, variant_id) on delete restrict,
+  constraint supplier_purchase_attempts_supplier_variant_fk
+    foreign key (supplier_product_id, variant_id)
+    references public.supplier_products(id, variant_id) on delete restrict,
   constraint supplier_purchase_attempts_encryption_pair check (
     (response_ciphertext is null and response_nonce is null and encryption_key_version is null)
     or
