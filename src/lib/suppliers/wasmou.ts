@@ -63,7 +63,153 @@ export async function purchaseWasmouVariant(input: {
 }) {
   if (!/^\\d{1,20}$/.test(input.variantId) ||
       !Number.isInteger(input.quantity) || input.quantity < 1 || input.quantity > 5 ||
-      !/^[A-Za-z0-9_-]{12,100}$/.test(input.reference)) {
+      !new RegExp('^[A-Za-z0-9_-]{12,100}) {
+    throw new Error('invalid_wasmou_purchase_request')
+  }
+  const body: Record<string, unknown> = {
+    ...(input.fields ?? {}),
+    quantity: input.quantity,
+    reference: input.reference,
+  }
+  const result = await request(`/products/purchase/${input.variantId}`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': input.reference },
+    body: JSON.stringify(body),
+  })
+  if (!result.response.ok || !isRecord(result.payload) || result.payload.status !== 'success' ||
+      !isRecord(result.payload.data)) {
+    throw new Error('wasmou_purchase_rejected')
+  }
+  const ids = result.payload.data.order_ids
+  if (!Array.isArray(ids) || ids.length !== input.quantity ||
+      !ids.every(id => typeof id === 'string' && id.length > 0 && id.length <= 100)) {
+    throw new Error('wasmou_purchase_response_invalid')
+  }
+  return {
+    orderIds: ids as string[],
+    reference: typeof result.payload.data.reference === 'string' ? result.payload.data.reference : input.reference,
+    sandbox: result.sandbox,
+  }
+}
+
+/** Returns the key only to trusted server callers. Never serialize this object to a browser. */
+export async function retrieveWasmouOrder(orderId: string): Promise<WasmouOrder> {
+  if (!new RegExp('^[A-Za-z0-9_-]{5,100} throw new Error('invalid_wasmou_order_id')
+  const result = await request(`/products/order/${encodeURIComponent(orderId)}`)
+  if (!result.response.ok || !isRecord(result.payload) || result.payload.status !== 'success' ||
+      !isRecord(result.payload.data)) {
+    throw new Error('wasmou_order_retrieval_failed')
+  }
+  const data = result.payload.data
+  const failure = isRecord(data.failure) ? data.failure : null
+  const status = typeof data.status === 'string' &&
+    ['processing', 'completed', 'delivered', 'failed', 'refunded', 'canceled'].includes(data.status)
+    ? data.status as WasmouOrder['status'] : 'unknown'
+  const key = typeof data.key === 'string' && data.key.trim() ? data.key : null
+  return {
+    orderId: typeof data.order_id === 'string' ? data.order_id : orderId,
+    status,
+    hasKey: data.has_key === true && key !== null,
+    key,
+    price: typeof data.price === 'number' && Number.isFinite(data.price)
+      ? data.price
+      : typeof data.price === 'string' && Number.isFinite(Number(data.price)) ? Number(data.price) : null,
+    currency: typeof data.currency === 'string' ? data.currency : null,
+    reference: typeof data.reference === 'string' ? data.reference : null,
+    failure: failure ? {
+      code: typeof failure.code === 'string' ? failure.code : null,
+      message: typeof failure.message === 'string' ? failure.message.slice(0, 500) : null,
+    } : null,
+  }
+}
+).test(input.reference)) {
+    throw new Error('invalid_wasmou_purchase_request')
+  }
+  const body: Record<string, unknown> = {
+    ...(input.fields ?? {}),
+    quantity: input.quantity,
+    reference: input.reference,
+  }
+  const result = await request(`/products/purchase/${input.variantId}`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': input.reference },
+    body: JSON.stringify(body),
+  })
+  if (!result.response.ok || !isRecord(result.payload) || result.payload.status !== 'success' ||
+      !isRecord(result.payload.data)) {
+    throw new Error('wasmou_purchase_rejected')
+  }
+  const ids = result.payload.data.order_ids
+  if (!Array.isArray(ids) || ids.length !== input.quantity ||
+      !ids.every(id => typeof id === 'string' && id.length > 0 && id.length <= 100)) {
+    throw new Error('wasmou_purchase_response_invalid')
+  }
+  return {
+    orderIds: ids as string[],
+    reference: typeof result.payload.data.reference === 'string' ? result.payload.data.reference : input.reference,
+    sandbox: result.sandbox,
+  }
+}
+
+/** Returns the key only to trusted server callers. Never serialize this object to a browser. */
+export async function retrieveWasmouOrder(orderId: string): Promise<WasmouOrder> {
+  if (!/^[A-Za-z0-9_-]{5,100}$/.test(orderId)) throw new Error('invalid_wasmou_order_id')
+  const result = await request(`/products/order/${encodeURIComponent(orderId)}`)
+  if (!result.response.ok || !isRecord(result.payload) || result.payload.status !== 'success' ||
+      !isRecord(result.payload.data)) {
+    throw new Error('wasmou_order_retrieval_failed')
+  }
+  const data = result.payload.data
+  const failure = isRecord(data.failure) ? data.failure : null
+  const status = typeof data.status === 'string' &&
+    ['processing', 'completed', 'delivered', 'failed', 'refunded', 'canceled'].includes(data.status)
+    ? data.status as WasmouOrder['status'] : 'unknown'
+  const key = typeof data.key === 'string' && data.key.trim() ? data.key : null
+  return {
+    orderId: typeof data.order_id === 'string' ? data.order_id : orderId,
+    status,
+    hasKey: data.has_key === true && key !== null,
+    key,
+    price: typeof data.price === 'number' && Number.isFinite(data.price)
+      ? data.price
+      : typeof data.price === 'string' && Number.isFinite(Number(data.price)) ? Number(data.price) : null,
+    currency: typeof data.currency === 'string' ? data.currency : null,
+    reference: typeof data.reference === 'string' ? data.reference : null,
+    failure: failure ? {
+      code: typeof failure.code === 'string' ? failure.code : null,
+      message: typeof failure.message === 'string' ? failure.message.slice(0, 500) : null,
+    } : null,
+  }
+}
+).test(orderId)) throw new Error('invalid_wasmou_order_id')
+  const result = await request(`/products/order/${encodeURIComponent(orderId)}`)
+  if (!result.response.ok || !isRecord(result.payload) || result.payload.status !== 'success' ||
+      !isRecord(result.payload.data)) {
+    throw new Error('wasmou_order_retrieval_failed')
+  }
+  const data = result.payload.data
+  const failure = isRecord(data.failure) ? data.failure : null
+  const status = typeof data.status === 'string' &&
+    ['processing', 'completed', 'delivered', 'failed', 'refunded', 'canceled'].includes(data.status)
+    ? data.status as WasmouOrder['status'] : 'unknown'
+  const key = typeof data.key === 'string' && data.key.trim() ? data.key : null
+  return {
+    orderId: typeof data.order_id === 'string' ? data.order_id : orderId,
+    status,
+    hasKey: data.has_key === true && key !== null,
+    key,
+    price: typeof data.price === 'number' && Number.isFinite(data.price)
+      ? data.price
+      : typeof data.price === 'string' && Number.isFinite(Number(data.price)) ? Number(data.price) : null,
+    currency: typeof data.currency === 'string' ? data.currency : null,
+    reference: typeof data.reference === 'string' ? data.reference : null,
+    failure: failure ? {
+      code: typeof failure.code === 'string' ? failure.code : null,
+      message: typeof failure.message === 'string' ? failure.message.slice(0, 500) : null,
+    } : null,
+  }
+}
+).test(input.reference)) {
     throw new Error('invalid_wasmou_purchase_request')
   }
   const body: Record<string, unknown> = {
