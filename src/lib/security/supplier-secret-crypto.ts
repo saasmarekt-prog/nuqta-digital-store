@@ -45,7 +45,7 @@ export function decryptSupplierSecret(value: EncryptedSupplierSecret): string {
     throw new Error('Unsupported supplier encryption key version.')
   }
   const parseBytea = (input: string, field: string) => {
-    if (typeof input !== 'string' || !/^\\\\x(?:[0-9a-fA-F]{2})+$/.test(input)) {
+    if (typeof input !== 'string' || !/^\\x(?:[0-9a-fA-F]{2})+$/.test(input)) {
       throw new Error('Invalid supplier encrypted ' + field + '.')
     }
     return Buffer.from(input.slice(2), 'hex')
