@@ -53,7 +53,7 @@ export default async function Home() {
         <h1>عالمك الرقمي،<br/><em>أصبح أقرب.</em></h1>
         <p>اكتشف البطاقات الرقمية وخدمات الشحن في تجربة موحدة، واضحة، ومصممة لتجعل كل خطوة أسهل.</p>
         <div className="hero-actions">
-          <Link className="primary-btn" href="#catalog">اكتشف المتجر <span>←</span></Link>
+          <Link className="primary-btn nuqta-shimmer-btn" href="#catalog">اكتشف المتجر <span>←</span></Link>
           <Link className="hero-secondary-link" href="/nuqta-cards">اكتشف بطاقات نقطة</Link>
         </div>
         <div className="hero-orbit">ن</div>
