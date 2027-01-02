@@ -1,0 +1,28 @@
+name: Supplier security tests
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - feat/wasmou-supplier-fulfillment-foundation
+
+permissions:
+  contents: read
+
+jobs:
+  supplier-secret-crypto:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run supplier secret security tests
+        run: npm run test:security
