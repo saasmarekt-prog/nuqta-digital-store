@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from 'motion/react'
 import type { HTMLAttributes, ReactNode } from 'react'
 
-type RevealProps = HTMLAttributes<HTMLDivElement> & {
+type RevealProps = Omit<HTMLAttributes<HTMLDivElement>, 'onDrag' | 'onDragEnd' | 'onDragStart'> & {
   children: ReactNode
   delay?: number
 }
