@@ -1171,3 +1171,24 @@ body{background:var(--bg);color:var(--text)}
 .auth-divider:before,.auth-divider:after{background:#dce6f3}
 .auth-card .google-btn{background:#fff;border-color:#dce6f3;color:#25364d}
 .auth-card .google-btn:hover{background:#f4f8fe;border-color:#bfd8f5}
+
+
+/* NUQTA champagne-gold chrome refinement — preview only */
+.customer-header{
+  background:linear-gradient(135deg,rgba(10,22,39,.98),rgba(17,31,51,.98));
+  border-bottom:1px solid rgba(211,178,105,.34);
+  box-shadow:0 8px 28px rgba(0,0,0,.18);
+}
+.customer-header .brand{color:#f3ead7}
+.customer-tab{color:#c4cfdd!important}
+.customer-tab:hover{color:#f0d69a!important;background:rgba(190,151,72,.10);border-color:rgba(211,178,105,.28)}
+.customer-tab.active{color:#f1d79c!important;background:linear-gradient(110deg,rgba(190,151,72,.20),rgba(190,151,72,.08));border-color:rgba(211,178,105,.42)}
+.customer-signup{background:linear-gradient(120deg,#f0d99f,#b88a35);color:#241b0b;box-shadow:0 7px 18px rgba(184,138,53,.18)}
+.customer-admin-link{color:#e2c47f!important}
+.store-footer{background:linear-gradient(180deg,#101d30,#091321);border-top:1px solid rgba(211,178,105,.28);color:#aab8c9}
+.store-footer .brand{color:#f3ead7}
+@media(max-width:760px){
+ .customer-mobile-tabs{background:rgba(10,22,39,.98);border-top:1px solid rgba(211,178,105,.34);box-shadow:0 -10px 30px rgba(0,0,0,.22)}
+ .customer-mobile-tab{color:#b9c5d4!important}
+ .customer-mobile-tab.active{color:#f1d79c!important;background:rgba(190,151,72,.15)}
+}
