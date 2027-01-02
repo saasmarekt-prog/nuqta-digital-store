@@ -25,10 +25,12 @@ This branch adds a server-only Wasmou API adapter. It is not wired into checkout
 ## Remaining work before checkout integration
 - The schema migration at `supabase/migrations/20270102150000_supplier_purchase_attempts.sql` has been applied to the Preview Supabase project only. It adds provider mapping fields and a private purchase-attempt ledger with one attempt per order item, unique idempotency reference, provider order IDs, typed delivery mode, and encrypted response columns. It has NOT been applied to Production.
 - Generic AES-256-GCM supplier response encryption is available in `src/lib/security/supplier-secret-crypto.ts`, using the existing `GIFT_CARD_ENCRYPTION_KEY` and version environment variable. Plaintext must remain in trusted server memory only.
+- Security tests are provided in `src/lib/security/supplier-secret-crypto.test.ts` and run with `npm run test:security`; they cover round-trip, nonce uniqueness, payload bounds, ciphertext/nonce tampering, key-version mismatch, and invalid key configuration.
 - Preview validation confirmed the ledger table exists, RLS is enabled, service_role has select access, authenticated has no select access, and the supporting unique indexes and constraints exist. Never apply this migration to Production at this stage.
 - Add explicit supplier mapping for each NUQTA variant, including provider product/variant IDs, delivery mode, input schema, cost currency, and active/orderable status.
 - Extend order orchestration so a paid order reserves internal inventory OR creates a supplier attempt, never both for the same line.
 - Encrypt supplier keys using the existing AES-256-GCM key management and store ciphertext/nonce/key version only.
 - Extend the delivery worker to reconcile pending supplier orders and fulfil customer delivery records idempotently.
 - Test timeout ambiguity, duplicate webhook/poll, provider failure/refund, processing delay, key retrieval, and customer ownership.
+- The supplier purchase adapter and end-to-end fulfillment are not yet covered by automated tests and are not enabled.
 - Keep all initial tests in Preview with Sandbox keys. Production credentials and checkout remain disabled until explicit approval.
