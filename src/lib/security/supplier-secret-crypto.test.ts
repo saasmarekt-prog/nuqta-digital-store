@@ -25,8 +25,8 @@ test('encrypts and decrypts supplier response text', () => {
   const plaintext = JSON.stringify({ key: 'NUQTA-秘密-123', status: 'completed' })
   const encrypted = encryptSupplierSecret(plaintext)
   assert.notEqual(encrypted.ciphertext, plaintext)
-  assert.match(encrypted.ciphertext, /^\\\\x[0-9a-f]+$/)
-  assert.match(encrypted.nonce, /^\\\\x[0-9a-f]{24}$/)
+  assert.match(encrypted.ciphertext, /^\\x[0-9a-f]+$/)
+  assert.match(encrypted.nonce, /^\\x[0-9a-f]{24}$/)
   assert.equal(decryptSupplierSecret(encrypted), plaintext)
 })
 
@@ -46,12 +46,12 @@ test('rejects ciphertext tampering', () => {
   const encrypted = encryptSupplierSecret('supplier-code')
   const bytes = encrypted.ciphertext.slice(2)
   const replacement = bytes[0] === '0' ? '1' : '0'
-  assert.throws(() => decryptSupplierSecret({ ...encrypted, ciphertext: '\\\\x' + replacement + bytes.slice(1) }))
+  assert.throws(() => decryptSupplierSecret({ ...encrypted, ciphertext: '\\x' + replacement + bytes.slice(1) }))
 })
 
 test('rejects nonce tampering and malformed bytea', () => {
   const encrypted = encryptSupplierSecret('supplier-code')
-  assert.throws(() => decryptSupplierSecret({ ...encrypted, nonce: '\\\\x' + '00'.repeat(12) }))
+  assert.throws(() => decryptSupplierSecret({ ...encrypted, nonce: '\\x' + '00'.repeat(12) }))
   assert.throws(() => decryptSupplierSecret({ ...encrypted, nonce: 'not-bytea' }))
 })
 
