@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:security": "tsc --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck --types node --outDir .test-build src/lib/security/supplier-secret-crypto.test.ts src/lib/security/supplier-secret-crypto.ts && node --test .test-build/security/supplier-secret-crypto.test.js"
   },
   "dependencies": {
     "@supabase/ssr": "0.7.0",
