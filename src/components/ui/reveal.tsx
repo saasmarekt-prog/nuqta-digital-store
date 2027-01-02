@@ -1,19 +1,19 @@
 'use client'
 
 import { motion, useReducedMotion } from 'motion/react'
-import type { ReactNode } from 'react'
+import type { HTMLAttributes, ReactNode } from 'react'
 
-type RevealProps = {
+type RevealProps = HTMLAttributes<HTMLDivElement> & {
   children: ReactNode
-  className?: string
   delay?: number
 }
 
-export default function Reveal({ children, className, delay = 0 }: RevealProps) {
+export default function Reveal({ children, className, delay = 0, ...rest }: RevealProps) {
   const reduceMotion = useReducedMotion()
 
   return (
     <motion.div
+      {...rest}
       className={className}
       initial={reduceMotion ? false : { opacity: 0, y: 16 }}
       whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
