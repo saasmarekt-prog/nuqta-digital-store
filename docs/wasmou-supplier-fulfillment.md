@@ -23,7 +23,9 @@ This branch adds a server-only Wasmou API adapter. It is not wired into checkout
 - Top-up products may return a success message rather than a redeemable code; delivery handling must be type-aware and must not assume every `key` is a gift-card code.
 
 ## Remaining work before checkout integration
-- Add durable supplier purchase-attempt storage with unique constraints on internal order item and supplier idempotency reference.
+- A Preview-only schema migration has been drafted at `supabase/migrations/20270102150000_supplier_purchase_attempts.sql`. It adds provider mapping fields and a private purchase-attempt ledger with one attempt per order item, unique idempotency reference, provider order IDs, typed delivery mode, and encrypted response columns. It has NOT been applied to any database.
+- Generic AES-256-GCM supplier response encryption is available in `src/lib/security/supplier-secret-crypto.ts`, using the existing `GIFT_CARD_ENCRYPTION_KEY` and version environment variable. Plaintext must remain in trusted server memory only.
+- Before applying the migration in Preview, review constraints against current live schema and run Supabase advisors; never apply it to Production at this stage.
 - Add explicit supplier mapping for each NUQTA variant, including provider product/variant IDs, delivery mode, input schema, cost currency, and active/orderable status.
 - Extend order orchestration so a paid order reserves internal inventory OR creates a supplier attempt, never both for the same line.
 - Encrypt supplier keys using the existing AES-256-GCM key management and store ciphertext/nonce/key version only.
