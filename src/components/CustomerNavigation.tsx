@@ -27,6 +27,8 @@ export default async function CustomerNavigation({active,authenticated=false,isA
     const {data:{user}}=await supabase.auth.getUser()
     userId=user?.id??null
     if(userId){
+      const {data:adminAccess,error:adminAccessError}=await supabase.rpc('current_user_is_admin')
+      isAdmin=!adminAccessError&&adminAccess===true
       const {count}=await supabase.from('notifications').select('id',{count:'exact',head:true})
         .eq('user_id',userId).is('read_at',null)
       unreadCount=count??0
