@@ -1192,3 +1192,14 @@ body{background:var(--bg);color:var(--text)}
  .customer-mobile-tab{color:#b9c5d4!important}
  .customer-mobile-tab.active{color:#f1d79c!important;background:rgba(190,151,72,.15)}
 }
+
+
+/* Magic UI-inspired premium shimmer and React Bits-inspired spotlight — no extra runtime dependency */
+.nuqta-shimmer-btn{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#f1dca7 0%,#c99d4d 42%,#f5e7c4 68%,#b88a35 100%);color:#241b0b;box-shadow:0 9px 26px rgba(184,138,53,.2)}
+.nuqta-shimmer-btn:after{content:'';position:absolute;inset:-120% auto -120% -45%;width:32%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.62),transparent);animation:nuqta-shimmer 4.8s ease-in-out infinite;pointer-events:none}
+.nuqta-shimmer-btn:hover{filter:brightness(1.05);box-shadow:0 12px 30px rgba(184,138,53,.28)}
+.product-tile{position:relative;isolation:isolate;overflow:hidden}
+.product-tile:before{content:'';position:absolute;z-index:-1;inset:0;opacity:0;background:radial-gradient(circle at var(--spot-x,50%) var(--spot-y,0%),rgba(220,185,111,.14),transparent 58%);transition:opacity .25s}
+.product-tile:hover:before{opacity:1}
+@keyframes nuqta-shimmer{0%,62%{left:-45%}100%{left:125%}}
+@media(prefers-reduced-motion:reduce){.nuqta-shimmer-btn:after{animation:none;display:none}.product-tile:before{transition:none}}
